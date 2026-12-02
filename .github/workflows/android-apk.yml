@@ -1,3 +1,4 @@
+
 name: Build Block World Survival APK
 
 on:
@@ -24,18 +25,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Accept Android SDK Licenses
-        run: yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK Components
+      - name: Install Android Components
         run: |
-          sdkmanager --sdk_root="$ANDROID_HOME" \
-            "platform-tools" \
-            "build-tools;34.0.0" \
+          sdkmanager --install \
             "platforms;android-34" \
-            "cmdline-tools;latest" \
-            "cmake;3.10.2.4988404" \
-            "ndk;23.2.8568313"
+            "build-tools;34.0.0" \
+            "ndk;23.2.8568313" \
+            "cmake;3.10.2.4988404"
 
       - name: Setup Godot
         uses: chickensoft-games/setup-godot@v2

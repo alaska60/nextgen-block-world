@@ -21,14 +21,13 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK Licenses
-        run: yes | sdkmanager --licenses
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Install Android components
         run: |
-          sdkmanager --install "platform-tools" "build-tools;34.0.0" "platforms;android-34" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
+          sdkmanager --install "build-tools;34.0.0" "platforms;android-34" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
 
       - name: Setup Godot
         uses: chickensoft-games/setup-godot@v2
@@ -36,6 +35,9 @@ jobs:
           version: 4.3.0
           use-dotnet: false
           include-templates: true
+
+      - name: Import Project
+        run: godot --headless --path . --import
 
       - name: Build Android APK
         run: |

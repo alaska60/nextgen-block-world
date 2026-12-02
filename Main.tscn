@@ -1,0 +1,42 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/VoxelTerrain.gd" id="1_terrain"]
+[ext_resource type="Script" path="res://scripts/Player.gd" id="2_player"]
+[ext_resource type="Script" path="res://scripts/InventoryManager.gd" id="3_inv"]
+[ext_resource type="Script" path="res://scripts/MobileHUD.gd" id="4_hud"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_survivor"]
+size = Vector2(40, 40)
+
+[node name="BlockWorldMain" type="Node2D"]
+script = ExtResource("1_terrain")
+chunk_radius = 24
+block_size = 48
+
+[node name="InventoryManager" type="Node" parent="."]
+script = ExtResource("3_inv")
+
+[node name="Player" type="CharacterBody2D" parent="." groups=["player"]]
+script = ExtResource("2_player")
+move_speed = 230.0
+max_hp = 120
+attack_damage = 28
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+shape = SubResource("RectangleShape2D_survivor")
+
+[node name="Sprite2D" type="Sprite2D" parent="Player"]
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position_smoothing_enabled = true
+position_smoothing_speed = 7.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("4_hud")
+
+[node name="StatusLabel" type="Label" parent="HUD"]
+offset_left = 18.0
+offset_top = 14.0
+offset_right = 620.0
+offset_bottom = 52.0
+text = "Block World Survival | HP: 120/120 | Gems: 0/10"

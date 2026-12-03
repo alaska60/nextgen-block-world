@@ -76,6 +76,7 @@ animal.set_meta("age", 100.0)
 animal.set_meta("ai_state", "wander")
 animal.set_meta("ai_timer", randf_range(2.0, 5.0))
 animal.set_meta("hunger", 100.0)
+animal.set_meta("anim_time", 0.0)
 animal.position = location
 animal.add_to_group("wildlife")
 add_child(animal)
@@ -88,7 +89,7 @@ var body_mesh := BoxMesh.new()
 body_mesh.size = Vector3(0.8, 0.7, 1.1)
 body.mesh = body_mesh
 body.material_override = material
-body.position.y = 0.55
+body.position.y = 0.75
 animal.add_child(body)
 
 var head := MeshInstance3D.new()
@@ -96,8 +97,39 @@ var head_mesh := BoxMesh.new()
 head_mesh.size = Vector3(0.45, 0.45, 0.45)
 head.mesh = head_mesh
 head.material_override = material
-head.position = Vector3(0, 0.85, -0.65)
+head.position = Vector3(0, 1.05, -0.65)
 animal.add_child(head)
+
+var legs: Array[MeshInstance3D] = []
+
+for x in [-0.25, 0.25]:
+	for z in [-0.35, 0.35]:
+		var leg := MeshInstance3D.new()
+		var leg_mesh := BoxMesh.new()
+		leg_mesh.size = Vector3(0.18, 0.55, 0.18)
+		leg.mesh = leg_mesh
+		leg.material_override = material
+		leg.position = Vector3(x, 0.3, z)
+		animal.add_child(leg)
+		legs.append(leg)
+
+var wings: Array[MeshInstance3D] = []
+
+if ["bee", "butterfly", "parrot", "owl", "phoenix"].has(kind):
+	for side in [-1, 1]:
+		var wing := MeshInstance3D.new()
+		var wing_mesh := BoxMesh.new()
+		wing_mesh.size = Vector3(0.5, 0.08, 0.35)
+		wing.mesh = wing_mesh
+		wing.material_override = material
+		wing.position = Vector3(side * 0.45, 0.95, 0)
+		animal.add_child(wing)
+		wings.append(wing)
+
+animal.set_meta("legs", legs)
+animal.set_meta("wings", wings)
+animal.set_meta("body", body)
+animal.set_meta("head", head)
 
 animals.append(animal)
 return animal
@@ -326,6 +358,40 @@ if str(animal.get_meta("ai_state", "wander")) == "wander":
 		animal.position += direction * animal_speed * delta
 		animal.look_at(animal.global_position + direction)
 
+func animate_animal(animal: Node3D, delta: float) -> void:
+var time: float = float(animal.get_meta("anim_time", 0.0)) + delta
+animal.set_meta("anim_time", time)
+
+var state: String = str(animal.get_meta("ai_state", "wander"))
+var is_moving: bool = state == "wander"
+
+var legs: Array = animal.get_meta("legs", [])
+for i in range(legs.size()):
+	var leg: MeshInstance3D = legs[i]
+	if is_instance_valid(leg):
+		if is_moving:
+			leg.rotation.x = sin(time * 8.0 + float(i % 2) * PI) * 0.45
+		else:
+			leg.rotation.x = lerpf(leg.rotation.x, 0.0, delta * 5.0)
+
+var wings: Array = animal.get_meta("wings", [])
+for i in range(wings.size()):
+	var wing: MeshInstance3D = wings[i]
+	if is_instance_valid(wing):
+		var side: float = -1.0 if i == 0 else 1.0
+		wing.rotation.z = sin(time * 16.0) * 0.65 * side
+
+var head: MeshInstance3D = animal.get_meta("head")
+if is_instance_valid(head):
+	if state == "eat":
+		head.rotation.x = lerpf(head.rotation.x, 0.5, delta * 3.0)
+	else:
+		head.rotation.x = lerpf(head.rotation.x, 0.0, delta * 3.0)
+
+var body: MeshInstance3D = animal.get_meta("body")
+if is_instance_valid(body):
+	body.position.y = 0.75 + sin(time * 5.0) * 0.025
+
 func _process(delta: float) -> void:
 for i in range(eggs.size() - 1, -1, -1):
 var record: Dictionary = eggs[i]
@@ -353,3 +419,4 @@ for i in range(animals.size() - 1, -1, -1):
 		grow_baby(animal, delta * baby_growth_speed)
 
 	update_animal_ai(animal, delta)
+	animate_animal(animal, delta)

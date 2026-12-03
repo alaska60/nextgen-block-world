@@ -12,12 +12,11 @@ var eggs: Array[Dictionary] = []
 var animal_types: Array[String] = [
 "deer", "rabbit", "fox", "bear", "wolf",
 "sheep", "cow", "pig", "goat", "horse",
-"chicken", "duck", "dog", "cat",
-"butterfly", "bee", "parrot", "owl",
-"monkey", "elephant", "giraffe", "tiger",
-"dolphin", "turtle", "shark", "octopus",
-"fire_dragon", "ice_dragon", "water_dragon",
-"lightning_dragon", "unicorn", "phoenix"
+"chicken", "duck", "dog", "cat", "butterfly",
+"bee", "parrot", "owl", "monkey", "elephant",
+"giraffe", "tiger", "dolphin", "turtle", "shark",
+"octopus", "fire_dragon", "ice_dragon",
+"water_dragon", "lightning_dragon", "unicorn", "phoenix"
 ]
 
 var animal_colors: Dictionary = {
@@ -247,7 +246,7 @@ return baby
 func _process(delta: float) -> void:
 for i in range(eggs.size() - 1, -1, -1):
 var record: Dictionary = eggs[i]
-var egg = record["node"]
+var egg: Node3D = record["node"]
 
 	if not is_instance_valid(egg):
 		eggs.remove_at(i)

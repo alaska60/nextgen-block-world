@@ -5,6 +5,7 @@ class_name Wildlife3D
 @export var spawn_radius: float = 10.0
 @export var egg_hatch_seconds: float = 60.0
 @export var baby_growth_speed: float = 2.0
+@export var animal_speed: float = 1.2
 
 var animals: Array[Node3D] = []
 var eggs: Array[Dictionary] = []
@@ -72,6 +73,9 @@ animal.set_meta("animal_type", kind)
 animal.set_meta("is_baby", false)
 animal.set_meta("can_breed", true)
 animal.set_meta("age", 100.0)
+animal.set_meta("ai_state", "wander")
+animal.set_meta("ai_timer", randf_range(2.0, 5.0))
+animal.set_meta("hunger", 100.0)
 animal.position = location
 animal.add_to_group("wildlife")
 add_child(animal)
@@ -243,6 +247,85 @@ baby.scale = Vector3.ONE * 0.5
 
 return baby
 
+func find_parent_for_baby(baby: Node3D) -> Node3D:
+var kind: String = str(baby.get_meta("animal_type", ""))
+var closest: Node3D = null
+var closest_distance: float = 100000.0
+
+for animal in animals:
+	if not is_instance_valid(animal) or animal == baby:
+		continue
+
+	if animal.get_meta("is_baby", false):
+		continue
+
+	if str(animal.get_meta("animal_type", "")) != kind:
+		continue
+
+	var distance: float = baby.global_position.distance_to(animal.global_position)
+
+	if distance < closest_distance:
+		closest_distance = distance
+		closest = animal
+
+return closest
+
+func update_animal_ai(animal: Node3D, delta: float) -> void:
+var state: String = str(animal.get_meta("ai_state", "wander"))
+var timer: float = float(animal.get_meta("ai_timer", 0.0))
+timer -= delta
+animal.set_meta("ai_timer", timer)
+
+var hunger: float = float(animal.get_meta("hunger", 100.0))
+hunger = maxf(0.0, hunger - delta * 0.5)
+animal.set_meta("hunger", hunger)
+
+if animal.get_meta("is_baby", false):
+	var parent := find_parent_for_baby(animal)
+
+	if is_instance_valid(parent):
+		var distance: float = animal.global_position.distance_to(parent.global_position)
+
+		if distance > 2.0:
+			var direction: Vector3 = parent.global_position - animal.global_position
+			direction.y = 0.0
+
+			if direction.length() > 0.1:
+				animal.position += direction.normalized() * animal_speed * 0.7 * delta
+				animal.look_at(Vector3(parent.global_position.x, animal.global_position.y, parent.global_position.z))
+
+	return
+
+if timer <= 0.0:
+	match state:
+		"wander":
+			if hunger < 40.0:
+				animal.set_meta("ai_state", "eat")
+				animal.set_meta("ai_timer", randf_range(3.0, 6.0))
+			else:
+				animal.set_meta("ai_state", "rest")
+				animal.set_meta("ai_timer", randf_range(2.0, 4.0))
+
+		"eat":
+			animal.set_meta("hunger", minf(100.0, hunger + 30.0))
+			animal.set_meta("ai_state", "wander")
+			animal.set_meta("ai_timer", randf_range(3.0, 6.0))
+
+		"rest":
+			animal.set_meta("ai_state", "wander")
+			animal.set_meta("ai_timer", randf_range(3.0, 6.0))
+
+if str(animal.get_meta("ai_state", "wander")) == "wander":
+	var direction := Vector3(
+		randf_range(-1.0, 1.0),
+		0.0,
+		randf_range(-1.0, 1.0)
+	).normalized()
+
+	if direction.length() > 0.1:
+		animal.position += direction * animal_speed * delta
+		animal.look_at(animal.global_position + direction)
+
 func _process(delta: float) -> void:
 for i in range(eggs.size() - 1, -1, -1):
 var record: Dictionary = eggs[i]
@@ -269,7 +352,4 @@ for i in range(animals.size() - 1, -1, -1):
 	if animal.get_meta("is_baby", false):
 		grow_baby(animal, delta * baby_growth_speed)
 
-	if randf() < delta * 0.2:
-		animal.rotate_y(randf_range(-0.5, 0.5))
-		animal.position.x += randf_range(-0.3, 0.3)
-		animal.position.z += randf_range(-0.3, 0.3)
+	update_animal_ai(animal, delta)

@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/VoxelTerrain3D.gd" id="1_terrain"]
 [ext_resource type="Script" path="res://scripts/Player3D.gd" id="2_player"]
 [ext_resource type="Script" path="res://scripts/MobileControls3D.gd" id="3_controls"]
 [ext_resource type="Script" path="res://scripts/Main3D.gd" id="4_main"]
+[ext_resource type="Script" path="res://scripts/Wildlife3D.gd" id="5_wildlife"]
 
 [sub_resource type="Environment" id="Environment_world"]
 background_mode = 1
@@ -27,6 +28,9 @@ script = ExtResource("1_terrain")
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(0, 5, 0)
 script = ExtResource("2_player")
+
+[node name="Wildlife3D" type="Node3D" parent="."]
+script = ExtResource("5_wildlife")
 
 [node name="MobileControls3D" type="CanvasLayer" parent="."]
 script = ExtResource("3_controls")

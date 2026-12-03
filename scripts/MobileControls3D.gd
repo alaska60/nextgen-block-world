@@ -2,18 +2,17 @@ extends CanvasLayer
 class_name MobileControls3D
 
 signal move_changed(direction: Vector2)
+signal look_changed(relative: Vector2)
 signal jump_pressed
 signal attack_pressed
 signal break_pressed
 signal place_pressed
 
 var joystick_active := false
-var joystick_center := Vector2.ZERO
+var joystick_touch_id := -1
+var look_touch_id := -1
 var joystick_direction := Vector2.ZERO
 var joystick_radius := 65.0
-
-var look_touch_id := -1
-var look_sensitivity := 0.004
 
 func _ready() -> void:
 	_build_controls()
@@ -24,47 +23,69 @@ func _build_controls() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
-	var joystick := _make_button("MOVE", Vector2(115, -125), Vector2(110, 110))
-	joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	joystick.gui_input.connect(_on_joystick_input)
+	var move_label := Label.new()
+	move_label.text = "MOVE"
+	move_label.position = Vector2(65, -155)
+	move_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	move_label.add_theme_font_size_override("font_size", 20)
+	root.add_child(move_label)
 
-	var jump := _make_button("JUMP", Vector2(-105, -105), Vector2(85, 85))
-	jump.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	jump.pressed.connect(func(): jump_pressed.emit())
+	_add_button(root, "JUMP", -105, -105, jump_pressed)
+	_add_button(root, "ATTACK", -205, -205, attack_pressed)
+	_add_button(root, "BREAK", -310, -120, break_pressed)
+	_add_button(root, "PLACE", -310, -220, place_pressed)
 
-	var attack := _make_button("ATTACK", Vector2(-205, -205), Vector2(85, 85))
-	attack.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	attack.pressed.connect(func(): attack_pressed.emit())
-
-	var break_btn := _make_button("BREAK", Vector2(-310, -120), Vector2(85, 85))
-	break_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	break_btn.pressed.connect(func(): break_pressed.emit())
-
-	var place_btn := _make_button("PLACE", Vector2(-310, -220), Vector2(85, 85))
-	place_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	place_btn.pressed.connect(func(): place_pressed.emit())
-
-func _make_button(label_text: String, offset: Vector2, size: Vector2) -> Button:
+func _add_button(
+	root: Control,
+	label_text: String,
+	left_offset: float,
+	top_offset: float,
+	action_signal: Signal
+) -> void:
 	var button := Button.new()
 	button.text = label_text
-	button.size = size
-	button.position = offset
+	button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	button.offset_left = left_offset
+	button.offset_right = left_offset + 85
+	button.offset_top = top_offset
+	button.offset_bottom = top_offset + 85
 	button.add_theme_font_size_override("font_size", 16)
-	add_child(button)
-	return button
+	root.add_child(button)
+	button.pressed.connect(func(): action_signal.emit())
 
-func _on_joystick_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
+	var screen_width := get_viewport().get_visible_rect().size.x
+
 	if event is InputEventScreenTouch:
-		joystick_active = event.pressed
-		if not joystick_active:
-			joystick_direction = Vector2.ZERO
-			move_changed.emit(Vector2.ZERO)
+		if event.pressed:
+			if event.position.x < screen_width * 0.4 and joystick_touch_id == -1:
+				joystick_touch_id = event.index
+				joystick_active = true
+				_update_joystick(event.position)
+			elif event.position.x > screen_width * 0.45 and look_touch_id == -1:
+				look_touch_id = event.index
+		else:
+			if event.index == joystick_touch_id:
+				joystick_touch_id = -1
+				joystick_active = false
+				joystick_direction = Vector2.ZERO
+				move_changed.emit(Vector2.ZERO)
 
-	if event is InputEventScreenDrag and joystick_active:
-		var center := Vector2(115, get_viewport().get_visible_rect().size.y - 125)
-		var delta := event.position - center
-		joystick_direction = delta.limit_length(joystick_radius) / joystick_radius
-		move_changed.emit(joystick_direction)
+			if event.index == look_touch_id:
+				look_touch_id = -1
+
+	elif event is InputEventScreenDrag:
+		if event.index == joystick_touch_id:
+			_update_joystick(event.position)
+		elif event.index == look_touch_id:
+			look_changed.emit(event.relative)
+
+func _update_joystick(position: Vector2) -> void:
+	var screen_size := get_viewport().get_visible_rect().size
+	var center := Vector2(125, screen_size.y - 125)
+	var delta := position - center
+	joystick_direction = delta.limit_length(joystick_radius) / joystick_radius
+	move_changed.emit(joystick_direction)
 
 func get_move_direction() -> Vector2:
 	return joystick_direction

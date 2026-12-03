@@ -3,73 +3,136 @@
 [sub_resource type="GDScript" id="GDScript_loading"]
 source_code = "extends Control
 
-var progress_bar: ProgressBar
+var progress_value := 0.0
+var water_time := 0.0
+var loading_done := false
 
 func _ready() -> void:
-	_build_screen()
-	_start_loading()
+set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+_start_loading()
 
-func _build_screen() -> void:
-	var bg := ColorRect.new()
-	bg.color = Color(\"#172D3A\")
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+func _process(delta: float) -> void:
+water_time += delta
+if not loading_done:
+progress_value = minf(progress_value + delta * 24.0, 100.0)
+queue_redraw()
 
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+func _draw() -> void:
+var size := get_viewport_rect().size
+var sx := size.x / 1280.0
+var sy := size.y / 720.0
+draw_set_transform(Vector2.ZERO, 0.0, Vector2(sx, sy))
 
-	var layout := VBoxContainer.new()
-	layout.alignment = BoxContainer.ALIGNMENT_CENTER
-	layout.add_theme_constant_override(\"separation\", 18)
-	center.add_child(layout)
+# Sky
+draw_rect(Rect2(0, 0, 1280, 720), Color("#70C9F5"))
+draw_circle(Vector2(1080, 125), 55, Color("#FFE58A"))
 
-	var title := Label.new()
-	title.text = \"BLOCK WORLD SURVIVAL\"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override(\"font_size\", 34)
-	title.add_theme_color_override(\"font_color\", Color(\"#FFD76A\"))
-	layout.add_child(title)
+# Clouds
+_draw_cloud(170 + sin(water_time * 0.15) * 20, 125)
+_draw_cloud(570 + sin(water_time * 0.12) * 25, 85)
 
-	var subtitle := Label.new()
-	subtitle.text = \"A WORLD OF ADVENTURE\"
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override(\"font_size\", 16)
-	subtitle.add_theme_color_override(\"font_color\", Color.WHITE)
-	layout.add_child(subtitle)
+# Distant mountains
+_poly([Vector2(0, 390), Vector2(170, 120), Vector2(330, 390)], Color("#829EB0"))
+_poly([Vector2(170, 390), Vector2(430, 65), Vector2(690, 390)], Color("#657F98"))
+_poly([Vector2(500, 390), Vector2(760, 145), Vector2(1000, 390)], Color("#829EB0"))
+_poly([Vector2(350, 390), Vector2(430, 65), Vector2(510, 175), Vector2(455, 155), Vector2(430, 190), Vector2(400, 145)], Color("#F5F5F0"))
+_poly([Vector2(690, 390), Vector2(760, 145), Vector2(835, 230), Vector2(790, 210), Vector2(760, 245), Vector2(735, 205)], Color("#F5F5F0"))
 
-	var trees := Label.new()
-	trees.text = \"🌳   🌸   🌳   🌸   🌳\"
-	trees.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	trees.add_theme_font_size_override(\"font_size\", 38)
-	layout.add_child(trees)
+# Mountain cliffs
+_poly([Vector2(0, 390), Vector2(170, 120), Vector2(260, 390)], Color("#527A52"))
+_poly([Vector2(170, 390), Vector2(430, 65), Vector2(520, 390)], Color("#496E4A"))
+_poly([Vector2(500, 390), Vector2(760, 145), Vector2(900, 390)], Color("#547D54"))
 
-	var flowers := Label.new()
-	flowers.text = \"🌷  🌼  🌷  🌼  🌷\"
-	flowers.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	flowers.add_theme_font_size_override(\"font_size\", 30)
-	layout.add_child(flowers)
+# Castle walls
+_rect(890, 245, 270, 180, Color("#B9B7A8"))
+_rect(865, 220, 65, 205, Color("#D1CCB8"))
+_rect(1120, 220, 65, 205, Color("#D1CCB8"))
+_rect(945, 195, 65, 230, Color("#D1CCB8"))
+_rect(1040, 195, 65, 230, Color("#D1CCB8"))
+_rect(880, 205, 35, 35, Color("#9B443E"))
+_rect(945, 180, 65, 35, Color("#A94740"))
+_rect(1040, 180, 65, 35, Color("#A94740"))
+_rect(1135, 205, 35, 35, Color("#9B443E"))
+_rect(980, 330, 85, 95, Color("#59483D"))
+_rect(965, 315, 115, 20, Color("#D9C7A0"))
+_rect(915, 270, 35, 45, Color("#65BCEB"))
+_rect(1095, 270, 35, 45, Color("#65BCEB"))
+_rect(985, 250, 25, 35, Color("#65BCEB"))
+_rect(1040, 250, 25, 35, Color("#65BCEB"))
+_rect(1008, 145, 5, 45, Color("#60412E"))
+_poly([Vector2(1013, 145), Vector2(1060, 160), Vector2(1013, 175)], Color("#E84C4C"))
 
-	var loading := Label.new()
-	loading.text = \"LOADING WORLD...\"
-	loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	loading.add_theme_color_override(\"font_color\", Color.WHITE)
-	layout.add_child(loading)
+# Waterfall
+_rect(660, 280, 75, 135, Color("#37BDEB"))
+_rect(675, 280, 14, 135, Color("#A7ECFF"))
+_rect(710, 280, 12, 135, Color("#8CE3FF"))
+_rect(650, 400, 95, 15, Color("#D7F8FF"))
 
-	progress_bar = ProgressBar.new()
-	progress_bar.custom_minimum_size = Vector2(280, 22)
-	progress_bar.min_value = 0
-	progress_bar.max_value = 100
-	progress_bar.value = 0
-	layout.add_child(progress_bar)
+# River
+_poly([Vector2(660, 410), Vector2(735, 410), Vector2(850, 520), Vector2(1280, 570), Vector2(1280, 720), Vector2(500, 720), Vector2(610, 570)], Color("#279EDB"))
+_poly([Vector2(680, 430), Vector2(705, 430), Vector2(760, 540), Vector2(1080, 600), Vector2(850, 620), Vector2(690, 540)], Color("#83E8FF"))
+draw_line(Vector2(720, 450), Vector2(750, 510), Color.WHITE, 5)
+draw_line(Vector2(800, 565), Vector2(870, 580 + sin(water_time * 3.0) * 5), Color("#D6F8FF"), 5)
+draw_line(Vector2(950, 630), Vector2(1040, 640 + sin(water_time * 3.0) * 4), Color("#D6F8FF"), 4)
+
+# Grass land
+_poly([Vector2(0, 390), Vector2(610, 390), Vector2(660, 450), Vector2(560, 720), Vector2(0, 720)], Color("#55A943"))
+_poly([Vector2(740, 415), Vector2(1280, 420), Vector2(1280, 570), Vector2(850, 520)], Color("#4A9D42"))
+
+# Voxel trees
+_tree(100, 420, Color("#258A42"))
+_tree(240, 470, Color("#E86EAA"))
+_tree(390, 440, Color("#238B42"))
+_tree(540, 470, Color("#E86EAA"))
+_tree(1170, 440, Color("#258A42"))
+_tree(1240, 470, Color("#E86EAA"))
+
+# Flowers
+for i in range(12):
+	var fx := 35.0 + float(i) * 48.0
+	var fy := 550.0 + sin(float(i) * 2.0) * 30.0
+	_rect(fx, fy, 5, 20, Color("#267D35"))
+	_rect(fx - 5, fy - 8, 15, 12, Color("#FF78C2") if i % 2 == 0 else Color.WHITE)
+	_rect(fx, fy - 5, 5, 5, Color("#FFD94D"))
+
+# Title
+draw_string(ThemeDB.fallback_font, Vector2(0, 65), "BLOCK WORLD SURVIVAL", HORIZONTAL_ALIGNMENT_CENTER, 1280, 48, Color("#FFF0A5"))
+draw_string(ThemeDB.fallback_font, Vector2(0, 105), "EXPLORE • BUILD • SURVIVE", HORIZONTAL_ALIGNMENT_CENTER, 1280, 22, Color.WHITE)
+
+# Loading bar
+draw_string(ThemeDB.fallback_font, Vector2(0, 625), "GENERATING YOUR WORLD...", HORIZONTAL_ALIGNMENT_CENTER, 1280, 22, Color.WHITE)
+_rect(390, 645, 500, 24, Color("#243C4A"))
+_rect(395, 650, 490 * progress_value / 100.0, 14, Color("#FFD45C"))
+draw_string(ThemeDB.fallback_font, Vector2(0, 695), str(int(progress_value)) + "%", HORIZONTAL_ALIGNMENT_CENTER, 1280, 20, Color.WHITE)
+
+draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _rect(x: float, y: float, w: float, h: float, color: Color) -> void:
+draw_rect(Rect2(x, y, w, h), color)
+
+func _poly(points: Array, color: Color) -> void:
+draw_colored_polygon(PackedVector2Array(points), color)
+
+func _draw_cloud(x: float, y: float) -> void:
+draw_circle(Vector2(x, y), 22, Color.WHITE)
+draw_circle(Vector2(x + 25, y - 12), 28, Color.WHITE)
+draw_circle(Vector2(x + 55, y), 22, Color.WHITE)
+draw_rect(Rect2(x, y, 55, 20), Color.WHITE)
+
+func _tree(x: float, y: float, leaf_color: Color) -> void:
+_rect(x + 18, y, 20, 75, Color("#75452B"))
+_rect(x, y - 48, 55, 48, leaf_color)
+_rect(x - 12, y - 25, 25, 25, leaf_color)
+_rect(x + 42, y - 25, 25, 25, leaf_color)
+_rect(x + 12, y - 68, 30, 22, leaf_color)
+_rect(x + 18, y - 35, 12, 12, Color("#FFFFFF").darkened(0.2))
 
 func _start_loading() -> void:
-	var tween := create_tween()
-	tween.tween_property(progress_bar, \"value\", 100.0, 3.0)
-	await tween.finished
-	await get_tree().create_timer(0.5).timeout
-	get_tree().change_scene_to_file(\"res://scenes/Main3D.tscn\")
-"
+await get_tree().create_timer(4.5).timeout
+loading_done = true
+progress_value = 100.0
+await get_tree().create_timer(0.5).timeout
+get_tree().change_scene_to_file("res://scenes/Main3D.tscn")
 
 [node name="LoadingScreen" type="Control"]
 layout_mode = 3

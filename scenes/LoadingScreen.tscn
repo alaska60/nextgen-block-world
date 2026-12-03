@@ -1,0 +1,81 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="GDScript" id="GDScript_loading"]
+source_code = "extends Control
+
+var progress_bar: ProgressBar
+
+func _ready() -> void:
+	_build_screen()
+	_start_loading()
+
+func _build_screen() -> void:
+	var bg := ColorRect.new()
+	bg.color = Color(\"#172D3A\")
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+
+	var layout := VBoxContainer.new()
+	layout.alignment = BoxContainer.ALIGNMENT_CENTER
+	layout.add_theme_constant_override(\"separation\", 18)
+	center.add_child(layout)
+
+	var title := Label.new()
+	title.text = \"BLOCK WORLD SURVIVAL\"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override(\"font_size\", 34)
+	title.add_theme_color_override(\"font_color\", Color(\"#FFD76A\"))
+	layout.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = \"A WORLD OF ADVENTURE\"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override(\"font_size\", 16)
+	subtitle.add_theme_color_override(\"font_color\", Color.WHITE)
+	layout.add_child(subtitle)
+
+	var trees := Label.new()
+	trees.text = \"🌳   🌸   🌳   🌸   🌳\"
+	trees.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	trees.add_theme_font_size_override(\"font_size\", 38)
+	layout.add_child(trees)
+
+	var flowers := Label.new()
+	flowers.text = \"🌷  🌼  🌷  🌼  🌷\"
+	flowers.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	flowers.add_theme_font_size_override(\"font_size\", 30)
+	layout.add_child(flowers)
+
+	var loading := Label.new()
+	loading.text = \"LOADING WORLD...\"
+	loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	loading.add_theme_color_override(\"font_color\", Color.WHITE)
+	layout.add_child(loading)
+
+	progress_bar = ProgressBar.new()
+	progress_bar.custom_minimum_size = Vector2(280, 22)
+	progress_bar.min_value = 0
+	progress_bar.max_value = 100
+	progress_bar.value = 0
+	layout.add_child(progress_bar)
+
+func _start_loading() -> void:
+	var tween := create_tween()
+	tween.tween_property(progress_bar, \"value\", 100.0, 3.0)
+	await tween.finished
+	await get_tree().create_timer(0.5).timeout
+	get_tree().change_scene_to_file(\"res://scenes/Main3D.tscn\")
+"
+
+[node name="LoadingScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = SubResource("GDScript_loading")

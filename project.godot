@@ -6,7 +6,7 @@ config_version=5
 [application]
 config/name="Block World Survival"
 config/description="3D/2D Mobile Voxel Survival built with NEXTGEN AI CREATOR"
-run/main_scene="res://scenes/Main.tscn"
+run/main_scene="res://scenes/Main3D.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
 config/icon="res://icon.png"
 

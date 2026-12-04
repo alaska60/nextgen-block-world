@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Block World Survival</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial}
+#hud{position:fixed;inset:0;pointer-events:none;color:white}
+#title{position:absolute;top:10px;width:100%;text-align:center;font-weight:bold;font-size:22px;text-shadow:2px 2px #333}
+#stats{position:absolute;top:45px;left:12px;text-shadow:1px 1px #333}
+#joystick{position:absolute;bottom:35px;left:25px;width:125px;height:125px;border-radius:50%;background:#ffffff44;border:3px solid white;pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:35px;top:35px;width:48px;height:48px;border-radius:50%;background:#fff9}
+#buttons{position:absolute;right:15px;bottom:22px;display:grid;grid-template-columns:65px 65px;gap:9px;pointer-events:auto}
+button{height:55px;border:2px solid white;border-radius:12px;background:#333b;color:white;font-weight:bold;touch-action:none}
+#jump{position:absolute;right:25px;bottom:160px;width:65px;pointer-events:auto}
+</style>
+</head>
+<body>
+<div id="hud">
+<div id="title">BLOCK WORLD SURVIVAL</div>
+<div id="stats">❤️ 100　🍗 100</div>
+<div id="joystick"><div id="stick"></div></div>
+<div id="buttons">
+<button id="attack">ATTACK</button>
+<button id="place">PLACE</button>
+<button id="break">BREAK</button>
+<button id="look">LOOK</button>
+</div>
+<button id="jump">JUMP</button>
+</div>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+ }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+scene.fog=new THREE.Fog(0x87ceeb,18,55);
+
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x52633b,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(10,20,10);
+scene.add(sun);
+
+const grass=new THREE.MeshLambertMaterial({color:0x55aa35});
+const dirt=new THREE.MeshLambertMaterial({color:0x80502b});
+const stone=new THREE.MeshLambertMaterial({color:0x888888});
+const pink=new THREE.MeshLambertMaterial({color:0xff8fcf});
+const green=new THREE.MeshLambertMaterial({color:0x258b36});
+
+const cube=new THREE.BoxGeometry(1,1,1);
+const blocks=[];
+const raycaster=new THREE.Raycaster();
+const center=new THREE.Vector2(0,0);
+
+function addBlock(x,y,z,material){
+ const mesh=new THREE.Mesh(cube,material);
+ mesh.position.set(x,y,z);
+ scene.add(mesh);
+ blocks.push(mesh);
+ return mesh;
+}
+
+for(let x=-12;x<=12;x++){
+ for(let z=-12;z<=12;z++){
+  addBlock(x,-1,z,dirt);
+  addBlock(x,0,z,grass);
+ }
+}
+
+function tree(x,z,leaf){
+ for(let y=1;y<=3;y++) addBlock(x,y,z,dirt);
+ for(let dx=-2;dx<=2;dx++){
+  for(let dz=-2;dz<=2;dz++){
+   for(let dy=3;dy<=5;dy++){
+    if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy-4)<=4)
+     addBlock(x+dx,dy,z+dz,leaf);
+   }
+  }
+ }
+}
+tree(-5,-4,green);
+tree(5,-5,pink);
+tree(7,6,green);
+tree(-7,7,pink);
+
+const player=new THREE.Object3D();
+player.position.set(0,1,5);
+scene.add(player);
+
+camera.position.set(0,2,5);
+player.add(camera);
+camera.position.set(0,1.5,0);
+
+let yaw=0,pitch=0;
+let moveX=0,moveY=0;
+let velocityY=0;
+let grounded=true;
+
+function look(dx,dy){
+ yaw-=dx*0.004;
+ pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*0.004));
+ player.rotation.y=yaw;
+ camera.rotation.x=pitch;
+}
+
+let looking=false,lastX=0,lastY=0;
+renderer.domElement.addEventListener("pointerdown",e=>{
+ looking=true;lastX=e.clientX;lastY=e.clientY;
+});
+window.addEventListener("pointerup",()=>looking=false);
+window.addEventListener("pointermove",e=>{
+ if(!looking)return;
+ look(e.clientX-lastX,e.clientY-lastY);
+ lastX=e.clientX;lastY=e.clientY;
+});
+
+const joystick=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+joystick.addEventListener("pointermove",e=>{
+ if(!e.buttons)return;
+ const r=joystick.getBoundingClientRect();
+ let x=e.clientX-(r.left+r.width/2);
+ let y=e.clientY-(r.top+r.height/2);
+ const length=Math.hypot(x,y);
+ if(length>42){x*=42/length;y*=42/length;}
+ stick.style.transform=`translate(${x}px,${y}px)`;
+ moveX=x/42;moveY=y/42;
+});
+function stopMove(){
+ moveX=0;moveY=0;stick.style.transform="translate(0,0)";
+}
+joystick.addEventListener("pointerup",stopMove);
+joystick.addEventListener("pointercancel",stopMove);
+
+document.getElementById("jump").onclick=()=>{
+ if(grounded){velocityY=7;grounded=false;}
+};
+
+function targetBlock(){
+ raycaster.setFromCamera(center,camera);
+ return raycaster.intersectObjects(blocks,false)[0];
+}
+
+let breaking=false;
+let breakTimer=null;
+const breakButton=document.getElementById("break");
+breakButton.addEventListener("pointerdown",()=>{
+ breaking=true;
+ breakTimer=setInterval(()=>{
+  const hit=targetBlock();
+  if(hit && hit.distance<6){
+   scene.remove(hit.object);
+   blocks.splice(blocks.indexOf(hit.object),1);
+  }
+ },500);
+});
+function stopBreak(){
+ breaking=false;
+ clearInterval(breakTimer);
+}
+breakButton.addEventListener("pointerup",stopBreak);
+breakButton.addEventListener("pointerleave",stopBreak);
+breakButton.addEventListener("pointercancel",stopBreak);
+
+document.getElementById("place").onclick=()=>{
+ const hit=targetBlock();
+ if(hit && hit.distance<6){
+  const p=hit.object.position.clone().add(hit.face.normal);
+  addBlock(Math.round(p.x),Math.round(p.y),Math.round(p.z),grass);
+ }
+};
+
+document.getElementById("attack").onclick=()=>{
+ console.log("Attack!");
+};
+
+let previous=performance.now();
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-previous)/1000,0.05);
+ previous=now;
+
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ player.position.addScaledVector(forward,-moveY*5*dt);
+ player.position.addScaledVector(right,moveX*5*dt);
+
+ velocityY-=18*dt;
+ player.position.y+=velocityY*dt;
+ if(player.position.y<=1){
+  player.position.y=1;
+  velocityY=0;
+  grounded=true;
+ }
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>

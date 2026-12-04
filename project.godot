@@ -10,6 +10,9 @@ run/main_scene="res://scenes/LoadingScreen.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
 config/icon="res://icon.png"
 
+[autoload]
+SaveData="*res://scripts/SaveData.gd"
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720

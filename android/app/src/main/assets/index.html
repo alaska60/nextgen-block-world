@@ -2,638 +2,378 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Block World Survival 3D</title><style>
+<title>Block World Survival 3D</title>
+<style>
 *{box-sizing:border-box}
-body{
- margin:0;
- overflow:hidden;
- background:#87ceeb;
- font-family:Arial,sans-serif;
- touch-action:none;
-}
+body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:none}
 canvas{display:block}
-
-#hud{
- position:fixed;
- inset:0;
- pointer-events:none;
- color:white;
- z-index:2;
-}
-
-#title{
- position:absolute;
- top:10px;
- width:100%;
- text-align:center;
- font-weight:bold;
- font-size:21px;
- text-shadow:2px 2px #333;
-}
-
-#stats{
- position:absolute;
- top:43px;
- left:12px;
- text-shadow:1px 1px #333;
-}
-
-#joystick{
- position:absolute;
- bottom:25px;
- left:20px;
- width:125px;
- height:125px;
- border-radius:50%;
- background:#ffffff44;
- border:3px solid white;
- pointer-events:auto;
- touch-action:none;
-}
-
-#stick{
- position:absolute;
- left:35px;
- top:35px;
- width:48px;
- height:48px;
- border-radius:50%;
- background:#fff9;
-}
-
-#buttons{
- position:absolute;
- right:15px;
- bottom:20px;
- display:grid;
- grid-template-columns:68px 68px;
- gap:9px;
- pointer-events:auto;
-}
-
-button{
- height:55px;
- border:2px solid white;
- border-radius:12px;
- background:#333b;
- color:white;
- font-weight:bold;
- touch-action:none;
-}
-
-#jump{
- position:absolute;
- right:30px;
- bottom:160px;
- width:68px;
- pointer-events:auto;
-}
-
-#hint{
- position:absolute;
- bottom:8px;
- width:100%;
- text-align:center;
- font-size:11px;
- text-shadow:1px 1px #333;
-}
-</style></head><body><div id="hud">
+#hud{position:fixed;inset:0;pointer-events:none;color:white;z-index:2}
+#title{position:absolute;top:10px;width:100%;text-align:center;font-weight:bold;font-size:21px;text-shadow:2px 2px #333}
+#stats{position:absolute;top:43px;left:12px;text-shadow:1px 1px #333}
+#joystick{position:absolute;bottom:25px;left:20px;width:125px;height:125px;border-radius:50%;background:#ffffff44;border:3px solid white;pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:35px;top:35px;width:48px;height:48px;border-radius:50%;background:#fff9}
+#buttons{position:absolute;right:15px;bottom:20px;display:grid;grid-template-columns:68px 68px;gap:9px;pointer-events:auto}
+button{height:55px;border:2px solid white;border-radius:12px;background:#333b;color:white;font-weight:bold;touch-action:none}
+#jump{position:absolute;right:30px;bottom:160px;width:68px;pointer-events:auto}
+#hint{position:absolute;bottom:8px;width:100%;text-align:center;font-size:11px;text-shadow:1px 1px #333}
+</style>
+</head>
+<body>
+<div id="hud">
  <div id="title">BLOCK WORLD SURVIVAL</div>
- <div id="stats">❤️ 100　🍗 100</div> <div id="joystick">
-  <div id="stick"></div>
- </div> <div id="buttons">
+ <div id="stats">❤️ 100　🍗 100</div>
+ <div id="joystick"><div id="stick"></div></div>
+ <div id="buttons">
   <button id="attack">ATTACK</button>
   <button id="place">PLACE</button>
   <button id="break">BREAK</button>
   <button id="look">LOOK</button>
- </div><button id="jump">JUMP</button>
-
- <div id="hint">
-  MOVE: Joystick | LOOK: Swipe | PLACE: Tap | BREAK: Hold
  </div>
-</div><!-- LOCAL THREE.JS: OFFLINE --><script type="importmap">
-{
- "imports":{
-  "three":"./three.module.js"
- }
-}
+ <button id="jump">JUMP</button>
+ <div id="hint">MOVE: Joystick | LOOK: Swipe | PLACE: Tap | BREAK: Hold</div>
+</div><script type="importmap">
+{"imports":{"three":"./three.module.js"}}
 </script><script type="module">
-
 import * as THREE from "three";
 
-/* SCENE */
-
 const scene=new THREE.Scene();
-
 scene.background=new THREE.Color(0x87ceeb);
 scene.fog=new THREE.Fog(0x87ceeb,16,38);
 
-/* CAMERA */
-
-const camera=new THREE.PerspectiveCamera(
- 70,
- innerWidth/innerHeight,
- 0.1,
- 80
-);
-
-/* RENDERER - ANDROID OPTIMIZATION */
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,80);
 
 const renderer=new THREE.WebGLRenderer({
  antialias:false,
  powerPreference:"low-power"
 });
-
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
-
 renderer.shadowMap.enabled=false;
-
 document.body.appendChild(renderer.domElement);
 
-/* LIGHTING */
-
-scene.add(
- new THREE.HemisphereLight(
-  0xffffff,
-  0x52633b,
-  1.8
- )
-);
-
+scene.add(new THREE.HemisphereLight(0xffffff,0x52633b,1.8));
 const sun=new THREE.DirectionalLight(0xffffff,1.2);
 sun.position.set(10,20,10);
 scene.add(sun);
 
-/* MATERIALS */
-
 const materials={
-
- grass:new THREE.MeshLambertMaterial({
-  color:0x55aa35
- }),
-
- dirt:new THREE.MeshLambertMaterial({
-  color:0x80502b
- }),
-
- stone:new THREE.MeshLambertMaterial({
-  color:0x888888
- }),
-
- pink:new THREE.MeshLambertMaterial({
-  color:0xff8fcf
- }),
-
- green:new THREE.MeshLambertMaterial({
-  color:0x258b36
- }),
-
- wood:new THREE.MeshLambertMaterial({
-  color:0x704323
- })
-
+ grass:new THREE.MeshLambertMaterial({color:0x55aa35}),
+ dirt:new THREE.MeshLambertMaterial({color:0x80502b}),
+ stone:new THREE.MeshLambertMaterial({color:0x888888}),
+ pink:new THREE.MeshLambertMaterial({color:0xff8fcf}),
+ green:new THREE.MeshLambertMaterial({color:0x258b36}),
+ wood:new THREE.MeshLambertMaterial({color:0x704323}),
+ skin:new THREE.MeshLambertMaterial({color:0xd99b6b}),
+ hair:new THREE.MeshLambertMaterial({color:0x39251c}),
+ shirt:new THREE.MeshLambertMaterial({color:0x2474c8}),
+ pants:new THREE.MeshLambertMaterial({color:0x263d70}),
+ shoes:new THREE.MeshLambertMaterial({color:0x292929}),
+ white:new THREE.MeshLambertMaterial({color:0xffffff}),
+ black:new THREE.MeshLambertMaterial({color:0x171717}),
+ sword:new THREE.MeshLambertMaterial({color:0xbfcbd5})
 };
-
-/* BLOCK SYSTEM */
 
 const cube=new THREE.BoxGeometry(1,1,1);
 const blocks=[];
-
 const raycaster=new THREE.Raycaster();
 const center=new THREE.Vector2(0,0);
 
 function addBlock(x,y,z,material){
-
  const mesh=new THREE.Mesh(cube,material);
-
  mesh.position.set(x,y,z);
-
  scene.add(mesh);
  blocks.push(mesh);
-
  return mesh;
 }
 
-/* TERRAIN
-   Reduced terrain size to help mobile performance.
-*/
-
 for(let x=-8;x<=8;x++){
-
  for(let z=-8;z<=8;z++){
-
   addBlock(x,-1,z,materials.dirt);
   addBlock(x,0,z,materials.grass);
-
  }
-
 }
-
-/* TREES */
 
 function tree(x,z,leaf){
-
- for(let y=1;y<=3;y++){
-
-  addBlock(x,y,z,materials.wood);
-
- }
-
+ for(let y=1;y<=3;y++)addBlock(x,y,z,materials.wood);
  for(let dx=-2;dx<=2;dx++){
-
   for(let dz=-2;dz<=2;dz++){
-
    for(let dy=3;dy<=5;dy++){
-
-    if(
-     Math.abs(dx)+
-     Math.abs(dz)+
-     Math.abs(dy-4)<=4
-    ){
-
-     addBlock(
-      x+dx,
-      dy,
-      z+dz,
-      leaf
-     );
-
+    if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy-4)<=4){
+     addBlock(x+dx,dy,z+dz,leaf);
     }
-
    }
-
   }
-
  }
-
 }
-
 tree(-5,-4,materials.green);
 tree(5,-5,materials.pink);
 tree(6,5,materials.green);
 tree(-6,6,materials.pink);
 
-/* PLAYER */
+/* BLOCKY PLAYER MODEL */
 
-const player=new THREE.Object3D();
-
+const player=new THREE.Group();
 player.position.set(0,1,5);
-
 scene.add(player);
 
-player.add(camera);
+const character=new THREE.Group();
+player.add(character);
 
-camera.position.set(0,1.5,0);
+function bodyPart(parent,w,h,d,material,x,y,z){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  material
+ );
+ mesh.position.set(x,y,z);
+ parent.add(mesh);
+ return mesh;
+}
+
+/* Legs */
+const leftLeg=new THREE.Group();
+leftLeg.position.set(-.22,.85,0);
+character.add(leftLeg);
+bodyPart(leftLeg,.32,.85,.35,materials.pants,0,-.25,0);
+bodyPart(leftLeg,.36,.2,.48,materials.shoes,0,-.7,-.04);
+
+const rightLeg=new THREE.Group();
+rightLeg.position.set(.22,.85,0);
+character.add(rightLeg);
+bodyPart(rightLeg,.32,.85,.35,materials.pants,0,-.25,0);
+bodyPart(rightLeg,.36,.2,.48,materials.shoes,0,-.7,-.04);
+
+/* Body */
+bodyPart(character,.85,.95,.42,materials.shirt,0,1.55,0);
+
+/* Neck and head */
+bodyPart(character,.3,.22,.3,materials.skin,0,2.12,0);
+bodyPart(character,.7,.7,.65,materials.skin,0,2.58,0);
+
+/* Hair */
+bodyPart(character,.73,.2,.68,materials.hair,0,2.98,0);
+bodyPart(character,.7,.35,.15,materials.hair,0,2.78,-.26);
+
+/* Eyes and face */
+bodyPart(character,.09,.09,.035,materials.white,-.16,2.62,-.333);
+bodyPart(character,.09,.09,.035,materials.white,.16,2.62,-.333);
+bodyPart(character,.045,.07,.025,materials.black,-.16,2.62,-.36);
+bodyPart(character,.045,.07,.025,materials.black,.16,2.62,-.36);
+
+/* Arms */
+const leftArm=new THREE.Group();
+leftArm.position.set(-.55,1.88,0);
+character.add(leftArm);
+bodyPart(leftArm,.3,.85,.34,materials.shirt,0,-.3,0);
+bodyPart(leftArm,.3,.22,.32,materials.skin,0,-.8,0);
+
+const rightArm=new THREE.Group();
+rightArm.position.set(.55,1.88,0);
+character.add(rightArm);
+bodyPart(rightArm,.3,.85,.34,materials.shirt,0,-.3,0);
+bodyPart(rightArm,.3,.22,.32,materials.skin,0,-.8,0);
+
+/* Sword in right hand */
+const swordGroup=new THREE.Group();
+swordGroup.position.set(0,-.8,-.05);
+rightArm.add(swordGroup);
+bodyPart(swordGroup,.12,.85,.12,materials.sword,0,-.38,0);
+bodyPart(swordGroup,.12,.12,.12,materials.hair,0,-.88,0);
+bodyPart(swordGroup,.48,.1,.13,materials.hair,0,.02,0);
 
 /* PLAYER MOVEMENT */
 
-let yaw=0;
-let pitch=0;
-
-let moveX=0;
-let moveY=0;
-
-let velocityY=0;
-let grounded=true;
+let yaw=0,pitch=0;
+let moveX=0,moveY=0;
+let velocityY=0,grounded=true;
 
 function look(dx,dy){
-
- yaw-=dx*0.004;
-
- pitch=Math.max(
-  -1.2,
-  Math.min(1.2,pitch-dy*0.004)
- );
-
- player.rotation.y=yaw;
- camera.rotation.x=pitch;
-
+ yaw-=dx*.004;
+ pitch=Math.max(-.7,Math.min(.7,pitch-dy*.004));
 }
 
-/* CAMERA SWIPE */
-
-let looking=false;
-let lastX=0;
-let lastY=0;
-
-renderer.domElement.addEventListener(
- "pointerdown",
- e=>{
-
-  looking=true;
-
-  lastX=e.clientX;
-  lastY=e.clientY;
-
- }
-);
-
-window.addEventListener(
- "pointerup",
- ()=>looking=false
-);
-
-window.addEventListener(
- "pointercancel",
- ()=>looking=false
-);
-
-window.addEventListener(
- "pointermove",
- e=>{
-
-  if(!looking)return;
-
-  look(
-   e.clientX-lastX,
-   e.clientY-lastY
-  );
-
-  lastX=e.clientX;
-  lastY=e.clientY;
-
- }
-);
+let looking=false,lastX=0,lastY=0;
+renderer.domElement.addEventListener("pointerdown",e=>{
+ looking=true;
+ lastX=e.clientX;
+ lastY=e.clientY;
+});
+window.addEventListener("pointerup",()=>looking=false);
+window.addEventListener("pointercancel",()=>looking=false);
+window.addEventListener("pointermove",e=>{
+ if(!looking)return;
+ look(e.clientX-lastX,e.clientY-lastY);
+ lastX=e.clientX;
+ lastY=e.clientY;
+});
 
 /* JOYSTICK */
 
 const joystick=document.getElementById("joystick");
 const stick=document.getElementById("stick");
-
 let joystickPointer=null;
 
-joystick.addEventListener(
- "pointerdown",
- e=>{
-
-  joystickPointer=e.pointerId;
-
-  joystick.setPointerCapture(e.pointerId);
-
-  updateJoystick(e);
-
- }
-);
-
-joystick.addEventListener(
- "pointermove",
- e=>{
-
-  if(e.pointerId===joystickPointer){
-   updateJoystick(e);
-  }
-
- }
-);
+joystick.addEventListener("pointerdown",e=>{
+ joystickPointer=e.pointerId;
+ joystick.setPointerCapture(e.pointerId);
+ updateJoystick(e);
+});
+joystick.addEventListener("pointermove",e=>{
+ if(e.pointerId===joystickPointer)updateJoystick(e);
+});
 
 function updateJoystick(e){
-
  const r=joystick.getBoundingClientRect();
-
  let x=e.clientX-(r.left+r.width/2);
  let y=e.clientY-(r.top+r.height/2);
-
  const length=Math.hypot(x,y);
-
- if(length>42){
-
-  x*=42/length;
-  y*=42/length;
-
- }
-
- stick.style.transform=
-  `translate(${x}px,${y}px)`;
-
+ if(length>42){x*=42/length;y*=42/length;}
+ stick.style.transform=`translate(${x}px,${y}px)`;
  moveX=x/42;
  moveY=y/42;
-
 }
-
 function stopMove(){
-
  joystickPointer=null;
-
  moveX=0;
  moveY=0;
-
  stick.style.transform="translate(0,0)";
-
 }
-
 joystick.addEventListener("pointerup",stopMove);
 joystick.addEventListener("pointercancel",stopMove);
 
 /* JUMP */
 
 document.getElementById("jump").onclick=()=>{
-
  if(grounded){
-
   velocityY=7;
   grounded=false;
-
  }
-
 };
 
-/* TARGET BLOCK */
+/* BLOCK TARGETING */
 
 function targetBlock(){
-
  raycaster.setFromCamera(center,camera);
-
- return raycaster.intersectObjects(
-  blocks,
-  false
- )[0];
-
+ return raycaster.intersectObjects(blocks,false)[0];
 }
 
 /* BREAK - HOLD */
 
 let breakTimer=null;
-
 const breakButton=document.getElementById("break");
 
-breakButton.addEventListener(
- "pointerdown",
- e=>{
-
-  breakButton.setPointerCapture(e.pointerId);
-
-  stopBreak();
-
-  const hit=targetBlock();
-
-  if(hit && hit.distance<6){
-
-   breakTimer=setInterval(()=>{
-
-    const current=targetBlock();
-
-    if(current && current.distance<6){
-
-     scene.remove(current.object);
-
-     const i=blocks.indexOf(current.object);
-
-     if(i>=0){
-      blocks.splice(i,1);
-     }
-
-    }else{
-
-     stopBreak();
-
-    }
-
-   },500);
-
-  }
-
+breakButton.addEventListener("pointerdown",e=>{
+ breakButton.setPointerCapture(e.pointerId);
+ stopBreak();
+ const hit=targetBlock();
+ if(hit&&hit.distance<6){
+  breakTimer=setInterval(()=>{
+   const current=targetBlock();
+   if(current&&current.distance<6){
+    scene.remove(current.object);
+    const i=blocks.indexOf(current.object);
+    if(i>=0)blocks.splice(i,1);
+   }else stopBreak();
+  },500);
  }
-);
-
+});
 function stopBreak(){
-
  if(breakTimer!==null){
-
   clearInterval(breakTimer);
   breakTimer=null;
-
  }
-
 }
-
 breakButton.addEventListener("pointerup",stopBreak);
 breakButton.addEventListener("pointercancel",stopBreak);
 
 /* PLACE - TAP */
 
 document.getElementById("place").onclick=()=>{
-
  const hit=targetBlock();
-
- if(hit && hit.distance<6){
-
-  const p=hit.object.position.clone()
-   .add(hit.face.normal);
-
+ if(hit&&hit.distance<6){
+  const p=hit.object.position.clone().add(hit.face.normal);
   const x=Math.round(p.x);
   const y=Math.round(p.y);
   const z=Math.round(p.z);
-
-  const occupied=blocks.some(
-   b=>
-    b.position.x===x &&
-    b.position.y===y &&
-    b.position.z===z
+  const occupied=blocks.some(b=>
+   b.position.x===x&&b.position.y===y&&b.position.z===z
   );
-
-  if(!occupied){
-
-   addBlock(
-    x,
-    y,
-    z,
-    materials.grass
-   );
-
-  }
-
+  if(!occupied)addBlock(x,y,z,materials.grass);
  }
-
 };
 
 /* ATTACK */
 
 document.getElementById("attack").onclick=()=>{
-
- const hit=targetBlock();
-
- if(hit && hit.distance<4){
-
-  console.log("Attack target");
-
- }
-
+ rightArm.rotation.x=-1.2;
+ setTimeout(()=>rightArm.rotation.x=0,250);
 };
 
 /* LOOK RESET */
 
 document.getElementById("look").onclick=()=>{
-
  pitch=0;
-
- camera.rotation.x=0;
-
 };
 
 /* GAME LOOP */
 
 let previous=performance.now();
-
 let lastRender=0;
 
 function animate(now){
-
  requestAnimationFrame(animate);
 
- const dt=Math.min(
-  (now-previous)/1000,
-  0.05
- );
-
+ const dt=Math.min((now-previous)/1000,.05);
  previous=now;
 
- /* Limit rendering to around 30 FPS */
-
  if(now-lastRender<33)return;
-
  lastRender=now;
 
+ const moving=Math.abs(moveX)+Math.abs(moveY)>.08;
+
+ player.rotation.y=yaw;
+
  const forward=new THREE.Vector3(
-  -Math.sin(yaw),
-  0,
-  -Math.cos(yaw)
+  -Math.sin(yaw),0,-Math.cos(yaw)
  );
-
  const right=new THREE.Vector3(
-  Math.cos(yaw),
-  0,
-  -Math.sin(yaw)
+  Math.cos(yaw),0,-Math.sin(yaw)
  );
 
- player.position.addScaledVector(
-  forward,
-  -moveY*4*dt
- );
+ player.position.addScaledVector(forward,-moveY*4*dt);
+ player.position.addScaledVector(right,moveX*4*dt);
 
- player.position.addScaledVector(
-  right,
-  moveX*4*dt
- );
-
- /* GRAVITY */
-
+ /* Gravity */
  velocityY-=18*dt;
-
  player.position.y+=velocityY*dt;
 
  if(player.position.y<=1){
-
   player.position.y=1;
-
   velocityY=0;
-
   grounded=true;
-
  }
 
- renderer.render(scene,camera);
+ /* WALKING ANIMATION */
+ const swing=moving?Math.sin(now*.012)*.65:0;
+ leftLeg.rotation.x=swing;
+ rightLeg.rotation.x=-swing;
+ leftArm.rotation.x=-swing*.8;
+ if(rightArm.rotation.x===0)rightArm.rotation.x=swing*.8;
 
+ /* CAMERA FOLLOWS PLAYER */
+ const cameraOffset=new THREE.Vector3(
+  Math.sin(yaw)*5,
+  3.2,
+  Math.cos(yaw)*5
+ );
+ camera.position.copy(player.position).add(cameraOffset);
+ camera.position.y+=pitch*2;
+ camera.lookAt(
+  player.position.x,
+  player.position.y+1.5,
+  player.position.z
+ );
+
+ renderer.render(scene,camera);
 }
 
 requestAnimationFrame(animate);
@@ -641,34 +381,20 @@ requestAnimationFrame(animate);
 /* RESIZE */
 
 window.addEventListener("resize",()=>{
-
  camera.aspect=innerWidth/innerHeight;
-
  camera.updateProjectionMatrix();
-
  renderer.setSize(innerWidth,innerHeight);
-
- renderer.setPixelRatio(
-  Math.min(devicePixelRatio,1.25)
- );
-
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 });
 
-/* PAUSE WHEN APP IS HIDDEN */
+/* PAUSE WHEN HIDDEN */
 
-document.addEventListener(
- "visibilitychange",
- ()=>{
-
-  if(document.hidden){
-
-   stopMove();
-   stopBreak();
-
-  }
-
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){
+  stopMove();
+  stopBreak();
  }
-);
+});
 
 </script></body>
 </html>

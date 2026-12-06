@@ -1,69 +1,62 @@
 name: Build Block World Survival APK
 
 "on":
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+workflow_dispatch:
+push:
+branches:
+- main
 
 permissions:
-  contents: read
+contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+build:
+runs-on: ubuntu-latest
+steps:
+- name: Checkout
+uses: actions/checkout@v4
 
-      - name: Locate Game Files
-        run: |
-          find . -type f \( -name "index.html" -o -name "three.module.js" \)
+  - name: Locate Game Files
+    run: |
+      echo "Searching for game files..."
+      find . -type f -name "index.html" -o -name "three.module.js"
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+  - name: Setup Java
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+  - name: Setup Android SDK
+    uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK
-        run: |
-          sdkmanager --install \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+  - name: Install Android SDK
+    run: |
+      sdkmanager --install \
+        "platform-tools" \
+        "platforms;android-35" \
+        "build-tools;35.0.0"
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+  - name: Setup Gradle
+    uses: gradle/actions/setup-gradle@v4
+    with:
+      gradle-version: '8.9'
 
-      - name: Build APK
-        run: gradle -p android :app:assembleDebug
+  - name: Build APK
+    run: gradle -p android :app:assembleDebug
 
-      - name: Verify APK
-              - name: Inspect APK
-        run: |
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+  - name: Inspect APK
+    run: |
+      APK="android/app/build/outputs/apk/debug/app-debug.apk"
+      echo "=== GAME FILE LOCATIONS ==="
+      find android/app/src/main -type f
+      echo "=== APK CONTENTS ==="
+      unzip -Z1 "$APK"
+      echo "=== CHECK GAME FILES ==="
+      unzip -Z1 "$APK" | grep -E 'index.html|three.module.js' || true
 
-          echo "=== GAME FILE LOCATIONS ==="
-          find android/app/src/main -type f
-
-          echo "=== APK CONTENTS ==="
-          unzip -Z1 "$APK"
-
-          echo "=== CHECK GAME FILES ==="
-          unzip -Z1 "$APK" | grep -E 'index.html|three.module.js' || true
-          
-          
-          
-          
-          
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Block-World-Survival-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: Block-World-Survival-APK
+      path: android/app/build/outputs/apk/debug/app-debug.apk

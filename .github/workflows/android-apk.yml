@@ -19,7 +19,7 @@ uses: actions/checkout@v4
   - name: Locate Game Files
     run: |
       echo "Searching for game files..."
-      find . -type f -name "index.html" -o -name "three.module.js"
+      find . -type f -name "index.html" -o -name "three.module.js"
 
   - name: Setup Java
     uses: actions/setup-java@v4

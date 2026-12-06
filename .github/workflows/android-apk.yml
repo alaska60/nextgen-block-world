@@ -19,7 +19,8 @@ uses: actions/checkout@v4
   - name: Locate Game Files
     run: |
       echo "Searching for game files..."
-      find . -type f -name "index.html" -o -name "three.module.js"
+      find . -type f -name "index.html"
+      find . -type f -name "three.module.js"
 
   - name: Setup Java
     uses: actions/setup-java@v4
@@ -48,11 +49,9 @@ uses: actions/checkout@v4
   - name: Inspect APK
     run: |
       APK="android/app/build/outputs/apk/debug/app-debug.apk"
-      echo "=== GAME FILE LOCATIONS ==="
-      find android/app/src/main -type f
       echo "=== APK CONTENTS ==="
       unzip -Z1 "$APK"
-      echo "=== CHECK GAME FILES ==="
+      echo "=== GAME FILES ==="
       unzip -Z1 "$APK" | grep -E 'index.html|three.module.js' || true
 
   - name: Upload APK

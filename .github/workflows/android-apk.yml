@@ -1,72 +1,48 @@
-
 name: Build Block World Survival APK
 
 on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+workflow_dispatch:
+push:
+branches:
+- main
+
+permissions:
+contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+build:
+runs-on: ubuntu-latest
 
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+steps:
+  - name: Checkout project
+    uses: actions/checkout@v4
 
-    steps:
-      - name: Checkout project
-        uses: actions/checkout@v4
+  - name: Setup Java
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+  - name: Setup Android SDK
+    uses: android-actions/setup-android@v4
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+  - name: Install Android SDK
+    run: |
+      sdkmanager --install \
+        "platform-tools" \
+        "platforms;android-35" \
+        "build-tools;35.0.0"
 
-      - name: Accept Android SDK Licenses
-        run: yes | sdkmanager --licenses
+  - name: Setup Gradle
+    uses: gradle/actions/setup-gradle@v4
+    with:
+      gradle-version: '8.9'
 
-      - name: Install Android SDK Components
-        run: |
-          sdkmanager --install \
-            "platform-tools" \
-            "platforms;android-34" \
-            "build-tools;34.0.0"
+  - name: Build Android APK
+    run: gradle -p android :app:assembleDebug
 
-      - name: Setup Godot
-        uses: chickensoft-games/setup-godot@v2
-        with:
-          version: 4.3.0
-          use-dotnet: false
-          include-templates: true
-
-      - name: Fix Android Export Preset
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("export_presets.cfg")
-          if not p.exists():
-              raise SystemExit("export_presets.cfg not found")
-          lines = p.read_text().splitlines()
-          lines = [
-              line for line in lines
-              if not line.strip().startswith("gradle_build/min_sdk=")
-              and not line.strip().startswith("gradle_build/target_sdk=")
-          ]
-          p.write_text("\n".join(lines) + "\n")
-          PY
-
-      - name: Build Android APK
-        run: |
-          godot --headless --path . --export-debug "Android" BlockWorldSurvival.apk
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Block-World-Survival-APK
-          path: BlockWorldSurvival.apk
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: Block-World-Survival-APK
+      path: android/app/build/outputs/apk/debug/app-debug.apk

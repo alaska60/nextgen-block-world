@@ -18,8 +18,7 @@ button{height:55px;border:2px solid white;border-radius:12px;background:#333b;co
 #hint{position:absolute;bottom:8px;width:100%;text-align:center;font-size:11px;text-shadow:1px 1px #333}
 </style>
 </head>
-<body>
-<div id="hud">
+<body><div id="hud">
  <div id="title">BLOCK WORLD SURVIVAL</div>
  <div id="stats">❤️ 100　🍗 100</div>
  <div id="joystick"><div id="stick"></div></div>
@@ -36,16 +35,13 @@ button{height:55px;border:2px solid white;border-radius:12px;background:#333b;co
 </script><script type="module">
 import * as THREE from "three";
 
+/* SCENE AND PERFORMANCE */
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87ceeb);
 scene.fog=new THREE.Fog(0x87ceeb,16,38);
 
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,80);
-
-const renderer=new THREE.WebGLRenderer({
- antialias:false,
- powerPreference:"low-power"
-});
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"low-power"});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 renderer.shadowMap.enabled=false;
@@ -56,12 +52,13 @@ const sun=new THREE.DirectionalLight(0xffffff,1.2);
 sun.position.set(10,20,10);
 scene.add(sun);
 
-const materials={
+/* MATERIALS */
+const mat={
  grass:new THREE.MeshLambertMaterial({color:0x55aa35}),
  dirt:new THREE.MeshLambertMaterial({color:0x80502b}),
  stone:new THREE.MeshLambertMaterial({color:0x888888}),
- pink:new THREE.MeshLambertMaterial({color:0xff8fcf}),
  green:new THREE.MeshLambertMaterial({color:0x258b36}),
+ pink:new THREE.MeshLambertMaterial({color:0xff8fcf}),
  wood:new THREE.MeshLambertMaterial({color:0x704323}),
  skin:new THREE.MeshLambertMaterial({color:0xd99b6b}),
  hair:new THREE.MeshLambertMaterial({color:0x39251c}),
@@ -70,9 +67,19 @@ const materials={
  shoes:new THREE.MeshLambertMaterial({color:0x292929}),
  white:new THREE.MeshLambertMaterial({color:0xffffff}),
  black:new THREE.MeshLambertMaterial({color:0x171717}),
- sword:new THREE.MeshLambertMaterial({color:0xbfcbd5})
+ sword:new THREE.MeshLambertMaterial({color:0xbfcbd5}),
+ cow:new THREE.MeshLambertMaterial({color:0xf0eee5}),
+ cowSpots:new THREE.MeshLambertMaterial({color:0x292929}),
+ sheep:new THREE.MeshLambertMaterial({color:0xe9e5d7}),
+ pig:new THREE.MeshLambertMaterial({color:0xe99b9b}),
+ chicken:new THREE.MeshLambertMaterial({color:0xf5f0dc}),
+ beak:new THREE.MeshLambertMaterial({color:0xe99a24}),
+ nest:new THREE.MeshLambertMaterial({color:0x76502b}),
+ egg:new THREE.MeshLambertMaterial({color:0xfff6dc}),
+ chick:new THREE.MeshLambertMaterial({color:0xf5d94d})
 };
 
+/* BLOCK WORLD */
 const cube=new THREE.BoxGeometry(1,1,1);
 const blocks=[];
 const raycaster=new THREE.Raycaster();
@@ -88,30 +95,29 @@ function addBlock(x,y,z,material){
 
 for(let x=-8;x<=8;x++){
  for(let z=-8;z<=8;z++){
-  addBlock(x,-1,z,materials.dirt);
-  addBlock(x,0,z,materials.grass);
+  addBlock(x,-1,z,mat.dirt);
+  addBlock(x,0,z,mat.grass);
  }
 }
 
+/* TREES */
 function tree(x,z,leaf){
- for(let y=1;y<=3;y++)addBlock(x,y,z,materials.wood);
+ for(let y=1;y<=3;y++)addBlock(x,y,z,mat.wood);
  for(let dx=-2;dx<=2;dx++){
   for(let dz=-2;dz<=2;dz++){
    for(let dy=3;dy<=5;dy++){
-    if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy-4)<=4){
+    if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy-4)<=4)
      addBlock(x+dx,dy,z+dz,leaf);
-    }
    }
   }
  }
 }
-tree(-5,-4,materials.green);
-tree(5,-5,materials.pink);
-tree(6,5,materials.green);
-tree(-6,6,materials.pink);
+tree(-5,-4,mat.green);
+tree(5,-5,mat.pink);
+tree(6,5,mat.green);
+tree(-6,6,mat.pink);
 
-/* BLOCKY PLAYER MODEL */
-
+/* PLAYER MODEL */
 const player=new THREE.Group();
 player.position.set(0,1,5);
 scene.add(player);
@@ -119,69 +125,251 @@ scene.add(player);
 const character=new THREE.Group();
 player.add(character);
 
-function bodyPart(parent,w,h,d,material,x,y,z){
- const mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  material
- );
+function part(parent,w,h,d,material,x,y,z){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
  mesh.position.set(x,y,z);
  parent.add(mesh);
  return mesh;
 }
 
-/* Legs */
 const leftLeg=new THREE.Group();
 leftLeg.position.set(-.22,.85,0);
 character.add(leftLeg);
-bodyPart(leftLeg,.32,.85,.35,materials.pants,0,-.25,0);
-bodyPart(leftLeg,.36,.2,.48,materials.shoes,0,-.7,-.04);
+part(leftLeg,.32,.85,.35,mat.pants,0,-.25,0);
+part(leftLeg,.36,.2,.48,mat.shoes,0,-.7,-.04);
 
 const rightLeg=new THREE.Group();
 rightLeg.position.set(.22,.85,0);
 character.add(rightLeg);
-bodyPart(rightLeg,.32,.85,.35,materials.pants,0,-.25,0);
-bodyPart(rightLeg,.36,.2,.48,materials.shoes,0,-.7,-.04);
+part(rightLeg,.32,.85,.35,mat.pants,0,-.25,0);
+part(rightLeg,.36,.2,.48,mat.shoes,0,-.7,-.04);
 
-/* Body */
-bodyPart(character,.85,.95,.42,materials.shirt,0,1.55,0);
+part(character,.85,.95,.42,mat.shirt,0,1.55,0);
+part(character,.3,.22,.3,mat.skin,0,2.12,0);
+part(character,.7,.7,.65,mat.skin,0,2.58,0);
+part(character,.73,.2,.68,mat.hair,0,2.98,0);
+part(character,.7,.35,.15,mat.hair,0,2.78,-.26);
+part(character,.09,.09,.035,mat.white,-.16,2.62,-.333);
+part(character,.09,.09,.035,mat.white,.16,2.62,-.333);
+part(character,.045,.07,.025,mat.black,-.16,2.62,-.36);
+part(character,.045,.07,.025,mat.black,.16,2.62,-.36);
 
-/* Neck and head */
-bodyPart(character,.3,.22,.3,materials.skin,0,2.12,0);
-bodyPart(character,.7,.7,.65,materials.skin,0,2.58,0);
-
-/* Hair */
-bodyPart(character,.73,.2,.68,materials.hair,0,2.98,0);
-bodyPart(character,.7,.35,.15,materials.hair,0,2.78,-.26);
-
-/* Eyes and face */
-bodyPart(character,.09,.09,.035,materials.white,-.16,2.62,-.333);
-bodyPart(character,.09,.09,.035,materials.white,.16,2.62,-.333);
-bodyPart(character,.045,.07,.025,materials.black,-.16,2.62,-.36);
-bodyPart(character,.045,.07,.025,materials.black,.16,2.62,-.36);
-
-/* Arms */
 const leftArm=new THREE.Group();
 leftArm.position.set(-.55,1.88,0);
 character.add(leftArm);
-bodyPart(leftArm,.3,.85,.34,materials.shirt,0,-.3,0);
-bodyPart(leftArm,.3,.22,.32,materials.skin,0,-.8,0);
+part(leftArm,.3,.85,.34,mat.shirt,0,-.3,0);
+part(leftArm,.3,.22,.32,mat.skin,0,-.8,0);
 
 const rightArm=new THREE.Group();
 rightArm.position.set(.55,1.88,0);
 character.add(rightArm);
-bodyPart(rightArm,.3,.85,.34,materials.shirt,0,-.3,0);
-bodyPart(rightArm,.3,.22,.32,materials.skin,0,-.8,0);
+part(rightArm,.3,.85,.34,mat.shirt,0,-.3,0);
+part(rightArm,.3,.22,.32,mat.skin,0,-.8,0);
 
-/* Sword in right hand */
 const swordGroup=new THREE.Group();
 swordGroup.position.set(0,-.8,-.05);
 rightArm.add(swordGroup);
-bodyPart(swordGroup,.12,.85,.12,materials.sword,0,-.38,0);
-bodyPart(swordGroup,.12,.12,.12,materials.hair,0,-.88,0);
-bodyPart(swordGroup,.48,.1,.13,materials.hair,0,.02,0);
+part(swordGroup,.12,.85,.12,mat.sword,0,-.38,0);
+part(swordGroup,.12,.12,.12,mat.hair,0,-.88,0);
+part(swordGroup,.48,.1,.13,mat.hair,0,.02,0);
 
-/* PLAYER MOVEMENT */
+/* ANIMAL MODEL HELPERS */
+const sphere=new THREE.SphereGeometry(1,8,6);
 
+function animalPart(parent,scale,material,x,y,z){
+ const mesh=new THREE.Mesh(sphere,material);
+ mesh.scale.set(scale[0],scale[1],scale[2]);
+ mesh.position.set(x,y,z);
+ parent.add(mesh);
+ return mesh;
+}
+
+const animals=[];
+
+function makeAnimal(type,x,z){
+ const group=new THREE.Group();
+ group.position.set(x,.12,z);
+ scene.add(group);
+
+ let bodyMaterial=mat.cow;
+ let bodyScale=[.65,.42,.95];
+
+ if(type==="sheep"){
+  bodyMaterial=mat.sheep;
+  bodyScale=[.72,.55,.85];
+ }
+ if(type==="pig"){
+  bodyMaterial=mat.pig;
+  bodyScale=[.62,.4,.8];
+ }
+ if(type==="chicken"){
+  bodyMaterial=mat.chicken;
+  bodyScale=[.36,.38,.48];
+ }
+
+ animalPart(group,bodyScale,bodyMaterial,0,.65,0);
+
+ const headX=0;
+ const headZ=-.72;
+ animalPart(group,type==="chicken"?[.24,.25,.24]:[.32,.32,.32],
+  bodyMaterial,headX,.88,headZ);
+
+ /* Eyes */
+ animalPart(group,[.045,.045,.035],mat.black,-.13,.94,headZ-.22);
+ animalPart(group,[.045,.045,.035],mat.black,.13,.94,headZ-.22);
+
+ /* Snout or beak */
+ if(type==="chicken"){
+  animalPart(group,[.12,.09,.18],mat.beak,0,.78,headZ-.27);
+  animalPart(group,[.12,.12,.1],mat.beak,0,1.14,headZ);
+ }else if(type==="pig"){
+  animalPart(group,[.2,.14,.12],mat.pig,0,.78,headZ-.27);
+ }else if(type==="cow"){
+  animalPart(group,[.2,.13,.13],mat.cow,0,.75,headZ-.27);
+  animalPart(group,[.09,.16,.09],mat.white,-.25,1.18,headZ);
+  animalPart(group,[.09,.16,.09],mat.white,.25,1.18,headZ);
+  animalPart(group,[.11,.11,.11],mat.cowSpots,.28,.78,.2);
+ }else{
+  animalPart(group,[.15,.12,.12],mat.sheep,0,.76,headZ-.25);
+ }
+ 
+ /* Legs */
+ const legs=[];
+ for(const lx of [-.32,.32]){
+  for(const lz of [-.48,.48]){
+   const leg=new THREE.Group();
+   leg.position.set(lx,.4,lz);
+   group.add(leg);
+   animalPart(leg,[.11,.38,.12],
+    type==="chicken"?mat.beak:mat.black,0,-.22,0);
+   legs.push(leg);
+  }
+ }
+
+ /* Tail */
+ animalPart(group,[.12,.12,.3],bodyMaterial,0,.72,.88);
+
+ const animal={
+  group,legs,type,
+  phase:Math.random()*6,
+  direction:Math.random()*Math.PI*2,
+  change:2+Math.random()*4,
+  speed:.35+Math.random()*.3
+ };
+ animals.push(animal);
+ return animal;
+}
+
+/* ANIMALS IN THE WORLD */
+makeAnimal("cow",-3,-2);
+makeAnimal("cow",3,-3);
+makeAnimal("sheep",-4,3);
+makeAnimal("sheep",4,2);
+makeAnimal("pig",2,6);
+makeAnimal("chicken",-2,2);
+makeAnimal("chicken",5,4);
+
+/* BIRD MODEL */
+function makeBird(){
+ const bird=new THREE.Group();
+
+ animalPart(bird,[.25,.2,.38],mat.chicken,0,0,0);
+ animalPart(bird,[.17,.18,.17],mat.chicken,0,.16,-.3);
+ animalPart(bird,[.09,.07,.16],mat.beak,0,.12,-.47);
+ animalPart(bird,[.035,.035,.03],mat.black,-.08,.2,-.43);
+ animalPart(bird,[.035,.035,.03],mat.black,.08,.2,-.43);
+
+ const wingL=animalPart(bird,[.12,.07,.28],mat.white,-.23,.04,0);
+ const wingR=animalPart(bird,[.12,.07,.28],mat.white,.23,.04,0);
+
+ scene.add(bird);
+ return {bird,wingL,wingR};
+}
+
+/* TREE BRANCH AND BIRD NEST */
+function cylinderBetween(a,b,radius,material){
+ const direction=new THREE.Vector3().subVectors(b,a);
+ const length=direction.length();
+ const mesh=new THREE.Mesh(
+  new THREE.CylinderGeometry(radius,radius,length,6),
+  material
+ );
+ mesh.position.copy(a).add(b).multiplyScalar(.5);
+ mesh.quaternion.setFromUnitVectors(
+  new THREE.Vector3(0,1,0),
+  direction.normalize()
+ );
+ scene.add(mesh);
+ return mesh;
+}
+
+const branchStart=new THREE.Vector3(-5,3.7,-4);
+const branchEnd=new THREE.Vector3(-3.5,4.1,-4);
+cylinderBetween(branchStart,branchEnd,.12,mat.wood);
+
+const nest=new THREE.Group();
+nest.position.set(-3.55,4.15,-4);
+scene.add(nest);
+
+/* Woven nest */
+for(let i=0;i<3;i++){
+ const ring=new THREE.Mesh(
+  new THREE.TorusGeometry(.43-i*.04,.065,5,12),
+  mat.nest
+ );
+ ring.rotation.x=Math.PI/2;
+ ring.position.y=i*.07;
+ nest.add(ring);
+}
+
+for(let i=0;i<9;i++){
+ const angle=i*Math.PI*2/9;
+ const twig=new THREE.Mesh(
+  new THREE.CylinderGeometry(.025,.035,.75,5),
+  mat.nest
+ );
+ twig.position.set(Math.cos(angle)*.3,.1,Math.sin(angle)*.3);
+ twig.rotation.z=Math.PI/2;
+ twig.rotation.y=angle;
+ nest.add(twig);
+}
+
+/* EGGS */
+const eggs=[];
+for(let i=0;i<3;i++){
+ const egg=new THREE.Mesh(
+  new THREE.SphereGeometry(.15,8,6),
+  mat.egg
+ );
+ egg.scale.set(.8,1.2,.8);
+ egg.position.set((i-1)*.2,.2,0);
+ nest.add(egg);
+ eggs.push(egg);
+}
+
+/* BIRD PERCHED NEAR NEST */
+const motherBird=makeBird();
+motherBird.bird.position.set(-3.55,4.7,-4);
+motherBird.bird.rotation.y=Math.PI/2;
+
+/* HATCHED CHICKS */
+const chicks=[];
+let hatchTimer=0;
+let eggsHatched=false;
+
+function makeChick(x,z){
+ const chick=new THREE.Group();
+ animalPart(chick,[.2,.19,.25],mat.chick,0,.25,0);
+ animalPart(chick,[.14,.15,.14],mat.chick,0,.4,-.2);
+ animalPart(chick,[.07,.05,.1],mat.beak,0,.36,-.34);
+ animalPart(chick,[.025,.025,.025],mat.black,-.07,.44,-.31);
+ animalPart(chick,[.025,.025,.025],mat.black,.07,.44,-.31);
+ chick.position.set(x,.1,z);
+ scene.add(chick);
+ chicks.push(chick);
+}
+
+/* PLAYER CONTROLS */
 let yaw=0,pitch=0;
 let moveX=0,moveY=0;
 let velocityY=0,grounded=true;
@@ -207,7 +395,6 @@ window.addEventListener("pointermove",e=>{
 });
 
 /* JOYSTICK */
-
 const joystick=document.getElementById("joystick");
 const stick=document.getElementById("stick");
 let joystickPointer=null;
@@ -241,7 +428,6 @@ joystick.addEventListener("pointerup",stopMove);
 joystick.addEventListener("pointercancel",stopMove);
 
 /* JUMP */
-
 document.getElementById("jump").onclick=()=>{
  if(grounded){
   velocityY=7;
@@ -249,15 +435,13 @@ document.getElementById("jump").onclick=()=>{
  }
 };
 
-/* BLOCK TARGETING */
-
+/* BLOCK TARGET */
 function targetBlock(){
  raycaster.setFromCamera(center,camera);
  return raycaster.intersectObjects(blocks,false)[0];
 }
 
 /* BREAK - HOLD */
-
 let breakTimer=null;
 const breakButton=document.getElementById("break");
 
@@ -276,6 +460,7 @@ breakButton.addEventListener("pointerdown",e=>{
   },500);
  }
 });
+
 function stopBreak(){
  if(breakTimer!==null){
   clearInterval(breakTimer);
@@ -286,36 +471,30 @@ breakButton.addEventListener("pointerup",stopBreak);
 breakButton.addEventListener("pointercancel",stopBreak);
 
 /* PLACE - TAP */
-
 document.getElementById("place").onclick=()=>{
  const hit=targetBlock();
  if(hit&&hit.distance<6){
   const p=hit.object.position.clone().add(hit.face.normal);
-  const x=Math.round(p.x);
-  const y=Math.round(p.y);
-  const z=Math.round(p.z);
+  const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);
   const occupied=blocks.some(b=>
    b.position.x===x&&b.position.y===y&&b.position.z===z
   );
-  if(!occupied)addBlock(x,y,z,materials.grass);
+  if(!occupied)addBlock(x,y,z,mat.grass);
  }
 };
 
 /* ATTACK */
-
 document.getElementById("attack").onclick=()=>{
  rightArm.rotation.x=-1.2;
  setTimeout(()=>rightArm.rotation.x=0,250);
 };
 
 /* LOOK RESET */
-
 document.getElementById("look").onclick=()=>{
  pitch=0;
 };
 
 /* GAME LOOP */
-
 let previous=performance.now();
 let lastRender=0;
 
@@ -332,17 +511,12 @@ function animate(now){
 
  player.rotation.y=yaw;
 
- const forward=new THREE.Vector3(
-  -Math.sin(yaw),0,-Math.cos(yaw)
- );
- const right=new THREE.Vector3(
-  Math.cos(yaw),0,-Math.sin(yaw)
- );
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
 
  player.position.addScaledVector(forward,-moveY*4*dt);
  player.position.addScaledVector(right,moveX*4*dt);
 
- /* Gravity */
  velocityY-=18*dt;
  player.position.y+=velocityY*dt;
 
@@ -352,21 +526,77 @@ function animate(now){
   grounded=true;
  }
 
- /* WALKING ANIMATION */
+ /* PLAYER WALKING */
  const swing=moving?Math.sin(now*.012)*.65:0;
  leftLeg.rotation.x=swing;
  rightLeg.rotation.x=-swing;
  leftArm.rotation.x=-swing*.8;
  if(rightArm.rotation.x===0)rightArm.rotation.x=swing*.8;
 
- /* CAMERA FOLLOWS PLAYER */
- const cameraOffset=new THREE.Vector3(
+ /* ANIMAL WANDERING */
+ for(const animal of animals){
+  animal.phase+=dt;
+  animal.change-=dt;
+
+  if(animal.change<=0){
+   animal.direction+=(Math.random()-.5)*2;
+   animal.change=2+Math.random()*4;
+  }
+
+  const dx=Math.sin(animal.direction)*animal.speed*dt;
+  const dz=Math.cos(animal.direction)*animal.speed*dt;
+
+  animal.group.position.x+=dx;
+  animal.group.position.z+=dz;
+
+  animal.group.position.x=Math.max(-7,Math.min(7,animal.group.position.x));
+  animal.group.position.z=Math.max(-7,Math.min(7,animal.group.position.z));
+
+  animal.group.rotation.y=animal.direction+Math.PI;
+
+  const step=Math.sin(animal.phase*7)*.35;
+  animal.legs[0].rotation.x=step;
+  animal.legs[1].rotation.x=-step;
+  animal.legs[2].rotation.x=-step;
+  animal.legs[3].rotation.x=step;
+ }
+
+ /* BIRD WING MOVEMENT */
+ motherBird.wingL.rotation.z=Math.sin(now*.012)*.25;
+ motherBird.wingR.rotation.z=-Math.sin(now*.012)*.25;
+
+ /* EGG HATCHING AFTER 60 SECONDS */
+ if(!eggsHatched){
+  hatchTimer+=dt;
+  if(hatchTimer>=60){
+   eggsHatched=true;
+
+   for(const egg of eggs){
+    nest.remove(egg);
+   }
+
+   makeChick(-3.7,-4);
+   makeChick(-3.55,-4.15);
+   makeChick(-3.4,-4);
+  }
+ }
+
+ /* CHICKS FOLLOW THE NEST AREA */
+ for(let i=0;i<chicks.length;i++){
+  const chick=chicks[i];
+  chick.position.y=.1+Math.abs(Math.sin(now*.006+i))*.04;
+ }
+
+ /* THIRD PERSON CAMERA */
+ const offset=new THREE.Vector3(
   Math.sin(yaw)*5,
   3.2,
   Math.cos(yaw)*5
  );
- camera.position.copy(player.position).add(cameraOffset);
+
+ camera.position.copy(player.position).add(offset);
  camera.position.y+=pitch*2;
+
  camera.lookAt(
   player.position.x,
   player.position.y+1.5,
@@ -379,7 +609,6 @@ function animate(now){
 requestAnimationFrame(animate);
 
 /* RESIZE */
-
 window.addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
@@ -388,7 +617,6 @@ window.addEventListener("resize",()=>{
 });
 
 /* PAUSE WHEN HIDDEN */
-
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden){
   stopMove();

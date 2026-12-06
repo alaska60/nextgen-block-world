@@ -1,5 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -16,6 +15,7 @@ canvas{display:block}
 #buttons{position:absolute;right:15px;bottom:20px;display:grid;grid-template-columns:68px 68px;gap:9px;pointer-events:auto}
 button{height:55px;border:2px solid white;border-radius:12px;background:#333b;color:white;font-weight:bold;touch-action:none}
 #jump{position:absolute;right:30px;bottom:160px;width:68px;pointer-events:auto}
+#dive{position:absolute;right:30px;bottom:95px;width:68px;pointer-events:auto}
 #hint{position:absolute;bottom:8px;width:100%;text-align:center;font-size:11px;text-shadow:1px 1px #333}
 </style>
 </head>
@@ -31,14 +31,11 @@ button{height:55px;border:2px solid white;border-radius:12px;background:#333b;co
   <button id="look">LOOK</button>
  </div>
  <button id="jump">JUMP</button>
- <div id="hint">MOVE: Joystick | LOOK: Swipe | PLACE: Tap | BREAK: Hold</div>
-</div>
-
-<script type="importmap">
+ <button id="dive">DIVE</button>
+ <div id="hint">MOVE: Joystick | LOOK: Swipe | JUMP: Swim Up | DIVE: Swim Down</div>
+</div><script type="importmap">
 {"imports":{"three":"./three.module.js"}}
-</script>
-
-<script type="module">
+</script><script type="module">
 import * as THREE from "three";
 
 /* SCENE AND PERFORMANCE */
@@ -133,7 +130,6 @@ tree(-6,6,mat.pink);
 const oceanGroup=new THREE.Group();
 scene.add(oceanGroup);
 
-// Sandy seabed
 const sandMat=new THREE.MeshLambertMaterial({color:0xc2ad78});
 const sandGeo=new THREE.BoxGeometry(1,1,1);
 
@@ -145,7 +141,7 @@ for(let x=10;x<=24;x++){
  }
 }
 
-// Water surface
+/* WATER SURFACE */
 const waterMat=new THREE.MeshLambertMaterial({
  color:0x168bc4,
  transparent:true,
@@ -162,7 +158,7 @@ water.rotation.x=-Math.PI/2;
 water.position.set(17.5,1.5,0);
 oceanGroup.add(water);
 
-// Sea plants
+/* SEA PLANTS */
 const seaPlantMat=new THREE.MeshLambertMaterial({color:0x238b58});
 
 for(let i=0;i<18;i++){
@@ -183,7 +179,7 @@ for(let i=0;i<18;i++){
  oceanGroup.add(plant);
 }
 
-// Coral rocks
+/* CORAL ROCKS */
 const coralColors=[0xff704d,0xffb347,0xb66de0];
 
 for(let i=0;i<10;i++){
@@ -610,6 +606,9 @@ let yaw=0,pitch=0;
 let moveX=0,moveY=0;
 let velocityY=0,grounded=true;
 
+let swimming=false;
+let underwater=false;
+
 function look(dx,dy){
  yaw-=dx*.004;
  pitch=Math.max(-.7,Math.min(.7,pitch-dy*.004));
@@ -673,11 +672,19 @@ function stopMove(){
 joystick.addEventListener("pointerup",stopMove);
 joystick.addEventListener("pointercancel",stopMove);
 
-/* JUMP */
+/* JUMP AND SWIMMING CONTROLS */
 document.getElementById("jump").onclick=()=>{
- if(grounded){
+ if(swimming){
+  velocityY=4.5;
+ }else if(grounded){
   velocityY=7;
   grounded=false;
+ }
+};
+
+document.getElementById("dive").onclick=()=>{
+ if(swimming){
+  velocityY=-3.5;
  }
 };
 
@@ -783,23 +790,63 @@ function animate(now){
  player.position.addScaledVector(forward,-moveY*4*dt);
  player.position.addScaledVector(right,moveX*4*dt);
 
- velocityY-=18*dt;
- player.position.y+=velocityY*dt;
+ /* SWIMMING AREA DETECTION */
+ swimming=
+  player.position.x>=9.5 &&
+  player.position.x<=24.5 &&
+  player.position.z>=-8 &&
+  player.position.z<=8 &&
+  player.position.y<2.2;
 
- if(player.position.y<=1){
-  player.position.y=1;
-  velocityY=0;
-  grounded=true;
+ if(swimming){
+  grounded=false;
+
+  // Gentle water gravity
+  velocityY-=3.5*dt;
+  player.position.y+=velocityY*dt;
+
+  // Keep player above the seabed
+  if(player.position.y<-.8){
+   player.position.y=-.8;
+   velocityY=0;
+  }
+
+  // Limit upward movement
+  if(player.position.y>1.4){
+   player.position.y=1.4;
+   velocityY=0;
+  }
+
+  underwater=player.position.y<.65;
+
+ }else{
+  underwater=false;
+  velocityY-=18*dt;
+  player.position.y+=velocityY*dt;
+
+  if(player.position.y<=1){
+   player.position.y=1;
+   velocityY=0;
+   grounded=true;
+  }
  }
 
- /* PLAYER WALKING */
+ /* PLAYER WALKING AND SWIMMING ANIMATION */
  const swing=moving?Math.sin(now*.012)*.65:0;
- leftLeg.rotation.x=swing;
- rightLeg.rotation.x=-swing;
- leftArm.rotation.x=-swing*.8;
 
- if(rightArm.rotation.x===0){
-  rightArm.rotation.x=swing*.8;
+ if(swimming){
+  leftLeg.rotation.x=Math.sin(now*.009)*.45;
+  rightLeg.rotation.x=-Math.sin(now*.009)*.45;
+  leftArm.rotation.x=Math.sin(now*.012)*.55;
+  rightArm.rotation.x=-Math.sin(now*.012)*.55;
+ }else{
+  leftLeg.rotation.x=swing;
+  rightLeg.rotation.x=-swing;
+  leftArm.rotation.x=-swing*.8;
+
+  if(rightArm.rotation.x===0){
+   rightArm.rotation.x=swing*.8;
+  }
  }
 
  /* ANIMAL BEHAVIOR */
@@ -830,17 +877,31 @@ function animate(now){
  /* THIRD PERSON CAMERA */
  const offset=new THREE.Vector3(
   Math.sin(yaw)*5,
-  3.2,
+  swimming?2.4:3.2,
   Math.cos(yaw)*5
  );
 
  camera.position.copy(player.position).add(offset);
  camera.position.y+=pitch*2;
+
  camera.lookAt(
   player.position.x,
-  player.position.y+1.5,
+  player.position.y+(swimming?1.1:1.5),
   player.position.z
  );
+
+ /* UNDERWATER CAMERA EFFECT */
+ if(underwater){
+  scene.fog.near=2;
+  scene.fog.far=18;
+  scene.fog.color.set(0x075078);
+  scene.background.set(0x075078);
+ }else{
+  scene.fog.near=16;
+  scene.fog.far=45;
+  scene.fog.color.copy(night?skyNight:skyDay);
+  scene.background.copy(night?skyNight:skyDay);
+ }
 
  renderer.render(scene,camera);
 }
@@ -862,6 +923,5 @@ document.addEventListener("visibilitychange",()=>{
   stopBreak();
  }
 });
-</script>
-</body>
+</script></body>
 </html>

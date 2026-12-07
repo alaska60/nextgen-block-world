@@ -3,320 +3,466 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BLOCK WORLD SURVIVAL</title>
+<title>BLOCK WORLD SURVIVAL 3D</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:none}
-canvas{display:block}
-#title{position:absolute;top:10px;width:100%;text-align:center;color:white;font-weight:bold;font-size:19px;text-shadow:2px 2px 4px #222;pointer-events:none}
-#stats{position:absolute;top:42px;left:10px;color:white;font-size:17px;text-shadow:2px 2px 3px black;line-height:26px}
-#hotbar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
-.slot{width:42px;height:42px;background:#333a;border:2px solid #ddd;color:white;text-align:center;padding-top:10px;font-size:17px}
-#joystick{position:absolute;bottom:28px;left:24px;width:110px;height:110px;border-radius:50%;background:#ffffff44;border:3px solid #ffffff99}
-#stick{position:absolute;width:45px;height:45px;left:30px;top:30px;border-radius:50%;background:#ffffffbb}
-.controls{position:absolute;right:15px;bottom:28px;display:grid;grid-template-columns:repeat(2,65px);gap:9px}
-button{border:2px solid #fff;border-radius:12px;background:#263b38cc;color:white;font-weight:bold;padding:13px 5px;font-size:12px}
-#camera{position:absolute;right:12px;top:12px}
-#message{position:absolute;top:48%;width:100%;text-align:center;color:white;font-weight:bold;text-shadow:2px 2px 4px black;pointer-events:none}
+*{box-sizing:border-box;touch-action:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87c9ef;font-family:Arial}
+#game{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;top:10px;left:10px;color:white;font-weight:bold;text-shadow:1px 2px 3px #000;pointer-events:none}
+#status{font-size:13px;margin-top:5px}
+#crosshair{position:absolute;left:50%;top:50%;color:white;font-size:24px;transform:translate(-50%,-50%);text-shadow:0 1px 4px black;pointer-events:none}
+#controls{position:absolute;inset:0;pointer-events:none}
+#joy{position:absolute;bottom:25px;left:22px;width:120px;height:120px;border-radius:50%;background:#ffffff33;border:2px solid #ffffff88;pointer-events:auto}
+#knob{position:absolute;width:48px;height:48px;left:34px;top:34px;border-radius:50%;background:#ffffffaa;border:2px solid white}
+.btn{position:absolute;width:65px;height:65px;border-radius:50%;border:2px solid white;background:#172b36bb;color:white;font-weight:bold;font-size:12px;pointer-events:auto}
+#jump{right:25px;bottom:30px}
+#break{right:100px;bottom:105px}
+#place{right:25px;bottom:185px}
+#camera{right:100px;bottom:25px}
+#hint{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);color:white;font-size:10px;text-shadow:1px 1px 3px black;white-space:nowrap;pointer-events:none}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#83c5e8;color:white;font-size:20px;font-weight:bold;text-shadow:1px 2px 4px black;z-index:5}
 </style>
-</head>
-<body>
-<div id="title">BLOCK WORLD SURVIVAL</div>
-<div id="stats">
-<div id="health">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</div>
-<div id="food">🍗🍗🍗🍗🍗🍗🍗🍗🍗🍗</div>
-<div id="oxygen">🔵🔵🔵🔵🔵🔵🔵🔵🔵🔵</div>
-</div>
-<button id="camera">CAMERA</button>
-<div id="joystick"><div id="stick"></div></div>
-<div class="controls">
-<button id="jump">JUMP</button>
-<button id="attack">ATTACK</button>
-<button id="break">BREAK</button>
-<button id="place">PLACE</button>
-<button id="dive">DIVE</button>
-</div>
-<div id="hotbar">
-<div class="slot">🟩</div><div class="slot">🟫</div>
-<div class="slot">🪨</div><div class="slot">🪵</div>
-<div class="slot">🌸</div>
-</div>
-<div id="message">LOADING WORLD...</div>
 
 <script type="importmap">
 {"imports":{"three":"./three.module.js"}}
 </script>
+</head>
+
+<body>
+<div id="game"></div>
+<div id="loading">BUILDING VOXEL WORLD...</div>
+<div id="hud">
+ BLOCK WORLD SURVIVAL 3D
+ <div id="status">Loading world...</div>
+ <div>❤️ ❤️ ❤️ ❤️ ❤️</div>
+ <div>🍗 🍗 🍗 🍗 🍗</div>
+</div>
+<div id="crosshair">+</div>
+<div id="controls">
+ <div id="joy"><div id="knob"></div></div>
+ <button class="btn" id="jump">JUMP</button>
+ <button class="btn" id="break">BREAK</button>
+ <button class="btn" id="place">PLACE</button>
+ <button class="btn" id="camera">CAM</button>
+ <div id="hint">JOYSTICK: MOVE · DRAG SCREEN: LOOK</div>
+</div>
+
 <script type="module">
 import * as THREE from "three";
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,35,100);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87c9ef);
+scene.fog = new THREE.Fog(0x87c9ef,35,105);
 
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,180);
-const renderer=new THREE.WebGLRenderer({antialias:false});
+const camera = new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,180);
+const renderer = new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.shadowMap.enabled=true;
-document.body.appendChild(renderer.domElement);
+renderer.shadowMap.enabled = false;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.getElementById("game").appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x65734b,2));
-const sun=new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(30,50,20);
+scene.add(new THREE.HemisphereLight(0xdaf1ff,0x647044,2));
+const sun = new THREE.DirectionalLight(0xfff2d5,2.1);
+sun.position.set(-35,65,25);
 scene.add(sun);
 
-const materials={
-grass:new THREE.MeshLambertMaterial({color:0x579b39}),
-dirt:new THREE.MeshLambertMaterial({color:0x79502e}),
-stone:new THREE.MeshLambertMaterial({color:0x777777}),
-snow:new THREE.MeshLambertMaterial({color:0xf2f5f5}),
-wood:new THREE.MeshLambertMaterial({color:0x80502b}),
-leaves:new THREE.MeshLambertMaterial({color:0x287b35}),
-sand:new THREE.MeshLambertMaterial({color:0xd9c17b}),
-water:new THREE.MeshLambertMaterial({color:0x258bd0,transparent:true,opacity:.72}),
-bedrock:new THREE.MeshLambertMaterial({color:0x292929})
+const materials = {
+ grass:new THREE.MeshLambertMaterial({color:0x55a83c}),
+ dirt:new THREE.MeshLambertMaterial({color:0x80502e}),
+ stone:new THREE.MeshLambertMaterial({color:0x777d80}),
+ snow:new THREE.MeshLambertMaterial({color:0xf0f5f5}),
+ sand:new THREE.MeshLambertMaterial({color:0xd8c17a}),
+ wood:new THREE.MeshLambertMaterial({color:0x80502e}),
+ leaves:new THREE.MeshLambertMaterial({color:0x347e35}),
+ flower:new THREE.MeshLambertMaterial({color:0xe85b9d}),
+ water:new THREE.MeshLambertMaterial({color:0x399fd4,transparent:true,opacity:.7}),
+ wool:new THREE.MeshLambertMaterial({color:0xf2eee0}),
+ black:new THREE.MeshLambertMaterial({color:0x292929})
 };
 
-const cube=new THREE.BoxGeometry(1,1,1);
-function block(x,y,z,mat){
-const m=new THREE.Mesh(cube,materials[mat]||materials.grass);
-m.position.set(x,y,z);
-scene.add(m);
-return m;
-}
+const cubeGeo = new THREE.BoxGeometry(1,1,1);
+const world = new THREE.Group();
+scene.add(world);
 
 function heightAt(x,z){
-return Math.floor(2+Math.sin(x*.19)*2+Math.cos(z*.17)*2+
-Math.sin((x+z)*.12)*2);
+ const hills =
+ Math.sin(x*.10)*2.5 +
+ Math.cos(z*.12)*2.2 +
+ Math.sin((x+z)*.055)*4 +
+ Math.cos((x-z)*.04)*3;
+ const mountain = Math.max(0,1-Math.hypot(x+27,z+22)/27);
+ return Math.floor(5+hills+mountain*17);
 }
 
-// Natural rolling voxel terrain and underground layers
-for(let x=-22;x<=22;x++){
-for(let z=-22;z<=22;z++){
-let h=heightAt(x,z);
-for(let y=-5;y<=h;y++){
-let mat=y===h?"grass":y>h-3?"dirt":y===-5?"bedrock":"stone";
-block(x,y,z,mat);
-}
-}
+const chunks = new Map();
+const CHUNK = 12;
+const RADIUS = 2;
+
+function makeChunk(cx,cz){
+ const key=cx+","+cz;
+ if(chunks.has(key)) return;
+
+ const group=new THREE.Group();
+ const counts={grass:[],dirt:[],stone:[],snow:[],sand:[]};
+ const trees=[];
+ const flowers=[];
+
+ for(let x=0;x<CHUNK;x++){
+  for(let z=0;z<CHUNK;z++){
+   const wx=cx*CHUNK+x;
+   const wz=cz*CHUNK+z;
+   const h=heightAt(wx,wz);
+   const isSnow=h>17;
+
+   counts[isSnow?"snow":"grass"].push([wx,h,wz]);
+
+   for(let d=1;d<=3;d++){
+    if(h-d>=0) counts[d===1?"dirt":"stone"].push([wx,h-d,wz]);
+   }
+   if(h>0) counts.stone.push([wx,0,wz]);
+
+   const seed=Math.abs(Math.sin(wx*127.1+wz*311.7)*43758.5)%1;
+   if(seed>.986 && Math.abs(wx)>3 && Math.abs(wz)>3){
+    trees.push([wx,h,wz]);
+   }else if(seed>.955 && !isSnow){
+    flowers.push([wx,h,wz]);
+   }
+  }
+ }
+
+ for(const [type,positions] of Object.entries(counts)){
+  if(!positions.length) continue;
+  const mesh=new THREE.InstancedMesh(cubeGeo,materials[type],positions.length);
+  const dummy=new THREE.Object3D();
+  positions.forEach((p,i)=>{
+   dummy.position.set(p[0],p[1],p[2]);
+   dummy.updateMatrix();
+   mesh.setMatrixAt(i,dummy.matrix);
+  });
+  mesh.instanceMatrix.needsUpdate=true;
+  group.add(mesh);
+ }
+
+ for(const [x,y,z] of trees){
+  const trunk=new THREE.Mesh(cubeGeo,materials.wood);
+  trunk.position.set(x,y+2,z);
+  trunk.scale.set(.8,4,.8);
+  group.add(trunk);
+
+  for(let a=-2;a<=2;a++){
+   for(let b=-2;b<=2;b++){
+    for(let c=2;c<=5;c++){
+     if(Math.abs(a)+Math.abs(b)+Math.abs(c-3)<=5){
+      const leaf=new THREE.Mesh(cubeGeo,materials.leaves);
+      leaf.position.set(x+a,y+c,z+b);
+      group.add(leaf);
+     }
+    }
+   }
+  }
+ }
+
+ for(const [x,y,z] of flowers){
+  const stem=new THREE.Mesh(cubeGeo,materials.leaves);
+  stem.position.set(x,y+.55,z);
+  stem.scale.set(.12,1,.12);
+  group.add(stem);
+  const bloom=new THREE.Mesh(cubeGeo,materials.flower);
+  bloom.position.set(x,y+1,z);
+  bloom.scale.set(.45,.35,.45);
+  group.add(bloom);
+ }
+
+ world.add(group);
+ chunks.set(key,group);
 }
 
-// Snowy mountain peaks
-for(let x=-18;x<=-10;x++){
-for(let z=-15;z<=-7;z++){
-let h=heightAt(x,z)+5;
-for(let y=heightAt(x,z)+1;y<=h;y++){
-block(x,y,z,y===h?"snow":"stone");
-}
-}
+function updateChunks(){
+ const px=Math.floor(player.position.x/CHUNK);
+ const pz=Math.floor(player.position.z/CHUNK);
+
+ for(let x=-RADIUS;x<=RADIUS;x++){
+  for(let z=-RADIUS;z<=RADIUS;z++){
+   makeChunk(px+x,pz+z);
+  }
+ }
+
+ for(const [key,group] of chunks){
+  const [x,z]=key.split(",").map(Number);
+  if(Math.abs(x-px)>RADIUS+1 || Math.abs(z-pz)>RADIUS+1){
+   world.remove(group);
+   group.traverse(o=>{
+    if(o.geometry!==undefined && o.geometry!==cubeGeo) o.geometry.dispose();
+   });
+   chunks.delete(key);
+  }
+ }
 }
 
-// Trees with trunks and leafy branches
-function tree(x,z){
-let h=heightAt(x,z);
-for(let y=1;y<=4;y++)block(x,h+y,z,"wood");
-for(let y=3;y<=6;y++){
-for(let dx=-2;dx<=2;dx++){
-for(let dz=-2;dz<=2;dz++){
-if(Math.abs(dx)+Math.abs(dz)<4)
-block(x+dx,h+y,z+dz,"leaves");
-}
-}
-}
-block(x,h+7,z,"leaves");
-}
-for(let i=0;i<48;i++){
-let x=Math.floor(Math.random()*40-20);
-let z=Math.floor(Math.random()*40-20);
-if(Math.abs(x)>4||Math.abs(z)>4)tree(x,z);
-}
-
-// Ocean
-const waterGeo=new THREE.BoxGeometry(30,8,30);
-const sea=new THREE.Mesh(waterGeo,materials.water);
-sea.position.set(0,-1,-29);
-scene.add(sea);
-for(let x=-15;x<=15;x++)
-for(let z=-43;z<=-15;z++)
-block(x,-5,z,"sand");
-
-// Player
+/* PLAYER MODEL */
 const player=new THREE.Group();
-const body=new THREE.Mesh(new THREE.BoxGeometry(.7,1,.4),
-new THREE.MeshLambertMaterial({color:0x2877cf}));
-body.position.y=1;
-player.add(body);
-const head=new THREE.Mesh(new THREE.BoxGeometry(.55,.55,.55),
-new THREE.MeshLambertMaterial({color:0xe8b98e}));
-head.position.y=1.8;
-player.add(head);
 scene.add(player);
-player.position.set(0,heightAt(0,0)+1,0);
 
-// Simple animals
-const animals=[];
-function animal(x,z,color){
-const g=new THREE.Group();
-const mat=new THREE.MeshLambertMaterial({color});
-const b=new THREE.Mesh(new THREE.BoxGeometry(.9,.65,1.1),mat);
-b.position.y=.55;g.add(b);
-const h=new THREE.Mesh(new THREE.BoxGeometry(.45,.45,.45),mat);
-h.position.set(0,.85,.65);g.add(h);
-g.position.set(x,heightAt(x,z)+1,z);
-scene.add(g);animals.push(g);
-}
-animal(5,5,0xffffff);
-animal(-5,4,0x8c5836);
-animal(8,-3,0xd9a4a4);
-animal(-8,-5,0xffffff);
-animal(3,9,0x777777);
+const skin=new THREE.MeshLambertMaterial({color:0xd99b70});
+const shirt=new THREE.MeshLambertMaterial({color:0x2474c9});
+const pants=new THREE.MeshLambertMaterial({color:0x303c65});
+const hair=new THREE.MeshLambertMaterial({color:0x38251c});
+const eye=new THREE.MeshLambertMaterial({color:0x171717});
 
-// Camera and controls
-let yaw=0,pitch=.2,firstPerson=false;
-let moveX=0,moveZ=0,velocityY=0;
-let health=10,hunger=10,oxygen=10;
-let swimming=false;
-let diving=false;
-let lastLookX=0,lastLookY=0;
+function part(parent,mat,x,y,z,sx,sy,sz){
+ const m=new THREE.Mesh(cubeGeo,mat);
+ m.position.set(x,y,z);
+ m.scale.set(sx,sy,sz);
+ parent.add(m);
+ return m;
+}
 
-function updateCamera(){
-if(firstPerson){
-camera.position.set(player.position.x,player.position.y+2.0,player.position.z);
-}else{
-camera.position.set(
-player.position.x-Math.sin(yaw)*6,
-player.position.y+3-Math.sin(pitch)*2,
-player.position.z-Math.cos(yaw)*6
-);
-}
-camera.lookAt(
-player.position.x+Math.sin(yaw)*5,
-player.position.y+1.5+Math.sin(pitch)*4,
-player.position.z+Math.cos(yaw)*5
-);
-}
-document.getElementById("camera").onclick=()=>{firstPerson=!firstPerson};
+const body=part(player,shirt,0,1.8,0,.85,1.1,.45);
+const head=new THREE.Group();
+head.position.set(0,2.65,0);
+player.add(head);
+part(head,skin,0,0,0,.7,.7,.7);
+part(head,hair,0,.32,0,.74,.18,.74);
+part(head,eye,-.17,.05,.36,.09,.09,.04);
+part(head,eye,.17,.05,.36,.09,.09,.04);
 
-function look(dx,dy){
-yaw-=dx*.005;
-pitch=Math.max(-1,Math.min(1,pitch+dy*.005));
-}
-renderer.domElement.addEventListener("pointerdown",e=>{
-lastLookX=e.clientX;lastLookY=e.clientY;
-});
-renderer.domElement.addEventListener("pointermove",e=>{
-if(e.buttons){
-look(e.clientX-lastLookX,e.clientY-lastLookY);
-lastLookX=e.clientX;lastLookY=e.clientY;
-}
-});
+const leftArm=new THREE.Group();
+leftArm.position.set(-.52,2.2,0);
+player.add(leftArm);
+part(leftArm,shirt,0,-.35,0,.3,.8,.3);
+part(leftArm,skin,0,-.77,0,.28,.18,.28);
 
-// Joystick
-const joy=document.getElementById("joystick");
-const stick=document.getElementById("stick");
+const rightArm=new THREE.Group();
+rightArm.position.set(.52,2.2,0);
+player.add(rightArm);
+part(rightArm,shirt,0,-.35,0,.3,.8,.3);
+part(rightArm,skin,0,-.77,0,.28,.18,.28);
+
+const leftLeg=new THREE.Group();
+leftLeg.position.set(-.23,1.2,0);
+player.add(leftLeg);
+part(leftLeg,pants,0,-.4,0,.34,.8,.38);
+
+const rightLeg=new THREE.Group();
+rightLeg.position.set(.23,1.2,0);
+player.add(rightLeg);
+part(rightLeg,pants,0,-.4,0,.34,.8,.38);
+
+/* SHEEP */
+function makeSheep(x,z){
+ const g=new THREE.Group();
+ const wool=materials.wool;
+ part(g,wool,0,.65,0,1.15,.8,.8);
+ part(g,wool,0,1.12,0,.8,.45,.65);
+ part(g,skin,.0,.85,.52,.4,.4,.35);
+ part(g,materials.black,-.13,.92,.7,.08,.08,.04);
+ part(g,materials.black,.13,.92,.7,.08,.08,.04);
+ for(const a of [-.35,.35]){
+  for(const b of [-.23,.23]){
+   part(g,materials.black,a,.25,b,.13,.5,.13);
+  }
+ }
+ g.position.set(x,heightAt(x,z),z);
+ scene.add(g);
+ return g;
+}
+
+const sheep=[];
+for(let i=0;i<5;i++){
+ const x=8+i*5,z=7+(i%3)*4;
+ sheep.push(makeSheep(x,z));
+}
+
+/* MOVEMENT */
+let moveX=0,moveY=0;
+let velocityY=0;
+let yaw=0,pitch=.22;
+let firstPerson=false;
+let jumping=false;
+let lastTime=performance.now();
+
+function groundY(x,z){return heightAt(Math.round(x),Math.round(z));}
+
+function movePlayer(dt){
+ const speed=8.5;
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+
+ const direction=new THREE.Vector3()
+ .addScaledVector(forward,moveY)
+ .addScaledVector(right,moveX);
+
+ if(direction.length()>1) direction.normalize();
+
+ player.position.x+=direction.x*speed*dt;
+ player.position.z+=direction.z*speed*dt;
+
+ const ground=groundY(player.position.x,player.position.z)+.05;
+
+ if(player.position.y>ground || velocityY>0){
+  velocityY-=23*dt;
+  player.position.y+=velocityY*dt;
+ }
+ if(player.position.y<=ground){
+  player.position.y=ground;
+  velocityY=0;
+  jumping=false;
+ }
+
+ if(direction.length()>.05){
+  player.rotation.y=Math.atan2(direction.x,direction.z);
+  const swing=Math.sin(performance.now()*.012)*.55;
+  leftLeg.rotation.x=swing;
+  rightLeg.rotation.x=-swing;
+  leftArm.rotation.x=-swing;
+  rightArm.rotation.x=swing;
+ }else{
+  leftLeg.rotation.x=rightLeg.rotation.x=0;
+  leftArm.rotation.x=rightArm.rotation.x=0;
+ }
+}
+
+function updateCamera(dt){
+ const target=new THREE.Vector3(
+  player.position.x,
+  player.position.y+(firstPerson?2.55:2.6),
+  player.position.z
+ );
+
+ if(firstPerson){
+  camera.position.copy(target);
+ }else{
+  const distance=6;
+  const offset=new THREE.Vector3(
+   Math.sin(yaw)*Math.cos(pitch)*distance,
+   Math.sin(pitch)*distance+1.5,
+   Math.cos(yaw)*Math.cos(pitch)*distance
+  );
+  const desired=target.clone().add(offset);
+  camera.position.lerp(desired,Math.min(1,dt*9));
+ }
+
+ camera.lookAt(target.x,target.y,target.z);
+}
+
+/* TOUCH JOYSTICK */
+const joy=document.getElementById("joy");
+const knob=document.getElementById("knob");
 let joyId=null;
+
 joy.addEventListener("pointerdown",e=>{
-joyId=e.pointerId;joy.setPointerCapture(joyId);
+ joyId=e.pointerId;
+ joy.setPointerCapture(joyId);
+ updateJoy(e);
 });
 joy.addEventListener("pointermove",e=>{
-if(e.pointerId!==joyId)return;
-let r=joy.getBoundingClientRect();
-let dx=e.clientX-(r.left+55),dy=e.clientY-(r.top+55);
-let len=Math.hypot(dx,dy),max=35;
-if(len>max){dx=dx/len*max;dy=dy/len*max;}
-stick.style.left=(30+dx)+"px";
-stick.style.top=(30+dy)+"px";
-moveX=dx/max;moveZ=dy/max;
+ if(e.pointerId===joyId) updateJoy(e);
 });
-function resetJoy(){
-joyId=null;moveX=0;moveZ=0;
-stick.style.left="30px";stick.style.top="30px";
+function updateJoy(e){
+ const r=joy.getBoundingClientRect();
+ let dx=e.clientX-(r.left+r.width/2);
+ let dy=e.clientY-(r.top+r.height/2);
+ const max=38;
+ const len=Math.hypot(dx,dy);
+ if(len>max){dx=dx/len*max;dy=dy/len*max;}
+ knob.style.transform=`translate(${dx}px,${dy}px)`;
+ moveX=dx/max;
+ moveY=-dy/max;
 }
-joy.addEventListener("pointerup",resetJoy);
-joy.addEventListener("pointercancel",resetJoy);
+function endJoy(e){
+ if(e.pointerId!==joyId)return;
+ joyId=null;moveX=moveY=0;
+ knob.style.transform="translate(0,0)";
+}
+joy.addEventListener("pointerup",endJoy);
+joy.addEventListener("pointercancel",endJoy);
 
-document.getElementById("jump").onclick=()=>{
-if(player.position.y<heightAt(player.position.x,player.position.z)+2)
-velocityY=.19;
-};
-document.getElementById("dive").onclick=()=>{diving=!diving};
-document.getElementById("attack").onclick=()=>{};
-document.getElementById("place").onclick=()=>{
-block(
-Math.round(player.position.x+Math.sin(yaw)*2),
-Math.round(player.position.y),
-Math.round(player.position.z+Math.cos(yaw)*2),
-"grass");
-};
-let breaking=false;
-const breakBtn=document.getElementById("break");
-breakBtn.onpointerdown=()=>breaking=true;
-breakBtn.onpointerup=()=>breaking=false;
-breakBtn.onpointercancel=()=>breaking=false;
+/* CAMERA SWIPE */
+let lookId=null,lastX=0,lastY=0;
+renderer.domElement.addEventListener("pointerdown",e=>{
+ lookId=e.pointerId;
+ lastX=e.clientX;lastY=e.clientY;
+ renderer.domElement.setPointerCapture(lookId);
+});
+renderer.domElement.addEventListener("pointermove",e=>{
+ if(e.pointerId!==lookId)return;
+ const dx=e.clientX-lastX;
+ const dy=e.clientY-lastY;
+ lastX=e.clientX;lastY=e.clientY;
+ yaw-=dx*.006;
+ pitch+=dy*.005;
+ pitch=THREE.MathUtils.clamp(pitch,-.45,1.0);
+});
+renderer.domElement.addEventListener("pointerup",()=>lookId=null);
+renderer.domElement.addEventListener("pointercancel",()=>lookId=null);
 
-function updateHUD(){
-document.getElementById("health").textContent="❤️".repeat(health)+"🖤".repeat(10-health);
-document.getElementById("food").textContent="🍗".repeat(hunger)+"▫️".repeat(10-hunger);
-document.getElementById("oxygen").textContent="🔵".repeat(oxygen)+"⚫".repeat(10-oxygen);
+document.getElementById("jump").addEventListener("pointerdown",()=>{
+ if(!jumping){velocityY=9;jumping=true;}
+});
+document.getElementById("camera").addEventListener("click",()=>{
+ firstPerson=!firstPerson;
+});
+
+/* BLOCK ACTIONS */
+const raycaster=new THREE.Raycaster();
+const center=new THREE.Vector2(0,0);
+
+document.getElementById("break").addEventListener("pointerdown",()=>{
+ raycaster.setFromCamera(center,camera);
+ const hits=raycaster.intersectObjects(world.children,true);
+ if(hits.length && hits[0].distance<6){
+  const obj=hits[0].object;
+  if(obj.isInstancedMesh){
+   obj.setColorAt(0,new THREE.Color(0x777777));
+  }
+ }
+});
+
+document.getElementById("place").addEventListener("pointerdown",()=>{
+ const block=new THREE.Mesh(cubeGeo,materials.dirt);
+ const dir=new THREE.Vector3();
+ camera.getWorldDirection(dir);
+ block.position.copy(player.position).addScaledVector(dir,3);
+ block.position.y=Math.round(block.position.y);
+ block.position.x=Math.round(block.position.x);
+ block.position.z=Math.round(block.position.z);
+ scene.add(block);
+});
+
+/* MAIN LOOP */
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-lastTime)/1000,.04);
+ lastTime=now;
+
+ movePlayer(dt);
+ updateCamera(dt);
+ updateChunks();
+
+ for(const s of sheep){
+  s.rotation.y+=Math.sin(now*.0005+s.position.x)*.0005;
+ }
+
+ renderer.render(scene,camera);
+ document.getElementById("status").textContent=
+  "Position: "+Math.round(player.position.x)+", "+Math.round(player.position.z)+
+  " | Chunks: "+chunks.size;
 }
 
-let frame=0;
-function animate(){
+player.position.set(0,heightAt(0,0)+.1,0);
+updateChunks();
+updateCamera(.016);
 requestAnimationFrame(animate);
-frame++;
-let ground=heightAt(Math.round(player.position.x),Math.round(player.position.z));
-let inWater=player.position.z<-15&&player.position.z>-44;
 
-swimming=inWater;
-if(swimming){
-velocityY+=(diving?-.012:.006);
-velocityY=Math.max(-.12,Math.min(.12,velocityY));
-oxygen=Math.max(0,10-Math.floor(Math.max(0,player.position.y+1)*.5));
-if(oxygen===0&&frame%60===0)health=Math.max(0,health-1);
-}else{
-velocityY-=.012;
-oxygen=Math.min(10,oxygen+.04);
-diving=false;
-}
-
-let forward=-moveZ;
-let side=moveX;
-let speed=swimming?.045:.085;
-player.position.x+=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;
-player.position.z+=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
-
-player.position.y+=velocityY;
-if(!swimming&&player.position.y<ground+1){
-player.position.y=ground+1;velocityY=0;
-}
-if(swimming&&player.position.y< -4)player.position.y=-4;
-
-player.rotation.y=yaw;
-if(frame%900===0)hunger=Math.max(0,hunger-1);
-if(health===0){
-document.getElementById("message").textContent="YOU DIED — RESTART THE GAME";
-}else{
-document.getElementById("message").textContent="";
-}
-
-animals.forEach((a,i)=>{
-a.position.x+=Math.sin(frame*.008+i)*.003;
-a.position.z+=Math.cos(frame*.009+i)*.003;
-});
-
-if(breaking&&frame%10===0){
-// Block breaking interaction can be expanded with ray targeting.
-}
-updateCamera();
-updateHUD();
-renderer.render(scene,camera);
-}
-animate();
+document.getElementById("loading").style.display="none";
 
 addEventListener("resize",()=>{
-camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight);
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
 </script>
 </body>

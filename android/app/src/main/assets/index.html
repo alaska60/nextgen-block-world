@@ -2,805 +2,321 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>BLOCK WORLD SURVIVAL</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:none}
+body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:none}
 canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none;color:white;z-index:2}
-#title{position:absolute;top:10px;width:100%;text-align:center;font-weight:bold;font-size:21px;text-shadow:2px 2px #333}
-#stats{position:absolute;top:43px;left:12px;text-shadow:1px 1px #333}
-#joystick{position:absolute;bottom:25px;left:20px;width:125px;height:125px;border-radius:50%;background:#ffffff44;border:3px solid white;pointer-events:auto;touch-action:none}
-#stick{position:absolute;left:35px;top:35px;width:48px;height:48px;border-radius:50%;background:#fff9}
-#buttons{position:absolute;right:15px;bottom:20px;display:grid;grid-template-columns:68px 68px;gap:9px;pointer-events:auto}
-button{height:55px;border:2px solid white;border-radius:12px;background:#333b;color:white;font-weight:bold;touch-action:none}
-#jump{position:absolute;right:30px;bottom:160px;width:68px;pointer-events:auto}
-#dive{position:absolute;right:30px;bottom:95px;width:68px;pointer-events:auto}
-#hint{position:absolute;bottom:8px;width:100%;text-align:center;font-size:11px;text-shadow:1px 1px #333}
-#loading{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#174b68,#071522);color:white;font-weight:bold;transition:opacity .35s}
-#loading h1{font-size:clamp(24px,6vw,38px);text-align:center;margin:0 16px 14px}
-#loading p{font-size:13px;letter-spacing:2px}
-#loadTrack{width:180px;height:8px;background:#ffffff44;border-radius:10px;overflow:hidden}
-#loadFill{height:100%;width:100%;background:#65d66b;animation:loadmove 1.2s infinite}
-@keyframes loadmove{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#title{position:absolute;top:10px;width:100%;text-align:center;color:white;font-weight:bold;font-size:19px;text-shadow:2px 2px 4px #222;pointer-events:none}
+#stats{position:absolute;top:42px;left:10px;color:white;font-size:17px;text-shadow:2px 2px 3px black;line-height:26px}
+#hotbar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.slot{width:42px;height:42px;background:#333a;border:2px solid #ddd;color:white;text-align:center;padding-top:10px;font-size:17px}
+#joystick{position:absolute;bottom:28px;left:24px;width:110px;height:110px;border-radius:50%;background:#ffffff44;border:3px solid #ffffff99}
+#stick{position:absolute;width:45px;height:45px;left:30px;top:30px;border-radius:50%;background:#ffffffbb}
+.controls{position:absolute;right:15px;bottom:28px;display:grid;grid-template-columns:repeat(2,65px);gap:9px}
+button{border:2px solid #fff;border-radius:12px;background:#263b38cc;color:white;font-weight:bold;padding:13px 5px;font-size:12px}
+#camera{position:absolute;right:12px;top:12px}
+#message{position:absolute;top:48%;width:100%;text-align:center;color:white;font-weight:bold;text-shadow:2px 2px 4px black;pointer-events:none}
 </style>
 </head>
 <body>
-
-<div id="loading">
-<h1>BLOCK WORLD SURVIVAL</h1>
-<p>PREPARING WORLD...</p>
-<div id="loadTrack"><div id="loadFill"></div></div>
-</div>
-
-<div id="hud">
 <div id="title">BLOCK WORLD SURVIVAL</div>
-<div id="stats">❤️ 100　🍗 100</div>
+<div id="stats">
+<div id="health">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</div>
+<div id="food">🍗🍗🍗🍗🍗🍗🍗🍗🍗🍗</div>
+<div id="oxygen">🔵🔵🔵🔵🔵🔵🔵🔵🔵🔵</div>
+</div>
+<button id="camera">CAMERA</button>
 <div id="joystick"><div id="stick"></div></div>
-<div id="buttons">
-<button id="attack">ATTACK</button>
-<button id="place">PLACE</button>
-<button id="break">BREAK</button>
-</div>
+<div class="controls">
 <button id="jump">JUMP</button>
+<button id="attack">ATTACK</button>
+<button id="break">BREAK</button>
+<button id="place">PLACE</button>
 <button id="dive">DIVE</button>
-<div id="hint">MOVE: Joystick | LOOK: Swipe | BREAK: Hold | PLACE: Tap | ATTACK: Tap</div>
 </div>
+<div id="hotbar">
+<div class="slot">🟩</div><div class="slot">🟫</div>
+<div class="slot">🪨</div><div class="slot">🪵</div>
+<div class="slot">🌸</div>
+</div>
+<div id="message">LOADING WORLD...</div>
 
 <script type="importmap">
 {"imports":{"three":"./three.module.js"}}
 </script>
-
 <script type="module">
-import * as THREE from "./three.module.js";
+import * as THREE from "three";
 
-/* SCENE AND LOW-LOAD GRAPHICS */
 const scene=new THREE.Scene();
-const skyDay=new THREE.Color(0x87ceeb);
-const skyNight=new THREE.Color(0x101b38);
-scene.background=skyDay.clone();
-scene.fog=new THREE.Fog(0x87ceeb,16,45);
+scene.background=new THREE.Color(0x87ceeb);
+scene.fog=new THREE.Fog(0x87ceeb,35,100);
 
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,100);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"low-power"});
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:false});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,.85));
-renderer.shadowMap.enabled=false;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
 document.body.appendChild(renderer.domElement);
 
-const hemi=new THREE.HemisphereLight(0xffffff,0x52633b,1.8);
-scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffffff,1.2);
-sun.position.set(10,20,10);
+scene.add(new THREE.HemisphereLight(0xffffff,0x65734b,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(30,50,20);
 scene.add(sun);
 
-/* MATERIALS */
-const mat={
- grass:new THREE.MeshLambertMaterial({color:0x55aa35}),
- dirt:new THREE.MeshLambertMaterial({color:0x80502b}),
- stone:new THREE.MeshLambertMaterial({color:0x888888}),
- bedrock:new THREE.MeshLambertMaterial({color:0x292929}),
- green:new THREE.MeshLambertMaterial({color:0x258b36}),
- pink:new THREE.MeshLambertMaterial({color:0xff8fcf}),
- wood:new THREE.MeshLambertMaterial({color:0x704323}),
- skin:new THREE.MeshLambertMaterial({color:0xd99b6b}),
- hair:new THREE.MeshLambertMaterial({color:0x39251c}),
- shirt:new THREE.MeshLambertMaterial({color:0x2474c8}),
- pants:new THREE.MeshLambertMaterial({color:0x263d70}),
- shoes:new THREE.MeshLambertMaterial({color:0x292929}),
- white:new THREE.MeshLambertMaterial({color:0xffffff}),
- black:new THREE.MeshLambertMaterial({color:0x171717}),
- sword:new THREE.MeshLambertMaterial({color:0xbfcbd5}),
- cow:new THREE.MeshLambertMaterial({color:0xf0eee5}),
- cowSpots:new THREE.MeshLambertMaterial({color:0x292929}),
- sheep:new THREE.MeshLambertMaterial({color:0xe9e5d7}),
- pig:new THREE.MeshLambertMaterial({color:0xe99b9b}),
- chicken:new THREE.MeshLambertMaterial({color:0xf5f0dc}),
- beak:new THREE.MeshLambertMaterial({color:0xe99a24}),
- nest:new THREE.MeshLambertMaterial({color:0x76502b}),
- egg:new THREE.MeshLambertMaterial({color:0xfff6dc}),
- chick:new THREE.MeshLambertMaterial({color:0xf5d94d}),
- forage:new THREE.MeshLambertMaterial({color:0x318b27})
+const materials={
+grass:new THREE.MeshLambertMaterial({color:0x579b39}),
+dirt:new THREE.MeshLambertMaterial({color:0x79502e}),
+stone:new THREE.MeshLambertMaterial({color:0x777777}),
+snow:new THREE.MeshLambertMaterial({color:0xf2f5f5}),
+wood:new THREE.MeshLambertMaterial({color:0x80502b}),
+leaves:new THREE.MeshLambertMaterial({color:0x287b35}),
+sand:new THREE.MeshLambertMaterial({color:0xd9c17b}),
+water:new THREE.MeshLambertMaterial({color:0x258bd0,transparent:true,opacity:.72}),
+bedrock:new THREE.MeshLambertMaterial({color:0x292929})
 };
 
-/* BLOCK WORLD */
 const cube=new THREE.BoxGeometry(1,1,1);
-const blocks=[];
-const bedrockBlocks=[];
-const raycaster=new THREE.Raycaster();
-const center=new THREE.Vector2(0,0);
-
-function addBlock(x,y,z,material){
- const mesh=new THREE.Mesh(cube,material);
- mesh.position.set(x,y,z);
- scene.add(mesh);
- blocks.push(mesh);
- return mesh;
+function block(x,y,z,mat){
+const m=new THREE.Mesh(cube,materials[mat]||materials.grass);
+m.position.set(x,y,z);
+scene.add(m);
+return m;
 }
 
-function addBedrock(x,y,z){
- const mesh=new THREE.Mesh(cube,mat.bedrock);
- mesh.position.set(x,y,z);
- scene.add(mesh);
- bedrockBlocks.push(mesh);
- return mesh;
+function heightAt(x,z){
+return Math.floor(2+Math.sin(x*.19)*2+Math.cos(z*.17)*2+
+Math.sin((x+z)*.12)*2);
 }
 
-/* TERRAIN AND BEDROCK */
-for(let x=-8;x<=8;x++){
- for(let z=-8;z<=8;z++){
-  addBedrock(x,-4,z);
-  addBlock(x,-3,z,mat.stone);
-  addBlock(x,-2,z,mat.dirt);
-  addBlock(x,-1,z,mat.dirt);
-  addBlock(x,0,z,mat.grass);
- }
+// Natural rolling voxel terrain and underground layers
+for(let x=-22;x<=22;x++){
+for(let z=-22;z<=22;z++){
+let h=heightAt(x,z);
+for(let y=-5;y<=h;y++){
+let mat=y===h?"grass":y>h-3?"dirt":y===-5?"bedrock":"stone";
+block(x,y,z,mat);
+}
+}
 }
 
-/* TREES */
-function tree(x,z,leaf){
- for(let y=1;y<=3;y++)addBlock(x,y,z,mat.wood);
- for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=3;dy<=5;dy++){
-  if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy-4)<=4)addBlock(x+dx,dy,z+dz,leaf);
- }
+// Snowy mountain peaks
+for(let x=-18;x<=-10;x++){
+for(let z=-15;z<=-7;z++){
+let h=heightAt(x,z)+5;
+for(let y=heightAt(x,z)+1;y<=h;y++){
+block(x,y,z,y===h?"snow":"stone");
 }
-tree(-5,-4,mat.green);
-tree(5,-5,mat.pink);
-tree(6,5,mat.green);
-tree(-6,6,mat.pink);
-
-/* OCEAN */
-const oceanGroup=new THREE.Group();
-scene.add(oceanGroup);
-const sandMat=new THREE.MeshLambertMaterial({color:0xc2ad78});
-const sandGeo=new THREE.BoxGeometry(1,1,1);
-for(let x=10;x<=24;x++)for(let z=-8;z<=8;z++){
- const sand=new THREE.Mesh(sandGeo,sandMat);
- sand.position.set(x,-3,z);
- oceanGroup.add(sand);
 }
-const waterMat=new THREE.MeshLambertMaterial({color:0x168bc4,transparent:true,opacity:.48,side:THREE.DoubleSide,depthWrite:false});
-const water=new THREE.Mesh(new THREE.PlaneGeometry(15,17),waterMat);
-water.rotation.x=-Math.PI/2;
-water.position.set(17.5,1.5,0);
-oceanGroup.add(water);
-
-/* SEA PLANTS */
-const seaPlantMat=new THREE.MeshLambertMaterial({color:0x238b58});
-for(let i=0;i<18;i++){
- const plant=new THREE.Group();
- const x=10+Math.random()*14,z=-7+Math.random()*14;
- for(let j=0;j<3;j++){
-  const leaf=new THREE.Mesh(new THREE.ConeGeometry(.12,1.1,5),seaPlantMat);
-  leaf.position.set((j-1)*.18,.5,0);
-  leaf.rotation.z=(j-1)*-.25;
-  plant.add(leaf);
- }
- plant.position.set(x,-2.5,z);
- oceanGroup.add(plant);
 }
 
-/* CORAL */
-const coralColors=[0xff704d,0xffb347,0xb66de0];
-for(let i=0;i<10;i++){
- const coral=new THREE.Mesh(new THREE.DodecahedronGeometry(.45,0),new THREE.MeshLambertMaterial({color:coralColors[i%3]}));
- coral.position.set(10+Math.random()*14,-2.35,-7+Math.random()*14);
- oceanGroup.add(coral);
+// Trees with trunks and leafy branches
+function tree(x,z){
+let h=heightAt(x,z);
+for(let y=1;y<=4;y++)block(x,h+y,z,"wood");
+for(let y=3;y<=6;y++){
+for(let dx=-2;dx<=2;dx++){
+for(let dz=-2;dz<=2;dz++){
+if(Math.abs(dx)+Math.abs(dz)<4)
+block(x+dx,h+y,z+dz,"leaves");
+}
+}
+}
+block(x,h+7,z,"leaves");
+}
+for(let i=0;i<48;i++){
+let x=Math.floor(Math.random()*40-20);
+let z=Math.floor(Math.random()*40-20);
+if(Math.abs(x)>4||Math.abs(z)>4)tree(x,z);
 }
 
-/* PLAYER */
+// Ocean
+const waterGeo=new THREE.BoxGeometry(30,8,30);
+const sea=new THREE.Mesh(waterGeo,materials.water);
+sea.position.set(0,-1,-29);
+scene.add(sea);
+for(let x=-15;x<=15;x++)
+for(let z=-43;z<=-15;z++)
+block(x,-5,z,"sand");
+
+// Player
 const player=new THREE.Group();
-player.position.set(0,1,5);
+const body=new THREE.Mesh(new THREE.BoxGeometry(.7,1,.4),
+new THREE.MeshLambertMaterial({color:0x2877cf}));
+body.position.y=1;
+player.add(body);
+const head=new THREE.Mesh(new THREE.BoxGeometry(.55,.55,.55),
+new THREE.MeshLambertMaterial({color:0xe8b98e}));
+head.position.y=1.8;
+player.add(head);
 scene.add(player);
-const character=new THREE.Group();
-player.add(character);
+player.position.set(0,heightAt(0,0)+1,0);
 
-function part(parent,w,h,d,material,x,y,z){
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
- mesh.position.set(x,y,z);
- parent.add(mesh);
- return mesh;
-}
-
-const leftLeg=new THREE.Group();
-leftLeg.position.set(-.22,.85,0);
-character.add(leftLeg);
-part(leftLeg,.32,.85,.35,mat.pants,0,-.25,0);
-part(leftLeg,.36,.2,.48,mat.shoes,0,-.7,-.04);
-
-const rightLeg=new THREE.Group();
-rightLeg.position.set(.22,.85,0);
-character.add(rightLeg);
-part(rightLeg,.32,.85,.35,mat.pants,0,-.25,0);
-part(rightLeg,.36,.2,.48,mat.shoes,0,-.7,-.04);
-
-part(character,.85,.95,.42,mat.shirt,0,1.55,0);
-part(character,.3,.22,.3,mat.skin,0,2.12,0);
-part(character,.7,.7,.65,mat.skin,0,2.58,0);
-part(character,.73,.2,.68,mat.hair,0,2.98,0);
-part(character,.7,.35,.15,mat.hair,0,2.78,-.26);
-part(character,.09,.09,.035,mat.white,-.16,2.62,-.333);
-part(character,.09,.09,.035,mat.white,.16,2.62,-.333);
-part(character,.045,.07,.025,mat.black,-.16,2.62,-.36);
-part(character,.045,.07,.025,mat.black,.16,2.62,-.36);
-
-const leftArm=new THREE.Group();
-leftArm.position.set(-.55,1.88,0);
-character.add(leftArm);
-part(leftArm,.3,.85,.34,mat.shirt,0,-.3,0);
-part(leftArm,.3,.22,.32,mat.skin,0,-.8,0);
-
-const rightArm=new THREE.Group();
-rightArm.position.set(.55,1.88,0);
-character.add(rightArm);
-part(rightArm,.3,.85,.34,mat.shirt,0,-.3,0);
-part(rightArm,.3,.22,.32,mat.skin,0,-.8,0);
-
-const swordGroup=new THREE.Group();
-swordGroup.position.set(0,-.8,-.05);
-rightArm.add(swordGroup);
-part(swordGroup,.12,.85,.12,mat.sword,0,-.38,0);
-part(swordGroup,.12,.12,.12,mat.hair,0,-.88,0);
-part(swordGroup,.48,.1,.13,mat.hair,0,.02,0);
-
-/* ANIMALS */
-const sphere=new THREE.SphereGeometry(1,8,6);
-
-function animalPart(parent,scale,material,x,y,z){
- const mesh=new THREE.Mesh(sphere,material);
- mesh.scale.set(scale[0],scale[1],scale[2]);
- mesh.position.set(x,y,z);
- parent.add(mesh);
- return mesh;
-}
-
+// Simple animals
 const animals=[];
-const foodPatches=[];
-
-function makeFood(x,z){
- const group=new THREE.Group();
- group.position.set(x,.05,z);
- for(let i=0;i<3;i++){
-  const blade=new THREE.Mesh(new THREE.ConeGeometry(.09,.42,4),mat.forage);
-  blade.position.set((i-1)*.12,.2,Math.sin(i*2)*.1);
-  blade.rotation.z=(i-1)*-.22;
-  group.add(blade);
- }
- scene.add(group);
- foodPatches.push({group,available:true,regrow:0});
+function animal(x,z,color){
+const g=new THREE.Group();
+const mat=new THREE.MeshLambertMaterial({color});
+const b=new THREE.Mesh(new THREE.BoxGeometry(.9,.65,1.1),mat);
+b.position.y=.55;g.add(b);
+const h=new THREE.Mesh(new THREE.BoxGeometry(.45,.45,.45),mat);
+h.position.set(0,.85,.65);g.add(h);
+g.position.set(x,heightAt(x,z)+1,z);
+scene.add(g);animals.push(g);
 }
+animal(5,5,0xffffff);
+animal(-5,4,0x8c5836);
+animal(8,-3,0xd9a4a4);
+animal(-8,-5,0xffffff);
+animal(3,9,0x777777);
 
-[[-6,-1],[-1,-4],[2,-1],[6,0],[-5,4],[0,4],[5,6],[-2,7]].forEach(p=>makeFood(p[0],p[1]));
+// Camera and controls
+let yaw=0,pitch=.2,firstPerson=false;
+let moveX=0,moveZ=0,velocityY=0;
+let health=10,hunger=10,oxygen=10;
+let swimming=false;
+let diving=false;
+let lastLookX=0,lastLookY=0;
 
-function makeAnimal(type,x,z){
- const group=new THREE.Group();
- group.position.set(x,.12,z);
- scene.add(group);
-
- let bodyMaterial=mat.cow,bodyScale=[.65,.42,.95];
- if(type==="sheep"){bodyMaterial=mat.sheep;bodyScale=[.72,.55,.85];}
- if(type==="pig"){bodyMaterial=mat.pig;bodyScale=[.62,.4,.8];}
- if(type==="chicken"){bodyMaterial=mat.chicken;bodyScale=[.36,.38,.48];}
-
- const body=animalPart(group,bodyScale,bodyMaterial,0,.65,0);
- const headZ=-.72;
- const head=animalPart(group,type==="chicken"?[.24,.25,.24]:[.32,.32,.32],bodyMaterial,0,.88,headZ);
-
- animalPart(group,[.045,.045,.035],mat.black,-.13,.94,headZ-.22);
- animalPart(group,[.045,.045,.035],mat.black,.13,.94,headZ-.22);
-
- if(type==="chicken"){
-  animalPart(group,[.12,.09,.18],mat.beak,0,.78,headZ-.27);
-  animalPart(group,[.12,.12,.1],mat.beak,0,1.14,headZ);
- }else if(type==="pig"){
-  animalPart(group,[.2,.14,.12],mat.pig,0,.78,headZ-.27);
- }else if(type==="cow"){
-  animalPart(group,[.2,.13,.13],mat.cow,0,.75,headZ-.27);
-  animalPart(group,[.09,.16,.09],mat.white,-.25,1.18,headZ);
-  animalPart(group,[.09,.16,.09],mat.white,.25,1.18,headZ);
-  animalPart(group,[.11,.11,.11],mat.cowSpots,.28,.78,.2);
- }else{
-  animalPart(group,[.15,.12,.12],mat.sheep,0,.76,headZ-.25);
- }
-
- const legs=[];
- for(const lx of [-.32,.32])for(const lz of [-.48,.48]){
-  const leg=new THREE.Group();
-  leg.position.set(lx,.4,lz);
-  group.add(leg);
-  animalPart(leg,[.11,.38,.12],type==="chicken"?mat.beak:mat.black,0,-.22,0);
-  legs.push(leg);
- }
-
- animalPart(group,[.12,.12,.3],bodyMaterial,0,.72,.88);
-
- const animal={
-  group,legs,type,body,head,
-  phase:Math.random()*6,
-  direction:Math.random()*Math.PI*2,
-  speed:.25+Math.random()*.2,
-  state:"walk",
-  stateTimer:2+Math.random()*4,
-  food:null
- };
- animals.push(animal);
- return animal;
+function updateCamera(){
+if(firstPerson){
+camera.position.set(player.position.x,player.position.y+2.0,player.position.z);
+}else{
+camera.position.set(
+player.position.x-Math.sin(yaw)*6,
+player.position.y+3-Math.sin(pitch)*2,
+player.position.z-Math.cos(yaw)*6
+);
 }
-
-makeAnimal("cow",-3,-2);
-makeAnimal("cow",3,-3);
-makeAnimal("sheep",-4,3);
-makeAnimal("sheep",4,2);
-makeAnimal("pig",2,6);
-makeAnimal("chicken",-2,2);
-makeAnimal("chicken",5,4);
-
-/* BIRD AND NEST */
-function makeBird(){
- const bird=new THREE.Group();
- animalPart(bird,[.25,.2,.38],mat.chicken,0,0,0);
- animalPart(bird,[.17,.18,.17],mat.chicken,0,.16,-.3);
- animalPart(bird,[.09,.07,.16],mat.beak,0,.12,-.47);
- animalPart(bird,[.035,.035,.03],mat.black,-.08,.2,-.43);
- animalPart(bird,[.035,.035,.03],mat.black,.08,.2,-.43);
- const wingL=animalPart(bird,[.12,.07,.28],mat.white,-.23,.04,0);
- const wingR=animalPart(bird,[.12,.07,.28],mat.white,.23,.04,0);
- scene.add(bird);
- return {bird,wingL,wingR};
+camera.lookAt(
+player.position.x+Math.sin(yaw)*5,
+player.position.y+1.5+Math.sin(pitch)*4,
+player.position.z+Math.cos(yaw)*5
+);
 }
-
-function cylinderBetween(a,b,radius,material){
- const direction=new THREE.Vector3().subVectors(b,a);
- const length=direction.length();
- const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,length,6),material);
- mesh.position.copy(a).add(b).multiplyScalar(.5);
- mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
- scene.add(mesh);
- return mesh;
-}
-
-cylinderBetween(new THREE.Vector3(-5,3.7,-4),new THREE.Vector3(-3.5,4.1,-4),.12,mat.wood);
-
-const nest=new THREE.Group();
-nest.position.set(-3.55,4.15,-4);
-scene.add(nest);
-
-for(let i=0;i<3;i++){
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.43-i*.04,.065,5,12),mat.nest);
- ring.rotation.x=Math.PI/2;
- ring.position.y=i*.07;
- nest.add(ring);
-}
-
-for(let i=0;i<9;i++){
- const angle=i*Math.PI*2/9;
- const twig=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.75,5),mat.nest);
- twig.position.set(Math.cos(angle)*.3,.1,Math.sin(angle)*.3);
- twig.rotation.z=Math.PI/2;
- twig.rotation.y=angle;
- nest.add(twig);
-}
-
-const eggs=[];
-for(let i=0;i<3;i++){
- const egg=new THREE.Mesh(new THREE.SphereGeometry(.15,8,6),mat.egg);
- egg.scale.set(.8,1.2,.8);
- egg.position.set((i-1)*.2,.2,0);
- nest.add(egg);
- eggs.push(egg);
-}
-
-const motherBird=makeBird();
-motherBird.bird.position.set(-3.55,4.7,-4);
-motherBird.bird.rotation.y=Math.PI/2;
-
-const chicks=[];
-let hatchTimer=0,eggsHatched=false;
-
-function makeChick(x,z){
- const chick=new THREE.Group();
- animalPart(chick,[.2,.19,.25],mat.chick,0,.25,0);
- animalPart(chick,[.14,.15,.14],mat.chick,0,.4,-.2);
- animalPart(chick,[.07,.05,.1],mat.beak,0,.36,-.34);
- animalPart(chick,[.025,.025,.025],mat.black,-.07,.44,-.31);
- animalPart(chick,[.025,.025,.025],mat.black,.07,.44,-.31);
- chick.position.set(x,.1,z);
- scene.add(chick);
- chicks.push(chick);
-}
-
-/* DAY AND NIGHT */
-let worldTime=.25;
-const DAY_LENGTH=180;
-
-function updateDayNight(dt){
- worldTime=(worldTime+dt/DAY_LENGTH)%1;
- const night=worldTime>.72||worldTime<.22;
- sun.intensity=night?.22:1.2;
- hemi.intensity=night?.45:1.8;
- const sky=night?skyNight:skyDay;
- scene.background.copy(sky);
- scene.fog.color.copy(sky);
- return night;
-}
-
-/* ANIMAL FOOD BEHAVIOR */
-function findFood(animal){
- let best=null,bestDistance=Infinity;
- for(const patch of foodPatches){
-  if(!patch.available)continue;
-  const dx=patch.group.position.x-animal.group.position.x;
-  const dz=patch.group.position.z-animal.group.position.z;
-  const distance=Math.hypot(dx,dz);
-  if(distance<bestDistance){bestDistance=distance;best=patch;}
- }
- return best;
-}
-
-function updateAnimals(dt,night){
- for(const animal of animals){
-  animal.phase+=dt;
-
-  if(night){
-   animal.state="sleep";
-   animal.food=null;
-  }else{
-   if(animal.state==="sleep"){
-    animal.state="walk";
-    animal.stateTimer=2+Math.random()*4;
-   }
-   animal.stateTimer-=dt;
-
-   if(animal.state==="walk"&&animal.stateTimer<=0){
-    if(Math.random()<.55){
-     const food=findFood(animal);
-     if(food){animal.food=food;animal.state="seek";}
-     else{animal.direction+=(Math.random()-.5)*2;animal.stateTimer=3+Math.random()*4;}
-    }else{animal.direction+=(Math.random()-.5)*2;animal.stateTimer=3+Math.random()*4;}
-   }
-  }
-
-  if(animal.state==="walk"){
-   animal.group.position.x+=Math.sin(animal.direction)*animal.speed*dt;
-   animal.group.position.z+=Math.cos(animal.direction)*animal.speed*dt;
-   animal.group.position.x=Math.max(-7,Math.min(7,animal.group.position.x));
-   animal.group.position.z=Math.max(-7,Math.min(7,animal.group.position.z));
-   animal.group.rotation.y=animal.direction+Math.PI;
-   animal.head.rotation.x=0;
-   animal.group.position.y=.12;
-   const step=Math.sin(animal.phase*7)*.35;
-   animal.legs[0].rotation.x=step;
-   animal.legs[1].rotation.x=-step;
-   animal.legs[2].rotation.x=-step;
-   animal.legs[3].rotation.x=step;
-  }else if(animal.state==="seek"){
-   if(!animal.food||!animal.food.available){
-    animal.food=null;
-    animal.state="walk";
-    animal.stateTimer=3;
-   }else{
-    const target=animal.food.group.position;
-    const dx=target.x-animal.group.position.x,dz=target.z-animal.group.position.z;
-    const distance=Math.hypot(dx,dz);
-    if(distance>.45){
-     animal.direction=Math.atan2(dx,dz);
-     animal.group.position.x+=Math.sin(animal.direction)*animal.speed*dt;
-     animal.group.position.z+=Math.cos(animal.direction)*animal.speed*dt;
-     animal.group.rotation.y=animal.direction+Math.PI;
-     animal.head.rotation.x=0;
-    }else{
-     animal.state="eat";
-     animal.stateTimer=4;
-    }
-   }
-   animal.legs.forEach(leg=>leg.rotation.x=0);
-   animal.group.position.y=.12;
-  }else if(animal.state==="eat"){
-   animal.head.rotation.x=.45+Math.sin(animal.phase*5)*.08;
-   animal.legs.forEach(leg=>leg.rotation.x=0);
-   animal.group.position.y=.12;
-   if(animal.food&&animal.stateTimer>0)animal.stateTimer-=dt;
-   if(animal.stateTimer<=0){
-    if(animal.food){
-     animal.food.available=false;
-     animal.food.group.visible=false;
-     animal.food.regrow=25;
-    }
-    animal.food=null;
-    animal.head.rotation.x=0;
-    animal.state="walk";
-    animal.stateTimer=3+Math.random()*4;
-   }
-  }else if(animal.state==="sleep"){
-   animal.head.rotation.x=.35;
-   animal.legs.forEach(leg=>leg.rotation.x=-.25);
-   animal.group.position.y=.04;
-  }
- }
-}
-
-/* PLAYER CONTROLS */
-let yaw=0,pitch=0,moveX=0,moveY=0,velocityY=0,grounded=true;
-let swimming=false,underwater=false;
+document.getElementById("camera").onclick=()=>{firstPerson=!firstPerson};
 
 function look(dx,dy){
- yaw-=dx*.004;
- pitch=Math.max(-.7,Math.min(.7,pitch-dy*.004));
+yaw-=dx*.005;
+pitch=Math.max(-1,Math.min(1,pitch+dy*.005));
 }
-
-let looking=false,lastX=0,lastY=0;
-
 renderer.domElement.addEventListener("pointerdown",e=>{
- looking=true;
- lastX=e.clientX;
- lastY=e.clientY;
+lastLookX=e.clientX;lastLookY=e.clientY;
+});
+renderer.domElement.addEventListener("pointermove",e=>{
+if(e.buttons){
+look(e.clientX-lastLookX,e.clientY-lastLookY);
+lastLookX=e.clientX;lastLookY=e.clientY;
+}
 });
 
-window.addEventListener("pointerup",()=>looking=false);
-window.addEventListener("pointercancel",()=>looking=false);
-
-window.addEventListener("pointermove",e=>{
- if(!looking)return;
- look(e.clientX-lastX,e.clientY-lastY);
- lastX=e.clientX;
- lastY=e.clientY;
-});
-
-/* JOYSTICK */
-const joystick=document.getElementById("joystick");
+// Joystick
+const joy=document.getElementById("joystick");
 const stick=document.getElementById("stick");
-let joystickPointer=null;
-
-joystick.addEventListener("pointerdown",e=>{
- joystickPointer=e.pointerId;
- joystick.setPointerCapture(e.pointerId);
- updateJoystick(e);
+let joyId=null;
+joy.addEventListener("pointerdown",e=>{
+joyId=e.pointerId;joy.setPointerCapture(joyId);
 });
-
-joystick.addEventListener("pointermove",e=>{
- if(e.pointerId===joystickPointer)updateJoystick(e);
+joy.addEventListener("pointermove",e=>{
+if(e.pointerId!==joyId)return;
+let r=joy.getBoundingClientRect();
+let dx=e.clientX-(r.left+55),dy=e.clientY-(r.top+55);
+let len=Math.hypot(dx,dy),max=35;
+if(len>max){dx=dx/len*max;dy=dy/len*max;}
+stick.style.left=(30+dx)+"px";
+stick.style.top=(30+dy)+"px";
+moveX=dx/max;moveZ=dy/max;
 });
-
-function updateJoystick(e){
- const r=joystick.getBoundingClientRect();
- let x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);
- const length=Math.hypot(x,y);
- if(length>42){x*=42/length;y*=42/length;}
- stick.style.transform=`translate(${x}px,${y}px)`;
- moveX=x/42;
- moveY=y/42;
+function resetJoy(){
+joyId=null;moveX=0;moveZ=0;
+stick.style.left="30px";stick.style.top="30px";
 }
+joy.addEventListener("pointerup",resetJoy);
+joy.addEventListener("pointercancel",resetJoy);
 
-function stopMove(){
- joystickPointer=null;
- moveX=0;
- moveY=0;
- stick.style.transform="translate(0,0)";
-}
-
-joystick.addEventListener("pointerup",stopMove);
-joystick.addEventListener("pointercancel",stopMove);
-
-/* JUMP AND DIVE */
 document.getElementById("jump").onclick=()=>{
- if(swimming)velocityY=4.5;
- else if(grounded){
-  velocityY=7;
-  grounded=false;
- }
+if(player.position.y<heightAt(player.position.x,player.position.z)+2)
+velocityY=.19;
 };
-
-document.getElementById("dive").onclick=()=>{
- if(swimming)velocityY=-3.5;
-};
-
-/* BLOCK TARGET */
-function targetBlock(){
- raycaster.setFromCamera(center,camera);
- return raycaster.intersectObjects(blocks,false)[0];
-}
-
-/* BREAK - HOLD */
-let breakTimer=null;
-const breakButton=document.getElementById("break");
-
-breakButton.addEventListener("pointerdown",e=>{
- e.preventDefault();
- breakButton.setPointerCapture(e.pointerId);
- stopBreak();
-
- const hit=targetBlock();
- if(hit&&hit.distance<6){
-  breakTimer=setInterval(()=>{
-   const current=targetBlock();
-   if(current&&current.distance<6){
-    /* Bedrock is not included in blocks, so it cannot be broken. */
-    scene.remove(current.object);
-    const i=blocks.indexOf(current.object);
-    if(i>=0)blocks.splice(i,1);
-   }else{
-    stopBreak();
-   }
-  },500);
- }
-});
-
-function stopBreak(){
- if(breakTimer!==null){
-  clearInterval(breakTimer);
-  breakTimer=null;
- }
-}
-
-breakButton.addEventListener("pointerup",stopBreak);
-breakButton.addEventListener("pointercancel",stopBreak);
-breakButton.addEventListener("lostpointercapture",stopBreak);
-
-/* PLACE - TAP */
+document.getElementById("dive").onclick=()=>{diving=!diving};
+document.getElementById("attack").onclick=()=>{};
 document.getElementById("place").onclick=()=>{
- const hit=targetBlock();
- if(hit&&hit.distance<6){
-  const p=hit.object.position.clone().add(hit.face.normal);
-  const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);
-
-  const occupied=
-   blocks.some(b=>b.position.x===x&&b.position.y===y&&b.position.z===z)||
-   bedrockBlocks.some(b=>b.position.x===x&&b.position.y===y&&b.position.z===z);
-
-  if(!occupied)addBlock(x,y,z,mat.grass);
- }
+block(
+Math.round(player.position.x+Math.sin(yaw)*2),
+Math.round(player.position.y),
+Math.round(player.position.z+Math.cos(yaw)*2),
+"grass");
 };
+let breaking=false;
+const breakBtn=document.getElementById("break");
+breakBtn.onpointerdown=()=>breaking=true;
+breakBtn.onpointerup=()=>breaking=false;
+breakBtn.onpointercancel=()=>breaking=false;
 
-/* ATTACK - TAP */
-document.getElementById("attack").onclick=()=>{
- rightArm.rotation.x=-1.2;
- setTimeout(()=>rightArm.rotation.x=0,250);
-};
-
-/* GAME LOOP - 30 FPS CAP */
-let previous=performance.now(),lastRender=0;
-
-function animate(now){
- requestAnimationFrame(animate);
-
- const dt=Math.min((now-previous)/1000,.05);
- previous=now;
-
- if(now-lastRender<33)return;
- lastRender=now;
-
- const night=updateDayNight(dt);
-
- for(const patch of foodPatches){
-  if(!patch.available){
-   patch.regrow-=dt;
-   if(patch.regrow<=0){
-    patch.available=true;
-    patch.group.visible=true;
-   }
-  }
- }
-
- const moving=Math.abs(moveX)+Math.abs(moveY)>.08;
-
- player.rotation.y=yaw;
-
- const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
- const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
-
- player.position.addScaledVector(forward,-moveY*4*dt);
- player.position.addScaledVector(right,moveX*4*dt);
-
- swimming=player.position.x>=9.5&&player.position.x<=24.5&&player.position.z>=-8&&player.position.z<=8&&player.position.y<2.2;
-
- if(swimming){
-  grounded=false;
-  velocityY-=3.5*dt;
-  player.position.y+=velocityY*dt;
-
-  if(player.position.y<-.8){
-   player.position.y=-.8;
-   velocityY=0;
-  }
-  if(player.position.y>1.4){
-   player.position.y=1.4;
-   velocityY=0;
-  }
-
-  underwater=player.position.y<.65;
- }else{
-  underwater=false;
-  velocityY-=18*dt;
-  player.position.y+=velocityY*dt;
-
-  if(player.position.y<=1){
-   player.position.y=1;
-   velocityY=0;
-   grounded=true;
-  }
- }
-
- const swing=moving?Math.sin(now*.012)*.65:0;
-
- if(swimming){
-  leftLeg.rotation.x=Math.sin(now*.009)*.45;
-  rightLeg.rotation.x=-Math.sin(now*.009)*.45;
-  leftArm.rotation.x=Math.sin(now*.012)*.55;
-  rightArm.rotation.x=-Math.sin(now*.012)*.55;
- }else{
-  leftLeg.rotation.x=swing;
-  rightLeg.rotation.x=-swing;
-  leftArm.rotation.x=-swing*.8;
-  if(rightArm.rotation.x===0)rightArm.rotation.x=swing*.8;
- }
-
- updateAnimals(dt,night);
-
- motherBird.wingL.rotation.z=Math.sin(now*.012)*.25;
- motherBird.wingR.rotation.z=-Math.sin(now*.012)*.25;
-
- if(!eggsHatched){
-  hatchTimer+=dt;
-  if(hatchTimer>=60){
-   eggsHatched=true;
-   for(const egg of eggs)nest.remove(egg);
-   makeChick(-3.7,-4);
-   makeChick(-3.55,-4.15);
-   makeChick(-3.4,-4);
-  }
- }
-
- for(let i=0;i<chicks.length;i++){
-  const chick=chicks[i];
-  chick.position.y=.1+Math.abs(Math.sin(now*.006+i))*.04;
- }
-
- const offset=new THREE.Vector3(Math.sin(yaw)*5,swimming?2.4:3.2,Math.cos(yaw)*5);
- camera.position.copy(player.position).add(offset);
- camera.position.y+=pitch*2;
- camera.lookAt(player.position.x,player.position.y+(swimming?1.1:1.5),player.position.z);
-
- if(underwater){
-  scene.fog.near=2;
-  scene.fog.far=18;
-  scene.fog.color.set(0x075078);
-  scene.background.set(0x075078);
- }else{
-  scene.fog.near=16;
-  scene.fog.far=45;
-  scene.fog.color.copy(night?skyNight:skyDay);
-  scene.background.copy(night?skyNight:skyDay);
- }
-
- renderer.render(scene,camera);
-
- /* Hide loading cover only after the first completed render */
- if(!window.worldShown){
-  window.worldShown=true;
-  const cover=document.getElementById("loading");
-  cover.style.opacity="0";
-  setTimeout(()=>cover.remove(),400);
- }
+function updateHUD(){
+document.getElementById("health").textContent="❤️".repeat(health)+"🖤".repeat(10-health);
+document.getElementById("food").textContent="🍗".repeat(hunger)+"▫️".repeat(10-hunger);
+document.getElementById("oxygen").textContent="🔵".repeat(oxygen)+"⚫".repeat(10-oxygen);
 }
 
+let frame=0;
+function animate(){
 requestAnimationFrame(animate);
+frame++;
+let ground=heightAt(Math.round(player.position.x),Math.round(player.position.z));
+let inWater=player.position.z<-15&&player.position.z>-44;
 
-/* RESIZE */
-window.addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,.85));
+swimming=inWater;
+if(swimming){
+velocityY+=(diving?-.012:.006);
+velocityY=Math.max(-.12,Math.min(.12,velocityY));
+oxygen=Math.max(0,10-Math.floor(Math.max(0,player.position.y+1)*.5));
+if(oxygen===0&&frame%60===0)health=Math.max(0,health-1);
+}else{
+velocityY-=.012;
+oxygen=Math.min(10,oxygen+.04);
+diving=false;
+}
+
+let forward=-moveZ;
+let side=moveX;
+let speed=swimming?.045:.085;
+player.position.x+=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;
+player.position.z+=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
+
+player.position.y+=velocityY;
+if(!swimming&&player.position.y<ground+1){
+player.position.y=ground+1;velocityY=0;
+}
+if(swimming&&player.position.y< -4)player.position.y=-4;
+
+player.rotation.y=yaw;
+if(frame%900===0)hunger=Math.max(0,hunger-1);
+if(health===0){
+document.getElementById("message").textContent="YOU DIED — RESTART THE GAME";
+}else{
+document.getElementById("message").textContent="";
+}
+
+animals.forEach((a,i)=>{
+a.position.x+=Math.sin(frame*.008+i)*.003;
+a.position.z+=Math.cos(frame*.009+i)*.003;
 });
 
-/* PAUSE INPUT WHEN APP IS HIDDEN */
-document.addEventListener("visibilitychange",()=>{
- if(document.hidden){
-  stopMove();
-  stopBreak();
-  looking=false;
- }
+if(breaking&&frame%10===0){
+// Block breaking interaction can be expanded with ray targeting.
+}
+updateCamera();
+updateHUD();
+renderer.render(scene,camera);
+}
+animate();
+
+addEventListener("resize",()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
 });
 </script>
 </body>

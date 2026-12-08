@@ -3,959 +3,1272 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Block World Survival 3D - APK 96</title>
+<title>BLOCK WORLD SURVIVAL 3D</title>
+
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9f4;font-family:Arial;touch-action:none}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:#8bc8ec;font-family:Arial;touch-action:none
+}
 canvas{display:block;touch-action:none}
-#hud{position:fixed;inset:0;z-index:5;color:white;text-shadow:1px 2px 3px #17251c;pointer-events:none}
-#title{position:absolute;top:7px;left:0;right:0;text-align:center;font-size:19px;font-weight:900}
-#stats{position:absolute;top:34px;left:10px;font-size:13px;font-weight:bold;line-height:1.6}
-#oxygen{display:none;color:#aaf5ff}
-#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px}
-#message{position:absolute;top:76px;left:50%;transform:translateX(-50%);background:#17251ccc;padding:8px 12px;border-radius:8px;font-size:12px;opacity:0}
-#joystick{position:absolute;left:12px;bottom:20px;width:112px;height:112px;border:3px solid #ffffffbb;border-radius:50%;background:#233b3b66;pointer-events:auto;touch-action:none}
-#stick{position:absolute;left:28px;top:28px;width:50px;height:50px;border-radius:50%;background:#e9f4e9dd;border:2px solid white}
-#actions{position:absolute;right:15px;bottom:25px;width:82px;height:82px;pointer-events:none}
-.gamebtn{position:absolute;pointer-events:auto;width:70px;height:70px;border:2px solid white;border-radius:50%;background:#657c49e8;color:white;font-size:13px;font-weight:900;touch-action:none}
-#jump{right:0;bottom:0}
-#hotbar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:3px;pointer-events:auto;max-width:96vw;overflow-x:auto}
-.slot{flex:0 0 36px;width:36px;height:43px;border:2px solid #ddd;border-radius:6px;background:#1b282bcc;display:grid;place-items:center;font-size:19px;position:relative}
+
+#hud{
+ position:fixed;inset:0;z-index:5;color:white;
+ text-shadow:1px 2px 3px #17251c;pointer-events:none
+}
+#title{
+ position:absolute;top:7px;left:0;right:0;
+ text-align:center;font-size:17px;font-weight:bold
+}
+#stats{
+ position:absolute;top:32px;left:9px;
+ font-size:12px;line-height:1.7;font-weight:bold
+}
+#oxygen{display:none;color:#9df5ff}
+#crosshair{
+ position:absolute;left:50%;top:50%;
+ transform:translate(-50%,-50%);font-size:23px
+}
+#message{
+ position:absolute;top:75px;left:50%;
+ transform:translateX(-50%);
+ padding:8px 12px;border-radius:8px;
+ background:#17251ccc;font-size:12px;
+ opacity:0;transition:opacity .2s
+}
+#joystick{
+ position:absolute;left:12px;bottom:18px;
+ width:105px;height:105px;border-radius:50%;
+ border:3px solid #ffffffbb;
+ background:#233b3b66;pointer-events:auto;
+ touch-action:none
+}
+#stick{
+ position:absolute;left:25px;top:25px;
+ width:49px;height:49px;border-radius:50%;
+ background:#e9f4e9dd;border:2px solid white
+}
+#jump{
+ position:absolute;right:18px;bottom:23px;
+ width:72px;height:72px;border:2px solid white;
+ border-radius:50%;background:#657c49e8;
+ color:white;font-weight:bold;pointer-events:auto;
+ touch-action:none
+}
+#hotbar{
+ position:absolute;bottom:6px;left:50%;
+ transform:translateX(-50%);
+ display:flex;gap:2px;pointer-events:auto;
+ max-width:96vw;overflow-x:auto
+}
+.slot{
+ flex:0 0 33px;height:40px;
+ border:2px solid #ddd;border-radius:5px;
+ background:#1b282bcc;display:grid;
+ place-items:center;font-size:16px;position:relative
+}
 .slot small{position:absolute;bottom:0;right:2px;font-size:8px}
 .slot.selected{border:3px solid #ffe66a;background:#59604f}
-#loadingScreen{position:fixed;inset:0;z-index:9999;background:linear-gradient(#58a9e8 0%,#a9dff5 62%,#548b42 62%,#35652e 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;font-family:Arial;text-shadow:2px 2px 3px #263b27;opacity:1;transition:opacity .7s}
-#loadingTitle{font-size:26px;font-weight:900;margin-bottom:35px;text-align:center;padding:0 10px}
-#miningScene{width:260px;height:190px;position:relative;display:flex;justify-content:center;align-items:center}
-#miningBlock{width:65px;height:65px;position:absolute;bottom:15px;background:linear-gradient(135deg,#568c35 0%,#75a844 25%,#765035 25%,#9b7046 100%);border:4px solid #493b29;box-shadow:5px 5px 0 #263b27;animation:blockHit .65s infinite}
-#miner{position:absolute;left:45px;bottom:20px;width:48px;height:90px;animation:minerMove .65s infinite}
-#minerHead{position:absolute;top:0;left:9px;width:32px;height:32px;background:#d99a6a;border:3px solid #60402d}
-#minerBody{position:absolute;top:34px;left:5px;width:40px;height:43px;background:#2874a6;border:3px solid #193b56}
-#minerLeg{position:absolute;bottom:0;left:9px;width:30px;height:18px;background:#34435c}
-#minerPickaxe{position:absolute;top:28px;right:-32px;width:60px;height:8px;background:#704426;transform:rotate(-45deg);transform-origin:left center;animation:pickaxeHit .65s infinite}
-#minerPickaxe:before{content:"";position:absolute;right:0;top:-9px;width:28px;height:12px;background:#aeb8bd;border:2px solid #4c555a}
-#loadingText{font-size:15px;margin-top:20px;font-weight:bold}
-#loadingTrack{width:75%;max-width:300px;height:15px;background:#263b27;border:2px solid white;border-radius:12px;overflow:hidden;margin-top:12px}
-#loadingProgress{width:0%;height:100%;background:#ffe66a;animation:loadingFill 4s linear forwards}
-#loadingHint{margin-top:12px;font-size:12px;text-align:center}
-@keyframes minerMove{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@keyframes pickaxeHit{0%,20%{transform:rotate(-65deg)}65%,100%{transform:rotate(30deg)}}
-@keyframes blockHit{0%,55%,100%{transform:scale(1)}65%{transform:scale(.9)}}
-@keyframes loadingFill{to{width:100%}}
-@media(max-width:520px){
- #hotbar{gap:2px;bottom:6px}
- .slot{flex-basis:33px;width:33px;height:39px;font-size:16px}
- #joystick{width:104px;height:104px;left:9px;bottom:15px}
- #stick{left:25px;top:25px}
- #loadingTitle{font-size:23px}
+#loading{
+ position:fixed;inset:0;z-index:99;
+ background:linear-gradient(#58a9e8 0%,#a9dff5 62%,#548b42 62%,#35652e 100%);
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ color:white;text-shadow:2px 2px 3px #263b27;
+ transition:opacity .5s
 }
+#loading strong{font-size:24px;margin-bottom:22px}
+#loaderBar{
+ width:75%;max-width:300px;height:14px;
+ border:2px solid white;border-radius:12px;
+ overflow:hidden;background:#263b27;margin-top:14px
+}
+#loaderFill{height:100%;width:0;background:#ffe66a}
+#loadText{font-size:13px}
 </style>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+ }
+}
+</script>
 </head>
+
 <body>
 
-<div id="loadingScreen">
- <div id="loadingTitle">BLOCK WORLD SURVIVAL</div>
- <div id="miningScene">
-  <div id="miner"><div id="minerHead"></div><div id="minerBody"></div><div id="minerLeg"></div><div id="minerPickaxe"></div></div>
-  <div id="miningBlock"></div>
- </div>
- <div id="loadingText">Generating World...</div>
- <div id="loadingTrack"><div id="loadingProgress"></div></div>
- <div id="loadingHint">Loading nearby terrain...</div>
+<div id="loading">
+ <strong>BLOCK WORLD SURVIVAL</strong>
+ <div>🌲 Preparing your world...</div>
+ <div id="loaderBar"><div id="loaderFill"></div></div>
+ <p id="loadText">Loading terrain...</p>
 </div>
 
 <div id="hud">
  <div id="title">BLOCK WORLD SURVIVAL</div>
  <div id="stats">
-  <div>❤️ 100　🍗 100</div>
+  ❤️ <span id="health">100</span>
+  🍗 <span id="hunger">100</span>
   <div id="oxygen">🫧 OXYGEN 100</div>
   <div id="worldInfo">Chunks: 0</div>
  </div>
  <div id="crosshair">＋</div>
  <div id="message"></div>
+
  <div id="joystick"><div id="stick"></div></div>
- <div id="actions"><button class="gamebtn" id="jump">JUMP</button></div>
+ <button id="jump">JUMP</button>
+
  <div id="hotbar">
-  <div class="slot selected" data-type="grass">🟩<small>1</small></div>
-  <div class="slot" data-type="dirt">🟫<small>2</small></div>
-  <div class="slot" data-type="stone">🪨<small>3</small></div>
-  <div class="slot" data-type="wood">🪵<small>4</small></div>
-  <div class="slot" data-type="leaves">🍃<small>5</small></div>
-  <div class="slot" data-type="flower">🌻<small>6</small></div>
-  <div class="slot" data-type="sand">🟨<small>7</small></div>
-  <div class="slot" data-type="apple">🍎<small>8</small></div>
-  <div class="slot" data-type="torch">🔥<small>9</small></div>
-  <div class="slot" data-type="sapling">🌱<small>10</small></div>
+  <div class="slot selected" data-type="grass">🟩<small>30</small></div>
+  <div class="slot" data-type="dirt">🟫<small>30</small></div>
+  <div class="slot" data-type="stone">🪨<small>20</small></div>
+  <div class="slot" data-type="wood">🪵<small>15</small></div>
+  <div class="slot" data-type="leaves">🍃<small>10</small></div>
+  <div class="slot" data-type="sand">🟨<small>10</small></div>
+  <div class="slot" data-type="apple">🍎<small>5</small></div>
+  <div class="slot" data-type="sapling">🌱<small>5</small></div>
+  <div class="slot" data-type="flower">🌻<small>5</small></div>
+  <div class="slot" data-type="torch">🔥<small>5</small></div>
  </div>
 </div>
-
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
-</script>
 
 <script type="module">
 import * as THREE from "three";
 
-/* BASIC THREE.JS SETUP */
+/* =========================
+   GAME INITIALIZATION
+========================= */
+
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91d2f5);
-scene.fog=new THREE.Fog(0x91d2f5,35,90);
+scene.fog=new THREE.Fog(0x91d2f5,35,85);
 
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,160);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
+const camera=new THREE.PerspectiveCamera(
+ 68,innerWidth/innerHeight,.1,130
+);
+
+const renderer=new THREE.WebGLRenderer({
+ antialias:false,
+ powerPreference:"high-performance"
+});
+
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.shadowMap.enabled=false;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xe8f7ff,0x62764a,1.9));
-const sun=new THREE.DirectionalLight(0xfff1d2,1.8);
-sun.position.set(-25,40,20);
+scene.add(new THREE.HemisphereLight(0xeaf8ff,0x596b43,1.8));
+
+const sun=new THREE.DirectionalLight(0xfff0cf,1.4);
+sun.position.set(-20,35,18);
 scene.add(sun);
 
-function makeTexture(base,detail,kind="noise"){
- const c=document.createElement("canvas");
- c.width=c.height=64;
- const ctx=c.getContext("2d");
+/* =========================
+   MATERIALS AND TEXTURES
+========================= */
+
+function makeMaterial(base,detail){
+ const canvas=document.createElement("canvas");
+ canvas.width=canvas.height=32;
+ const ctx=canvas.getContext("2d");
  ctx.fillStyle=base;
- ctx.fillRect(0,0,64,64);
- for(let i=0;i<260;i++){
-  ctx.globalAlpha=.12+Math.random()*.35;
+ ctx.fillRect(0,0,32,32);
+
+ for(let i=0;i<100;i++){
+  ctx.globalAlpha=.15+Math.random()*.2;
   ctx.fillStyle=detail;
-  const x=Math.random()*64,y=Math.random()*64;
-  if(kind==="wood")ctx.fillRect(x,y,2,5+Math.random()*13);
-  else ctx.fillRect(x,y,2+Math.random()*4,2+Math.random()*4);
+  ctx.fillRect(
+   Math.random()*32,Math.random()*32,
+   2+Math.random()*2,2+Math.random()*2
+  );
  }
  ctx.globalAlpha=1;
- const t=new THREE.CanvasTexture(c);
- t.colorSpace=THREE.SRGBColorSpace;
- t.magFilter=THREE.NearestFilter;
- t.minFilter=THREE.NearestFilter;
- return t;
+
+ const texture=new THREE.CanvasTexture(canvas);
+ texture.colorSpace=THREE.SRGBColorSpace;
+ texture.magFilter=THREE.NearestFilter;
+ texture.minFilter=THREE.NearestFilter;
+
+ return new THREE.MeshStandardMaterial({
+  map:texture,roughness:1
+ });
 }
-function tex(a,b,k){return new THREE.MeshStandardMaterial({map:makeTexture(a,b,k),roughness:1})}
-const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:1});
+
+function mat(color){
+ return new THREE.MeshStandardMaterial({
+  color,roughness:1
+ });
+}
 
 const M={
- grass:tex("#568c35","#b2d47a"),
- dirt:tex("#765035","#c09561"),
- stone:tex("#777d80","#d0d2cd"),
- wood:tex("#704426","#c18b51","wood"),
- leaves:tex("#286b32","#83b94b"),
- leaf2:tex("#438b39","#a4c96a"),
- leafLight:mat(0x79ad48),
- leafDark:mat(0x245b2d),
- leafYellow:mat(0x9bbd50),
- sand:tex("#d7c17d","#fff0b0"),
+ grass:makeMaterial("#568c35","#b2d47a"),
+ dirt:makeMaterial("#765035","#c09561"),
+ stone:makeMaterial("#777d80","#d0d2cd"),
+ wood:makeMaterial("#704426","#c18b51"),
+ sand:makeMaterial("#d7c17d","#fff0b0"),
+ leaves:[
+  mat(0x286b32),mat(0x397d35),mat(0x579443),
+  mat(0x245b2d),mat(0x79a94b)
+ ],
  skin:mat(0xd99a6a),
  shirt:mat(0x2874a6),
  pants:mat(0x34435c),
  dark:mat(0x34251d),
+ black:mat(0x171717),
  white:mat(0xf1eee1),
- black:mat(0x242424),
- pink:mat(0xd87985),
- yellow:mat(0xffd34e),
- flower:mat(0xf2d8e8)
+ goat:mat(0x89532f),
+ goatLight:mat(0xb77a49),
+ goatDark:mat(0x493020),
+ horn:mat(0xd8c69a),
+ hoof:mat(0x302820),
+ flower:mat(0xe8a9d0)
 };
 
 const cube=new THREE.BoxGeometry(1,1,1);
 const leafGeo=new THREE.BoxGeometry(.48,.48,.48);
-const sphereGeo=new THREE.SphereGeometry(1,12,8);
+const sphere=new THREE.SphereGeometry(1,10,8);
 
-const blocks=[];
+/* =========================
+   WORLD DATA
+========================= */
+
+const chunks=new Map();
 const blockMap=new Map();
-const decor=[];
+const blocks=[];
 const fruitObjects=[];
 const animals=[];
-const falling=[];
-const chunks=new Map();
-const CHUNK_SIZE=8;
-const CHUNK_RADIUS=2;
-const MAX_CHUNKS=25;
+const CHUNK=8;
+const RADIUS=1;
 
-const key=(x,y,z)=>`${Math.round(x)},${Math.round(y)},${Math.round(z)}`;
-const chunkKey=(cx,cz)=>`${cx},${cz}`;
-const floorDiv=n=>Math.floor(n/CHUNK_SIZE);
+const chunkKey=(x,z)=>`${x},${z}`;
+const blockKey=(x,y,z)=>`${Math.round(x)},${Math.round(y)},${Math.round(z)}`;
+const floorChunk=n=>Math.floor(n/CHUNK);
 
-function addBlock(x,y,z,type="grass",track=true){
- const k=key(x,y,z);
- const old=blockMap.get(k);
- if(old){scene.remove(old);const i=blocks.indexOf(old);if(i>=0)blocks.splice(i,1)}
- const mesh=new THREE.Mesh(cube,M[type]||M.grass);
- mesh.position.set(x,y,z);
- mesh.userData={type,block:true};
- scene.add(mesh);
- if(track){
-  blocks.push(mesh);
-  blockMap.set(k,mesh);
- }
- return mesh;
-}
+let player;
+let selectedBlock="grass";
+let moveX=0,moveZ=0;
+let cameraYaw=0,cameraPitch=.25;
+let jumpRequested=false;
+let lastChunkUpdate=0;
+let health=100,hunger=100;
+
+const inventory={
+ grass:30,dirt:30,stone:20,wood:15,
+ leaves:10,sand:10,apple:5,sapling:5,
+ flower:5,torch:5
+};
 
 function heightAt(x,z){
- return Math.floor(2+1.6*Math.sin(x*.105)+1.35*Math.cos(z*.12)+.8*Math.sin((x+z)*.07));
+ return Math.floor(
+  2+
+  1.35*Math.sin(x*.105)+
+  1.1*Math.cos(z*.12)+
+  .65*Math.sin((x+z)*.07)
+ );
 }
 
-/* FRUIT TYPES */
-const fruitCatalog=[
- ["Apple",0xe33b32],["Pear",0x91bd46],["Orange",0xff9a22],
- ["Lemon",0xf5e64c],["Lime",0x79c94b],["Peach",0xf5a1a4],
- ["Plum",0x784080],["Cherry",0xc82c43],["Mango",0xffa51d],
- ["Banana",0xe9d04c],["Papaya",0xffa04a],["Guava",0xa9c65a],
- ["Avocado",0x477c38],["Coconut",0x805535],["Pineapple",0xd8a52b],
- ["Watermelon",0x39a94b],["Melon",0xb6c85b],["Grape",0x69449b],
- ["Strawberry",0xe83345],["Blueberry",0x394d9b],
- ["Raspberry",0xc52b58],["Blackberry",0x38213e],
- ["Kiwi",0x8d9c42],["Dragon Fruit",0xe94b8d],
- ["Passion Fruit",0x7842a5],["Lychee",0xd77c78],
- ["Rambutan",0xc83c32],["Durian",0x9eaa42],
- ["Jackfruit",0xb5b83d],["Mangosteen",0x74365c],
- ["Soursop",0x78a94d],["Starfruit",0xe7d33b],
- ["Tamarind",0x805332],["Fig",0x77436e],
- ["Pomegranate",0xb92d40],["Apricot",0xe9a04a],
- ["Mulberry",0x4d315f],["Calamansi",0x5e9d38],
- ["Dalandan",0xf28a2f],["Atis",0x9ea94c],
- ["Aratiles",0xd94c65],["Duhat",0x43305e],
- ["Macopa",0xd64e72],["Balimbing",0xa9bd3c],
- ["Lanzones",0xd5bc69],["Buko",0x8aa65a],
- ["Saba",0xe4c35c],["Lakatan",0xe6c64c],
- ["Chico",0x91623e],["Marang",0x9b9c47],
- ["Santol",0xc7a34c],["Bignay",0xb82f4b],
- ["Siniguelas",0xb9483c],["Pomelo",0xb7b95b],
- ["Grapefruit",0xf1a05b],["Mandarin",0xf28c26],
- ["Clementine",0xffa52d],["Kumquat",0xf3a52c],
- ["Breadfruit",0x8d9e48],["Salak",0x8d4932],
- ["Langsat",0xc9b36c],["Duku",0xd5bd72],
- ["Pili Fruit",0x8e6b3f],["Cashew Apple",0xd75c43],
- ["Rose Apple",0xd77d8c],["Wax Apple",0xdf657b],
- ["Jujube",0x9d4e36],["Loquat",0xe7a14d],
- ["Feijoa",0x7e9c58],["Cherimoya",0x8b9e58],
- ["Sapodilla",0x8c6548],["Jabuticaba",0x49304e],
- ["Acai",0x39274d],["Goji Berry",0xd74b3d],
- ["Cloudberry",0xe7a33c],["Huckleberry",0x494d86],
- ["Boysenberry",0x58335f],["Loganberry",0x8c3856],
- ["Medlar",0x9c7147],["Quince",0xd6c15b],
- ["Nectarine",0xe88a62],["Persimmon",0xe87a31],
- ["Date",0x805039],["Longan",0x98734e],
- ["Monstera Fruit",0xd3d66b],["Cupuaçu",0x8d6848],
- ["Miracle Fruit",0xc73f52],["Gooseberry",0x83a84c],
- ["Currant",0xb33448],["Elderberry",0x49355d],
- ["Cantaloupe",0xd5a45c],["Honeydew",0xb9c879],
- ["Tangerine",0xf28c25],["Blood Orange",0x9e3435],
- ["Java Apple",0xd56b83],["Wax Berry",0xb74c63],
- ["Wild Berry",0x593c80],["Rose Hip",0xd04c4b],
- ["Star Apple",0x765080],["African Cherry",0xb34b42],
- ["Ice Apple",0xd5e5d8],["Wild Fig",0x70486a]
-];
-
-let fruitCount=0;
-
-function makeFruit(x,y,z,color,size=.25,name="Fruit"){
- const g=new THREE.Group();
- const fruit=new THREE.Mesh(
-  new THREE.SphereGeometry(size,10,8),
-  mat(color)
- );
- fruit.scale.set(1,1.15,1);
- g.add(fruit);
-
- const stem=new THREE.Mesh(
-  new THREE.CylinderGeometry(.018,.028,.13,5),
-  M.wood
- );
- stem.position.y=size*1.15;
- g.add(stem);
-
- const leaf=new THREE.Mesh(
-  new THREE.BoxGeometry(.15,.035,.08),
-  M.leaf2
- );
- leaf.position.set(.075,size*1.25,0);
- leaf.rotation.z=-.35;
- g.add(leaf);
-
- g.position.set(x,y,z);
- g.userData={isFruit:true,name,harvested:false};
- scene.add(g);
- fruitObjects.push(g);
- decor.push(g);
- fruitCount++;
- return g;
+function addToChunk(chunk,obj){
+ chunk.group.add(obj);
+ chunk.objects.push(obj);
+ return obj;
 }
 
-function makeLeafVoxel(x,y,z){
- const shades=[M.leaves,M.leaf2,M.leafLight,M.leafDark,M.leafYellow];
- const mesh=new THREE.Mesh(leafGeo,shades[Math.floor(Math.random()*shades.length)]);
+/* =========================
+   BLOCKS
+========================= */
+
+function addBlock(chunk,x,y,z,type){
+
+ const mesh=new THREE.Mesh(cube,M[type]||M.dirt);
  mesh.position.set(x,y,z);
- const s=.85+Math.random()*.2;
- mesh.scale.setScalar(s);
- mesh.userData={type:"leaves",block:true};
- scene.add(mesh);
+ mesh.userData={type,x,y,z,solid:true};
+
+ addToChunk(chunk,mesh);
+ blockMap.set(blockKey(x,y,z),mesh);
  blocks.push(mesh);
- blockMap.set(key(x,y,z),mesh);
  return mesh;
 }
 
-function makeLeafCluster(x,y,z,radius=2){
- for(let dx=-radius;dx<=radius;dx++)
- for(let dy=-radius;dy<=radius;dy++)
- for(let dz=-radius;dz<=radius;dz++){
-  if(dx*dx+dy*dy+dz*dz<=radius*radius+1.5){
-   const k=key(x+dx,y+dy,z+dz);
-   if(!blockMap.has(k))makeLeafVoxel(x+dx,y+dy,z+dz);
-  }
+function removeBlock(mesh){
+
+ if(!mesh)return;
+
+ const p=mesh.position;
+ blockMap.delete(blockKey(p.x,p.y,p.z));
+
+ mesh.parent?.remove(mesh);
+
+ const i=blocks.indexOf(mesh);
+ if(i>=0)blocks.splice(i,1);
+
+ const chunk=[...chunks.values()].find(c=>
+  c.group===mesh.parent || c.objects.includes(mesh)
+ );
+
+ if(chunk){
+  const j=chunk.objects.indexOf(mesh);
+  if(j>=0)chunk.objects.splice(j,1);
  }
 }
 
-/* DIFFERENT TREE TYPES */
-function makeTree(x,z,variant=0,fruitTree=true){
- const base=heightAt(x,z)+1;
- const trunkH=4+(Math.abs(x+z)%3);
- for(let y=0;y<trunkH;y++)addBlock(x,base+y,z,"wood");
+/* =========================
+   FRUITS
+========================= */
 
- const crownY=base+trunkH-1;
- const branchCount=6;
+const fruitTypes=[
+ "apple","orange","lemon","pear","mango",
+ "cherry","peach","plum","coconut","banana",
+ "avocado","guava","papaya","lime","grape","melon"
+];
 
- for(let i=0;i<branchCount;i++){
-  const a=i*Math.PI*2/branchCount;
-  const dx=Math.round(Math.cos(a));
-  const dz=Math.round(Math.sin(a));
-  for(let j=1;j<=2;j++){
-   const bx=x+dx*j,bz=z+dz*j,by=crownY-1+Math.floor(j*.4);
-   if(!blockMap.has(key(bx,by,bz)))addBlock(bx,by,bz,"wood");
-  }
-  makeLeafCluster(x+dx*2,crownY+1,z+dz*2,1);
+const fruitColors={
+ apple:0xe53935,orange:0xff9d24,lemon:0xffe04b,
+ pear:0x9cba42,mango:0xffad35,cherry:0xb51f42,
+ peach:0xffad91,plum:0x71439b,coconut:0x76502d,
+ banana:0xffdc45,avocado:0x5b963c,guava:0xa4c95a,
+ papaya:0xff914e,lime:0x8bc34a,grape:0x7544a7,
+ melon:0x55a64b
+};
+
+function makeFruit(chunk,x,y,z,type){
+
+ const mesh=new THREE.Mesh(
+  sphere,mat(fruitColors[type]||0xe53935)
+ );
+ mesh.scale.set(.19,.22,.19);
+ mesh.position.set(x,y,z);
+ mesh.userData={
+  type:"fruit",fruitType:type,harvestable:true
+ };
+
+ addToChunk(chunk,mesh);
+ fruitObjects.push(mesh);
+ return mesh;
+}
+
+/* =========================
+   TREES
+========================= */
+
+function makeTree(chunk,x,y,z){
+
+ const trunkHeight=4+Math.floor(Math.random()*2);
+
+ for(let i=0;i<trunkHeight;i++){
+  addBlock(chunk,x,y+i,z,"wood");
  }
- makeLeafCluster(x,crownY+1,z,2);
 
- for(let i=0;i<8;i++){
-  const a=i*Math.PI/4;
-  makeLeafCluster(
-   x+Math.round(Math.cos(a)*2),
-   crownY+1,
-   z+Math.round(Math.sin(a)*2),1
+ const crownY=y+trunkHeight-1;
+
+ for(let dx=-2;dx<=2;dx++){
+  for(let dz=-2;dz<=2;dz++){
+   for(let dy=-1;dy<=2;dy++){
+
+    if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy)*.7>5.3)continue;
+    if(Math.random()<.08)continue;
+
+    const leaf=new THREE.Mesh(
+     leafGeo,M.leaves[Math.floor(Math.random()*M.leaves.length)]
+    );
+
+    leaf.position.set(
+     x+dx*.55,crownY+dy*.55,z+dz*.55
+    );
+
+    leaf.userData={type:"leaves"};
+    addToChunk(chunk,leaf);
+   }
+  }
+ }
+
+ const count=2+Math.floor(Math.random()*4);
+
+ for(let i=0;i<count;i++){
+  const fx=x+Math.floor(Math.random()*5)-2;
+  const fz=z+Math.floor(Math.random()*5)-2;
+  const fy=crownY+Math.floor(Math.random()*3);
+
+  makeFruit(
+   chunk,fx,fy,fz,
+   fruitTypes[Math.floor(Math.random()*fruitTypes.length)]
   );
  }
-
- if(fruitTree){
-  const type=fruitCatalog[Math.abs(variant)%fruitCatalog.length];
-  for(let i=0;i<8;i++){
-   const a=i*Math.PI/4;
-   const fx=x+Math.round(Math.cos(a)*2.8);
-   const fz=z+Math.round(Math.sin(a)*2.8);
-   const fy=crownY-.1+(i%3)*.35;
-   makeFruit(fx,fy,fz,type[1],.23,type[0]);
-  }
- }
 }
 
-/* FLOWERS */
-function makeFlower(x,z,kind=0){
- const y=heightAt(x,z)+.55;
- const g=new THREE.Group();
- const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.04,.55,5),mat(0x367c36));
- stem.position.y=.25;
- g.add(stem);
- const colors=[M.yellow,M.pink,M.flower];
- for(let i=0;i<6;i++){
-  const a=i*Math.PI/3;
-  const p=new THREE.Mesh(new THREE.SphereGeometry(.12,7,5),colors[kind%3]);
-  p.scale.set(1,.5,1);
-  p.position.set(Math.cos(a)*.18,.57,Math.sin(a)*.18);
-  g.add(p);
- }
- const center=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),M.yellow);
- center.position.y=.57;
- g.add(center);
- g.position.set(x,y,z);
- scene.add(g);
- decor.push(g);
- return g;
+/* =========================
+   FLOWERS
+========================= */
+
+function makeFlower(chunk,x,y,z){
+
+ const stem=new THREE.Mesh(
+  new THREE.BoxGeometry(.09,.42,.09),M.leaves[0]
+ );
+ stem.position.set(x,y+.2,z);
+ addToChunk(chunk,stem);
+
+ const colors=[0xffd34e,0xe87bb4,0x9c8cff,0xffffff,0xff784f];
+ const flower=new THREE.Mesh(
+  new THREE.BoxGeometry(.35,.22,.35),
+  mat(colors[Math.floor(Math.random()*colors.length)])
+ );
+ flower.position.set(x,y+.45,z);
+ addToChunk(chunk,flower);
 }
 
-/* CHUNK TERRAIN GENERATION */
-function createChunk(cx,cz){
- const id=chunkKey(cx,cz);
- if(chunks.has(id))return;
+/* =========================
+   CHUNK GENERATION
+========================= */
 
- const chunk={id,cx,cz,objects:[],animals:[]};
- chunks.set(id,chunk);
+function makeChunk(cx,cz){
 
- const startX=cx*CHUNK_SIZE;
- const startZ=cz*CHUNK_SIZE;
+ const key=chunkKey(cx,cz);
+ if(chunks.has(key))return;
 
- for(let x=startX;x<startX+CHUNK_SIZE;x++){
-  for(let z=startZ;z<startZ+CHUNK_SIZE;z++){
-   const h=heightAt(x,z);
-   for(let y=-3;y<=h;y++){
-    const type=y===h?"grass":y>=h-2?"dirt":"stone";
-    const mesh=addBlock(x,y,z,type);
-    chunk.objects.push(mesh);
+ const chunk={
+  cx,cz,
+  group:new THREE.Group(),
+  objects:[],
+  animals:[]
+ };
+
+ scene.add(chunk.group);
+ chunks.set(key,chunk);
+
+ for(let x=0;x<CHUNK;x++){
+  for(let z=0;z<CHUNK;z++){
+
+   const wx=cx*CHUNK+x;
+   const wz=cz*CHUNK+z;
+   const h=heightAt(wx,wz);
+
+   addBlock(chunk,wx,h,wz,"grass");
+
+   for(let y=1;y<=3;y++){
+    addBlock(chunk,wx,h-y,wz,"dirt");
    }
 
-   const treeSeed=Math.abs((x*73856093)^(z*19349663))%29;
-   if(treeSeed===3 && !(Math.abs(x)<5&&Math.abs(z)<5)){
-    const before=blocks.length;
-    makeTree(x,z,Math.abs(x*7+z*11),true);
-    for(let i=before;i<blocks.length;i++)chunk.objects.push(blocks[i]);
+   addBlock(chunk,wx,h-4,wz,"stone");
+
+   if(Math.random()<.055){
+    makeTree(chunk,wx,h+1,wz);
    }
 
-   const flowerSeed=Math.abs((x*83492791)^(z*297121507))%13;
-   if(flowerSeed===2){
-    const f=makeFlower(x,z,(x+z)%3);
-    chunk.objects.push(f);
+   if(Math.random()<.025){
+    makeFlower(chunk,wx,h+1,wz);
    }
   }
  }
- chunk.lastUsed=performance.now();
+
+ spawnAnimals(chunk);
 }
 
-function unloadChunk(id){
- const chunk=chunks.get(id);
+function removeChunk(key){
+
+ const chunk=chunks.get(key);
  if(!chunk)return;
 
  for(const obj of chunk.objects){
-  if(!obj)continue;
-  scene.remove(obj);
-  const bi=blocks.indexOf(obj);
-  if(bi>=0)blocks.splice(bi,1);
-  const k=key(obj.position.x,obj.position.y,obj.position.z);
-  if(blockMap.get(k)===obj)blockMap.delete(k);
-  const di=decor.indexOf(obj);
-  if(di>=0)decor.splice(di,1);
+  if(obj.userData.x!==undefined){
+   blockMap.delete(blockKey(
+    obj.userData.x,obj.userData.y,obj.userData.z
+   ));
+  }
+
+  const i=blocks.indexOf(obj);
+  if(i>=0)blocks.splice(i,1);
+
+  const f=fruitObjects.indexOf(obj);
+  if(f>=0)fruitObjects.splice(f,1);
  }
- chunks.delete(id);
+
+ for(const animal of chunk.animals){
+  scene.remove(animal.group);
+  const i=animals.indexOf(animal);
+  if(i>=0)animals.splice(i,1);
+ }
+
+ scene.remove(chunk.group);
+ chunks.delete(key);
 }
 
 function updateChunks(){
- const pcx=floorDiv(Math.floor(player.position.x));
- const pcz=floorDiv(Math.floor(player.position.z));
- const wanted=new Set();
 
- for(let dx=-CHUNK_RADIUS;dx<=CHUNK_RADIUS;dx++){
-  for(let dz=-CHUNK_RADIUS;dz<=CHUNK_RADIUS;dz++){
-   const cx=pcx+dx,cz=pcz+dz;
-   const id=chunkKey(cx,cz);
-   wanted.add(id);
-   if(!chunks.has(id))createChunk(cx,cz);
+ if(!player)return;
+
+ const cx=floorChunk(player.position.x);
+ const cz=floorChunk(player.position.z);
+ const needed=new Set();
+
+ for(let x=-RADIUS;x<=RADIUS;x++){
+  for(let z=-RADIUS;z<=RADIUS;z++){
+
+   const nx=cx+x,nz=cz+z;
+   const key=chunkKey(nx,nz);
+   needed.add(key);
+
+   if(!chunks.has(key))makeChunk(nx,nz);
   }
  }
 
- for(const id of Array.from(chunks.keys())){
-  if(!wanted.has(id))unloadChunk(id);
+ for(const key of [...chunks.keys()]){
+  if(!needed.has(key))removeChunk(key);
  }
 
- document.getElementById("worldInfo").textContent="Chunks: "+chunks.size;
+ document.getElementById("worldInfo").textContent=
+  "Chunks: "+chunks.size;
 }
 
-/* INITIAL WORLD */
-const initialPCX=0,initialPCZ=0;
-for(let dx=-CHUNK_RADIUS;dx<=CHUNK_RADIUS;dx++)
-for(let dz=-CHUNK_RADIUS;dz<=CHUNK_RADIUS;dz++)
- createChunk(initialPCX+dx,initialPCZ+dz);
+/* =========================
+   PLAYER MODEL
+========================= */
 
-/* PLAYER */
-const player=new THREE.Group();
-scene.add(player);
-const body=new THREE.Group();
-player.add(body);
+function makePlayer(){
 
-function part(parent,w,h,d,material,x,y,z){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
- m.position.set(x,y,z);
- parent.add(m);
- return m;
-}
+ const group=new THREE.Group();
 
-part(body,.72,.86,.38,M.shirt,0,1.35,0);
-part(body,.52,.55,.48,M.skin,0,2.08,0);
-part(body,.54,.18,.5,M.dark,0,2.43,0);
-part(body,.1,.1,.035,M.black,-.14,2.12,-.245);
-part(body,.1,.1,.035,M.black,.14,2.12,-.245);
-part(body,.22,.045,.035,M.dark,0,1.96,-.25);
-part(body,.27,.1,.08,M.skin,0,1.88,-.26);
-
-const leftArm=new THREE.Group();
-leftArm.position.set(-.46,1.65,0);
-body.add(leftArm);
-part(leftArm,.23,.72,.25,M.shirt,0,-.27,0);
-part(leftArm,.22,.22,.24,M.skin,0,-.72,0);
-
-const rightArm=new THREE.Group();
-rightArm.position.set(.46,1.65,0);
-body.add(rightArm);
-part(rightArm,.23,.72,.25,M.shirt,0,-.27,0);
-part(rightArm,.22,.22,.24,M.skin,0,-.72,0);
-
-const leftLeg=new THREE.Group();
-leftLeg.position.set(-.2,.95,0);
-body.add(leftLeg);
-part(leftLeg,.28,.7,.3,M.pants,0,-.28,0);
-part(leftLeg,.3,.16,.42,M.dark,0,-.67,-.04);
-
-const rightLeg=new THREE.Group();
-rightLeg.position.set(.2,.95,0);
-body.add(rightLeg);
-part(rightLeg,.28,.7,.3,M.pants,0,-.28,0);
-part(rightLeg,.3,.16,.42,M.dark,0,-.67,-.04);
-
-player.position.set(0,heightAt(0,5)+.1,5);
-
-/* CAMERA */
-let yaw=0,pitch=.12;
-const camDistance=6;
-
-function updateCamera(){
- const target=player.position.clone().add(new THREE.Vector3(0,2.05,0));
- const h=Math.cos(pitch)*camDistance;
- const desired=new THREE.Vector3(
-  target.x+Math.sin(yaw)*h,
-  target.y+Math.sin(pitch)*camDistance+.65,
-  target.z+Math.cos(yaw)*h
+ const body=new THREE.Mesh(
+  new THREE.BoxGeometry(.65,.85,.38),M.shirt
  );
- camera.position.lerp(desired,.25);
- camera.lookAt(target);
+ body.position.y=1.15;
+ group.add(body);
+
+ const head=new THREE.Mesh(
+  new THREE.BoxGeometry(.48,.48,.48),M.skin
+ );
+ head.position.y=1.82;
+ group.add(head);
+
+ const hair=new THREE.Mesh(
+  new THREE.BoxGeometry(.5,.16,.5),M.dark
+ );
+ hair.position.y=2.12;
+ group.add(hair);
+
+ for(const x of [-.12,.12]){
+  const eye=new THREE.Mesh(
+   new THREE.BoxGeometry(.055,.07,.035),M.black
+  );
+  eye.position.set(x,1.86,.25);
+  group.add(eye);
+ }
+
+ const mouth=new THREE.Mesh(
+  new THREE.BoxGeometry(.13,.035,.035),M.dark
+ );
+ mouth.position.set(0,1.70,.25);
+ group.add(mouth);
+
+ const legs=[];
+ const arms=[];
+
+ for(const x of [-.19,.19]){
+  const leg=new THREE.Mesh(
+   new THREE.BoxGeometry(.22,.65,.25),M.pants
+  );
+  leg.position.set(x,.42,0);
+  group.add(leg);
+  legs.push(leg);
+ }
+
+ for(const x of [-.42,.42]){
+  const arm=new THREE.Mesh(
+   new THREE.BoxGeometry(.2,.65,.23),M.skin
+  );
+  arm.position.set(x,1.15,0);
+  group.add(arm);
+  arms.push(arm);
+ }
+
+ player=group;
+ player.userData={
+  velocity:new THREE.Vector3(),
+  grounded:false,
+  legs,arms
+ };
+
+ scene.add(player);
+ player.position.set(0,heightAt(0,0)+1.2,0);
 }
 
-const raycaster=new THREE.Raycaster();
-const center=new THREE.Vector2(0,0);
-function targetBlock(){
- raycaster.setFromCamera(center,camera);
- return raycaster.intersectObjects(blocks,false)[0]||null;
+/* =========================
+   ANIMAL MODELS
+========================= */
+
+function part(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){
+
+ const mesh=new THREE.Mesh(geo,material);
+ mesh.position.set(x,y,z);
+ mesh.scale.set(sx,sy,sz);
+ parent.add(mesh);
+ return mesh;
 }
 
-/* JOYSTICK */
+function makeGoat(chunk,x,y,z){
+
+ const group=new THREE.Group();
+
+ part(group,new THREE.BoxGeometry(1.05,.62,.48),M.goat,0,.72,0);
+ part(group,new THREE.BoxGeometry(.32,.52,.34),M.goatLight,0,1.02,.34);
+ part(group,new THREE.BoxGeometry(.42,.43,.4),M.goatLight,0,1.34,.48);
+ part(group,new THREE.BoxGeometry(.3,.2,.24),M.goatDark,0,1.22,.72);
+
+ for(const side of [-1,1]){
+
+  part(group,new THREE.BoxGeometry(.16,.12,.32),M.goat,side*.29,1.42,.44);
+
+  const horn=part(
+   group,new THREE.ConeGeometry(.075,.38,6),
+   M.horn,side*.16,1.68,.42
+  );
+  horn.rotation.z=side*.28;
+
+  part(
+   group,sphere,M.black,
+   side*.13,1.38,.69,.045,.055,.035
+  );
+ }
+
+ part(group,new THREE.ConeGeometry(.1,.24,5),M.goatDark,0,1.03,.67);
+
+ const legs=[];
+
+ for(const sx of [-.34,.34]){
+  for(const sz of [-.15,.17]){
+
+   const leg=part(
+    group,new THREE.BoxGeometry(.13,.55,.14),
+    M.goat,sx,.31,sz
+   );
+
+   part(
+    group,new THREE.BoxGeometry(.15,.13,.17),
+    M.hoof,sx,.06,sz
+   );
+
+   legs.push(leg);
+  }
+ }
+
+ part(group,new THREE.BoxGeometry(.12,.3,.12),M.goat,0,.9,-.32);
+
+ group.position.set(x,y,z);
+ scene.add(group);
+
+ const animal={
+  group,type:"goat",legs,
+  speed:.6+Math.random()*.4,
+  direction:Math.random()*Math.PI*2,
+  timer:Math.random()*4
+ };
+
+ animals.push(animal);
+ chunk.animals.push(animal);
+}
+
+function makeFarmAnimal(chunk,x,y,z,type){
+
+ const group=new THREE.Group();
+ const cow=type==="cow";
+ const bodyMat=mat(cow?0xe8e0cc:0xe5e0d3);
+
+ part(group,new THREE.BoxGeometry(1.05,.65,.5),bodyMat,0,.72,0);
+ part(group,new THREE.BoxGeometry(.38,.42,.38),bodyMat,0,1.15,.4);
+
+ if(cow){
+  for(const side of [-1,1]){
+   part(group,new THREE.BoxGeometry(.2,.25,.08),M.dark,side*.2,.85,.25);
+  }
+ }
+
+ const legs=[];
+
+ for(const sx of [-.34,.34]){
+  for(const sz of [-.16,.16]){
+   const leg=part(
+    group,new THREE.BoxGeometry(.14,.5,.14),
+    mat(cow?0x514538:0xaaa69c),sx,.3,sz
+   );
+   legs.push(leg);
+  }
+ }
+
+ group.position.set(x,y,z);
+ scene.add(group);
+
+ const animal={
+  group,type,legs,
+  speed:.35+Math.random()*.35,
+  direction:Math.random()*Math.PI*2,
+  timer:Math.random()*4
+ };
+
+ animals.push(animal);
+ chunk.animals.push(animal);
+}
+
+function spawnAnimals(chunk){
+
+ const x=chunk.cx*CHUNK+3;
+ const z=chunk.cz*CHUNK+3;
+ const y=heightAt(x,z)+1;
+
+ if(Math.random()<.7)makeGoat(chunk,x,y,z);
+ if(Math.random()<.6)makeFarmAnimal(chunk,x+2,y,z+2,"sheep");
+ if(Math.random()<.45)makeFarmAnimal(chunk,x-2,y,z-2,"cow");
+}
+
+/* =========================
+   MOBILE JOYSTICK
+========================= */
+
 const joy=document.getElementById("joystick");
 const stick=document.getElementById("stick");
-let joyId=null,moveX=0,moveY=0;
+let joyPointer=null;
 
-function joyUpdate(e){
- const r=joy.getBoundingClientRect();
- let x=e.clientX-(r.left+r.width/2);
- let y=e.clientY-(r.top+r.height/2);
- const max=37,len=Math.hypot(x,y);
- if(len>max){x*=max/len;y*=max/len}
- stick.style.transform=`translate(${x}px,${y}px)`;
- moveX=x/max;
- moveY=y/max;
+function setJoystick(e){
+
+ const rect=joy.getBoundingClientRect();
+ const cx=rect.left+rect.width/2;
+ const cy=rect.top+rect.height/2;
+
+ let dx=e.clientX-cx;
+ let dy=e.clientY-cy;
+ const max=35;
+ const len=Math.hypot(dx,dy);
+
+ if(len>max){
+  dx=dx/len*max;
+  dy=dy/len*max;
+ }
+
+ stick.style.transform=`translate(${dx}px,${dy}px)`;
+ moveX=dx/max;
+ moveZ=dy/max;
 }
 
 joy.addEventListener("pointerdown",e=>{
  e.preventDefault();
- joyId=e.pointerId;
+ joyPointer=e.pointerId;
  joy.setPointerCapture(e.pointerId);
- joyUpdate(e);
+ setJoystick(e);
 });
-joy.addEventListener("pointermove",e=>{
- if(e.pointerId===joyId)joyUpdate(e);
-});
-function stopJoy(){
- joyId=null;
- moveX=moveY=0;
- stick.style.transform="translate(0,0)";
-}
-joy.addEventListener("pointerup",stopJoy);
-joy.addEventListener("pointercancel",stopJoy);
 
-/* JUMP */
-let velocityY=0,grounded=false;
-function groundHeight(x,z){return heightAt(Math.round(x),Math.round(z))+.1}
-function jump(){
- if(grounded){velocityY=8;grounded=false}
+joy.addEventListener("pointermove",e=>{
+ if(e.pointerId===joyPointer)setJoystick(e);
+});
+
+function resetJoystick(){
+ joyPointer=null;
+ moveX=moveZ=0;
+ stick.style.transform="translate(0px,0px)";
 }
+
+joy.addEventListener("pointerup",resetJoystick);
+joy.addEventListener("pointercancel",resetJoystick);
+
 document.getElementById("jump").addEventListener("pointerdown",e=>{
  e.preventDefault();
- jump();
+ jumpRequested=true;
 });
 
-/* HOTBAR */
-let selectedType="grass";
+/* =========================
+   CAMERA CONTROL
+========================= */
+
+let lookPointer=null;
+let lastX=0,lastY=0;
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+ lookPointer=e.pointerId;
+ lastX=e.clientX;
+ lastY=e.clientY;
+});
+
+renderer.domElement.addEventListener("pointermove",e=>{
+
+ if(lookPointer!==e.pointerId)return;
+
+ const dx=e.clientX-lastX;
+ const dy=e.clientY-lastY;
+
+ cameraYaw-=dx*.004;
+ cameraPitch-=dy*.003;
+ cameraPitch=THREE.MathUtils.clamp(cameraPitch,-.65,1.05);
+
+ lastX=e.clientX;
+ lastY=e.clientY;
+});
+
+function stopLook(e){
+ if(e.pointerId===lookPointer)lookPointer=null;
+}
+
+renderer.domElement.addEventListener("pointerup",stopLook);
+renderer.domElement.addEventListener("pointercancel",stopLook);
+
+/* =========================
+   HOTBAR AND INVENTORY
+========================= */
+
 document.querySelectorAll(".slot").forEach(slot=>{
- slot.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  document.querySelectorAll(".slot").forEach(s=>s.classList.remove("selected"));
+
+ slot.addEventListener("click",()=>{
+
+  document.querySelectorAll(".slot").forEach(s=>
+   s.classList.remove("selected")
+  );
+
   slot.classList.add("selected");
-  selectedType=slot.dataset.type;
+  selectedBlock=slot.dataset.type;
+  showMessage("Selected: "+selectedBlock);
  });
 });
 
-function showMessage(t){
+function updateHotbar(){
+
+ document.querySelectorAll(".slot").forEach(slot=>{
+  const count=inventory[slot.dataset.type]||0;
+  const small=slot.querySelector("small");
+  if(small)small.textContent=count;
+ });
+}
+
+function showMessage(text){
+
  const el=document.getElementById("message");
- el.textContent=t;
+ el.textContent=text;
  el.style.opacity=1;
+
  clearTimeout(showMessage.timer);
  showMessage.timer=setTimeout(()=>el.style.opacity=0,1500);
 }
 
-/* BLOCK BREAKING */
-function removeBlock(mesh){
+/* =========================
+   RAYCAST AND BLOCK ACTIONS
+========================= */
+
+const raycaster=new THREE.Raycaster();
+raycaster.far=6;
+
+function getTarget(){
+
+ raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+
+ const targets=[...blocks,...fruitObjects];
+ const hits=raycaster.intersectObjects(targets,false);
+
+ return hits.length?hits[0]:null;
+}
+
+function harvestFruit(mesh){
+
+ const type=mesh.userData.fruitType;
+
+ inventory.apple=(inventory.apple||0)+1;
+
+ const i=fruitObjects.indexOf(mesh);
+ if(i>=0)fruitObjects.splice(i,1);
+
+ const chunk=[...chunks.values()].find(c=>c.objects.includes(mesh));
+ if(chunk){
+  const j=chunk.objects.indexOf(mesh);
+  if(j>=0)chunk.objects.splice(j,1);
+ }
+
  scene.remove(mesh);
- const i=blocks.indexOf(mesh);
- if(i>=0)blocks.splice(i,1);
- const k=key(mesh.position.x,mesh.position.y,mesh.position.z);
- if(blockMap.get(k)===mesh)blockMap.delete(k);
-
- if(mesh.userData.type==="leaves"){
-  const leaf=new THREE.Mesh(cube,mesh.material);
-  leaf.position.copy(mesh.position);
-  leaf.scale.setScalar(.65);
-  scene.add(leaf);
-  falling.push({mesh:leaf,v:1.5,life:1.5});
- }
+ showMessage("Harvested "+type+"!");
+ updateHotbar();
 }
 
-let mining=false,miningStart=0,miningTarget=null;
-function updateMining(now){
- if(!mining)return;
- const hit=targetBlock();
- if(!hit||hit.distance>7){miningTarget=null;return}
- if(miningTarget!==hit.object){
-  miningTarget=hit.object;
-  miningStart=now;
- }
- const type=hit.object.userData.type;
- const duration=type==="wood"?1800:type==="stone"?2200:type==="leaves"?450:900;
- if(now-miningStart>=duration){
-  removeBlock(miningTarget);
-  miningTarget=null;
-  miningStart=now;
-  showMessage("Block broken!");
- }
-}
+function breakTarget(){
 
-/* FRUIT HARVEST */
-function harvestFruit(){
- raycaster.setFromCamera(center,camera);
- const hits=raycaster.intersectObjects(fruitObjects,true);
- if(!hits.length||hits[0].distance>7)return false;
+ const hit=getTarget();
+ if(!hit)return;
 
- let fruit=hits[0].object;
- while(fruit.parent && !fruit.userData.isFruit){
-  fruit=fruit.parent;
- }
- if(!fruit.userData.isFruit)return false;
+ const mesh=hit.object;
 
- const name=fruit.userData.name||"Fruit";
- scene.remove(fruit);
- const index=fruitObjects.indexOf(fruit);
- if(index>=0)fruitObjects.splice(index,1);
- const di=decor.indexOf(fruit);
- if(di>=0)decor.splice(di,1);
- fruitCount=Math.max(0,fruitCount-1);
- showMessage(name+" harvested! 🍎");
- return true;
-}
-
-/* PLANTING */
-function plantSapling(x,z){
- const variant=Math.floor(Math.random()*fruitCatalog.length);
- makeTree(x,z,variant,true);
- showMessage("Fruit tree planted! 🌳");
-}
-
-function placeItem(){
- if(selectedType==="apple" && harvestFruit())return;
-
- const hit=targetBlock();
- if(!hit||hit.distance>7){
-  showMessage("Look at a block first");
+ if(mesh.userData.type==="fruit"){
+  harvestFruit(mesh);
   return;
  }
 
- const p=hit.object.position.clone().add(hit.face.normal);
- const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);
+ const type=mesh.userData.type;
 
- if(selectedType==="flower"){
-  makeFlower(x,z,1);
-  showMessage("Flower planted!");
+ if(type==="grass"||type==="dirt"||type==="stone"||type==="wood"||type==="leaves"){
+  inventory[type]=(inventory[type]||0)+1;
+ }
+
+ removeBlock(mesh);
+ updateHotbar();
+}
+
+function placeBlock(){
+
+ const hit=getTarget();
+ if(!hit||!hit.face)return;
+
+ const type=selectedBlock;
+ if((inventory[type]||0)<=0){
+  showMessage("Not enough "+type);
   return;
  }
- if(selectedType==="sapling"){
-  if(hit.face.normal.y<.5){
-   showMessage("Plant on top of the ground!");
-   return;
+
+ const p=hit.object.position.clone();
+ const normal=hit.face.normal.clone();
+
+ const target=p.add(normal);
+ const x=Math.round(target.x);
+ const y=Math.round(target.y);
+ const z=Math.round(target.z);
+
+ if(Math.abs(x-player.position.x)<.8&&
+    Math.abs(z-player.position.z)<.8&&
+    y>=player.position.y-1&&
+    y<=player.position.y+2){
+  showMessage("Cannot place block here");
+  return;
+ }
+
+ const cx=floorChunk(x);
+ const cz=floorChunk(z);
+ const chunk=chunks.get(chunkKey(cx,cz));
+
+ if(!chunk)return;
+
+ addBlock(chunk,x,y,z,type);
+ inventory[type]--;
+ updateHotbar();
+}
+
+/* Hold to break; quick tap to place */
+let pressStart=0;
+let pressPointer=null;
+let didBreak=false;
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+ pressStart=performance.now();
+ pressPointer=e.pointerId;
+ didBreak=false;
+});
+
+renderer.domElement.addEventListener("pointerup",e=>{
+
+ if(e.pointerId!==pressPointer)return;
+
+ const duration=performance.now()-pressStart;
+ pressPointer=null;
+
+ if(didBreak)return;
+
+ if(duration<280){
+  const hit=getTarget();
+
+  if(hit&&hit.object.userData.type==="fruit"){
+   harvestFruit(hit.object);
+  }else{
+   placeBlock();
   }
-  plantSapling(x,z);
-  return;
  }
- if(selectedType==="apple"){
-  makeFruit(x,y,z,0xe33b32,.27,"Apple");
-  showMessage("Apple placed!");
-  return;
- }
- if(selectedType==="torch"){
-  const t=addBlock(x,y,z,"wood",false);
-  t.scale.set(.16,.8,.16);
-  t.position.y+=.1;
-  showMessage("Torch placed!");
-  return;
- }
- if(!blockMap.has(key(x,y,z))){
-  addBlock(x,y,z,selectedType);
-  showMessage("Block placed!");
- }
-}
+});
 
-/* TOUCH GESTURES:
-   TAP = PLACE/HARVEST
-   HOLD = BREAK
-   SWIPE = CAMERA */
-const canvas=renderer.domElement;
-let gesture=null;
-const HOLD_DELAY=350;
-const SWIPE_THRESHOLD=9;
+renderer.domElement.addEventListener("pointercancel",()=>{
+ pressPointer=null;
+});
 
-canvas.addEventListener("pointerdown",e=>{
- if(e.pointerType==="mouse"&&e.button!==0)return;
- if(gesture)return;
- gesture={
-  id:e.pointerId,
-  x:e.clientX,y:e.clientY,
-  lastX:e.clientX,lastY:e.clientY,
-  moved:false,held:false,
-  start:performance.now()
+/* =========================
+   SAVE AND LOAD
+========================= */
+
+function saveGame(){
+
+ if(!player)return;
+
+ const data={
+  x:player.position.x,
+  y:player.position.y,
+  z:player.position.z,
+  health,hunger,inventory
  };
- try{canvas.setPointerCapture(e.pointerId)}catch(_){}
-});
 
-window.addEventListener("pointermove",e=>{
- if(!gesture||e.pointerId!==gesture.id)return;
- const dx=e.clientX-gesture.lastX;
- const dy=e.clientY-gesture.lastY;
- const total=Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y);
- if(total>SWIPE_THRESHOLD){
-  gesture.moved=true;
-  mining=false;
-  yaw-=dx*.006;
-  pitch=THREE.MathUtils.clamp(pitch-dy*.004,-.18,.85);
+ try{
+  localStorage.setItem("bws_save",JSON.stringify(data));
+  showMessage("Game saved!");
+ }catch(e){
+  showMessage("Save unavailable");
  }
- gesture.lastX=e.clientX;
- gesture.lastY=e.clientY;
-});
-
-function finishGesture(e){
- if(!gesture||e.pointerId!==gesture.id)return;
- if(!gesture.moved&&!gesture.held)placeItem();
- mining=false;
- miningTarget=null;
- gesture=null;
-}
-window.addEventListener("pointerup",finishGesture);
-window.addEventListener("pointercancel",e=>{
- if(gesture&&e.pointerId===gesture.id){
-  mining=false;
-  miningTarget=null;
-  gesture=null;
- }
-});
-
-/* ANIMALS */
-function oval(parent,material,x,y,z,sx,sy,sz){
- const m=new THREE.Mesh(sphereGeo,material);
- m.position.set(x,y,z);
- m.scale.set(sx,sy,sz);
- parent.add(m);
- return m;
 }
 
-function limb(parent,x,z,material,length=.48){
- const pivot=new THREE.Group();
- pivot.position.set(x,.55,z);
- parent.add(pivot);
- const leg=new THREE.Mesh(
-  new THREE.CylinderGeometry(.075,.09,length,8),
-  material
+function loadGame(){
+
+ try{
+  const raw=localStorage.getItem("bws_save");
+  if(!raw)return;
+
+  const data=JSON.parse(raw);
+
+  player.position.set(data.x,data.y,data.z);
+  health=data.health??100;
+  hunger=data.hunger??100;
+
+  if(data.inventory){
+   Object.assign(inventory,data.inventory);
+  }
+
+  updateHotbar();
+ }catch(e){
+  console.log("Save could not be loaded");
+ }
+}
+
+/* Save periodically */
+setInterval(()=>{
+ if(player)saveQuietly();
+},30000);
+
+function saveQuietly(){
+
+ if(!player)return;
+
+ try{
+  localStorage.setItem("bws_save",JSON.stringify({
+   x:player.position.x,
+   y:player.position.y,
+   z:player.position.z,
+   health,hunger,inventory
+  }));
+ }catch(e){}
+}
+
+/* =========================
+   PLAYER MOVEMENT
+========================= */
+
+const clock=new THREE.Clock();
+
+function updatePlayer(dt){
+
+ if(!player)return;
+
+ const forward=new THREE.Vector3(
+  -Math.sin(cameraYaw),0,-Math.cos(cameraYaw)
  );
- leg.position.y=-length/2;
- pivot.add(leg);
- const hoof=new THREE.Mesh(new THREE.SphereGeometry(.105,8,6),M.dark);
- hoof.scale.set(1,.55,1);
- hoof.position.set(0,-length,0);
- pivot.add(hoof);
- return pivot;
-}
 
-function makeSheep(x,z){
- const g=new THREE.Group();
- const wool=mat(0xf4f0e6);
- const face=mat(0x514943);
- const hoof=mat(0x393632);
+ const right=new THREE.Vector3(
+  Math.cos(cameraYaw),0,-Math.sin(cameraYaw)
+ );
 
- oval(g,wool,0,.98,0,.67,.48,.43);
+ const direction=new THREE.Vector3();
 
- for(let i=0;i<11;i++){
-  const a=i*Math.PI*2/11;
-  oval(g,wool,Math.cos(a)*.43,1.12,Math.sin(a)*.30,.27,.28,.25);
- }
- oval(g,wool,.49,1.13,-.04,.30,.30,.27);
- oval(g,face,.73,1.08,-.04,.23,.24,.22);
+ direction.addScaledVector(forward,-moveZ);
+ direction.addScaledVector(right,moveX);
 
- oval(g,face,.57,1.38,-.19,.09,.13,.08);
- oval(g,face,.57,1.38,.13,.09,.13,.08);
+ if(direction.lengthSq()>1)direction.normalize();
 
- oval(g,M.black,.80,1.16,-.22,.045,.055,.035);
- oval(g,M.black,.80,1.16,.14,.045,.055,.035);
- oval(g,M.pink,.91,1.03,-.04,.075,.05,.08);
-
- const legs=[];
- for(const [dx,dz] of [[-.38,-.25],[.38,-.25],[-.38,.25],[.38,.25]]){
-  legs.push(limb(g,dx,dz,hoof,.48));
- }
- oval(g,wool,-.7,.95,0,.13,.12,.12);
-
- scene.add(g);
- g.position.set(x,heightAt(x,z)+.1,z);
- animals.push({group:g,x,z,phase:Math.random()*6,legs});
-}
-
-function makeCow(x,z){
- const g=new THREE.Group();
- const coat=mat(0xf4eee0);
- const patches=mat(0x39312d);
- const muzzle=mat(0xd99b91);
-
- oval(g,coat,0,.98,0,.78,.5,.42);
- oval(g,patches,-.25,1.2,-.37,.25,.17,.06);
- oval(g,patches,.32,.82,.37,.28,.17,.06);
- oval(g,coat,.62,1.2,0,.35,.36,.31);
- oval(g,coat,.83,1.36,-.18,.13,.18,.12);
- oval(g,coat,.83,1.36,.18,.13,.18,.12);
- oval(g,muzzle,.94,1.08,0,.23,.15,.25);
- oval(g,M.black,.91,1.3,-.2,.04,.05,.035);
- oval(g,M.black,.91,1.3,.2,.04,.05,.035);
-
- const legs=[];
- for(const [dx,dz] of [[-.48,-.27],[.43,-.27],[-.48,.27],[.43,.27]]){
-  legs.push(limb(g,dx,dz,M.dark,.53));
- }
- const tail=new THREE.Mesh(new THREE.CylinderGeometry(.025,.04,.55,6),M.dark);
- tail.position.set(-.82,1.05,0);
- tail.rotation.z=-.65;
- g.add(tail);
-
- scene.add(g);
- g.position.set(x,heightAt(x,z)+.1,z);
- animals.push({group:g,x,z,phase:Math.random()*6,legs});
-}
-
-makeSheep(7,-8);
-makeSheep(-9,-10);
-makeSheep(12,10);
-makeSheep(-12,12);
-makeCow(9,-12);
-makeCow(-12,-14);
-
-/* ANIMATION + WORLD STREAMING */
-const oxygen=document.getElementById("oxygen");
-let oxygenLevel=100;
-let previous=performance.now();
-let walkTime=0;
-let chunkTimer=0;
-
-function animate(now){
- requestAnimationFrame(animate);
- const dt=Math.min((now-previous)/1000,.04);
- previous=now;
-
- if(gesture&&!gesture.moved&&!gesture.held&&now-gesture.start>=HOLD_DELAY){
-  gesture.held=true;
-  mining=true;
-  miningStart=now;
-  miningTarget=null;
- }
-
- const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
- const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
- const moving=Math.hypot(moveX,moveY)>.12;
  const speed=4.2;
 
- player.position.x+=(right.x*moveX-forward.x*moveY)*speed*dt;
- player.position.z+=(right.z*moveX-forward.z*moveY)*speed*dt;
+ player.position.x+=direction.x*speed*dt;
+ player.position.z+=direction.z*speed*dt;
 
- const gx=groundHeight(player.position.x,player.position.z);
- velocityY-=20*dt;
- player.position.y+=velocityY*dt;
- if(player.position.y<=gx){
-  player.position.y=gx;
-  velocityY=0;
-  grounded=true;
- }else grounded=false;
-
- if(moving){
-  walkTime+=dt*9;
-  leftLeg.rotation.x=Math.sin(walkTime)*.5;
-  rightLeg.rotation.x=-Math.sin(walkTime)*.5;
-  leftArm.rotation.x=-Math.sin(walkTime)*.3;
-  rightArm.rotation.x=Math.sin(walkTime)*.3;
- }else{
-  leftLeg.rotation.x*=.8;
-  rightLeg.rotation.x*=.8;
-  leftArm.rotation.x*=.8;
-  rightArm.rotation.x*=.8;
+ if(direction.lengthSq()>.01){
+  player.rotation.y=Math.atan2(direction.x,direction.z);
  }
- body.position.y=moving?Math.abs(Math.sin(walkTime*2))*.04:0;
 
- animals.forEach((a,i)=>{
-  a.phase+=dt*.4;
-  a.group.position.x=a.x+Math.sin(a.phase+i)*.3;
-  a.group.position.z=a.z+Math.cos(a.phase*.8+i)*.3;
-  a.group.position.y=groundHeight(a.group.position.x,a.group.position.z);
-  a.group.rotation.y=Math.sin(a.phase+i)*.12;
-  if(a.legs){
-   a.legs.forEach((leg,j)=>leg.rotation.x=Math.sin(a.phase*2+j*Math.PI)*.12);
-  }
+ const ground=heightAt(
+  Math.round(player.position.x),
+  Math.round(player.position.z)
+ )+1;
+
+ const velocity=player.userData.velocity;
+
+ if(jumpRequested&&player.userData.grounded){
+  velocity.y=7;
+  player.userData.grounded=false;
+ }
+
+ jumpRequested=false;
+
+ velocity.y-=18*dt;
+ player.position.y+=velocity.y*dt;
+
+ if(player.position.y<=ground){
+  player.position.y=ground;
+  velocity.y=0;
+  player.userData.grounded=true;
+ }
+
+ const walking=direction.lengthSq()>.01;
+
+ player.userData.legs.forEach((leg,i)=>{
+  leg.rotation.x=walking?
+   Math.sin(performance.now()*.012+i*Math.PI)*.55:0;
  });
 
- for(let i=falling.length-1;i>=0;i--){
-  const f=falling[i];
-  f.v-=8*dt;
-  f.mesh.position.y+=f.v*dt;
-  f.mesh.rotation.x+=dt*2;
-  f.life-=dt;
-  if(f.life<=0){
-   scene.remove(f.mesh);
-   falling.splice(i,1);
+ player.userData.arms.forEach((arm,i)=>{
+  arm.rotation.x=walking?
+   Math.sin(performance.now()*.012+i*Math.PI+Math.PI)*.4:0;
+ });
+}
+
+/* =========================
+   ANIMAL MOVEMENT
+========================= */
+
+function updateAnimals(dt){
+
+ for(const animal of animals){
+
+  animal.timer-=dt;
+
+  if(animal.timer<=0){
+   animal.direction+=(Math.random()-.5)*2;
+   animal.timer=2+Math.random()*4;
   }
+
+  const speed=animal.speed;
+
+  animal.group.position.x+=
+   Math.sin(animal.direction)*speed*dt;
+
+  animal.group.position.z+=
+   Math.cos(animal.direction)*speed*dt;
+
+  animal.group.rotation.y=animal.direction;
+
+  const ground=heightAt(
+   Math.round(animal.group.position.x),
+   Math.round(animal.group.position.z)
+  )+1;
+
+  animal.group.position.y=ground;
+
+  animal.legs.forEach((leg,i)=>{
+   leg.rotation.x=Math.sin(
+    performance.now()*.006+i*Math.PI
+   )*.25;
+  });
  }
+}
 
- /* CHUNK LOAD/UNLOAD CHECK */
- chunkTimer+=dt;
- if(chunkTimer>=.65){
-  updateChunks();
-  chunkTimer=0;
- }
+/* =========================
+   CAMERA FOLLOW
+========================= */
 
- const underWater=false;
- oxygen.style.display=underWater?"block":"none";
- if(underWater)oxygenLevel=Math.max(0,oxygenLevel-dt*3);
- else oxygenLevel=Math.min(100,oxygenLevel+dt*8);
- oxygen.textContent="🫧 OXYGEN "+Math.floor(oxygenLevel);
+function updateCamera(){
 
- updateMining(now);
+ if(!player)return;
+
+ const distance=5.2;
+ const horizontal=Math.cos(cameraPitch)*distance;
+
+ const target=new THREE.Vector3(
+  player.position.x+
+   Math.sin(cameraYaw)*horizontal,
+  player.position.y+2.2+
+   Math.sin(cameraPitch)*distance,
+  player.position.z+
+   Math.cos(cameraYaw)*horizontal
+ );
+
+ camera.position.lerp(target,.16);
+
+ camera.lookAt(
+  player.position.x,
+  player.position.y+1.25,
+  player.position.z
+ );
+}
+
+/* =========================
+   GAME HUD
+========================= */
+
+function updateHUD(){
+
+ document.getElementById("health").textContent=health;
+ document.getElementById("hunger").textContent=hunger;
+
+ const oxygen=document.getElementById("oxygen");
+ oxygen.style.display="none";
+}
+
+/* =========================
+   MAIN GAME LOOP
+========================= */
+
+function animate(){
+
+ requestAnimationFrame(animate);
+
+ const dt=Math.min(clock.getDelta(),.04);
+
+ updatePlayer(dt);
  updateCamera();
+ updateAnimals(dt);
+
+ if(performance.now()-lastChunkUpdate>700){
+  updateChunks();
+  lastChunkUpdate=performance.now();
+ }
+
+ updateHUD();
  renderer.render(scene,camera);
 }
 
-updateCamera();
-requestAnimationFrame(animate);
+/* =========================
+   START GAME
+========================= */
 
-/* LOADING SCREEN */
-setTimeout(()=>{
- const loader=document.getElementById("loadingScreen");
- if(loader){
-  loader.style.opacity="0";
-  setTimeout(()=>loader.style.display="none",700);
+function startGame(){
+
+ makePlayer();
+ updateChunks();
+ loadGame();
+ updateHotbar();
+
+ animate();
+
+ const loading=document.getElementById("loading");
+ loading.style.opacity=0;
+
+ setTimeout(()=>loading.remove(),600);
+}
+
+/* Loading indicator */
+let progress=0;
+
+const loadTimer=setInterval(()=>{
+
+ progress+=10;
+
+ document.getElementById("loaderFill").style.width=
+  progress+"%";
+
+ document.getElementById("loadText").textContent=
+  progress<50?"Preparing terrain...":
+  progress<90?"Preparing animals and trees...":
+  "Starting world...";
+
+ if(progress>=100){
+  clearInterval(loadTimer);
+  startGame();
  }
-},4000);
+},100);
 
-/* RESIZE */
-window.addEventListener("resize",()=>{
+/* =========================
+   WINDOW RESIZE
+========================= */
+
+addEventListener("resize",()=>{
+
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
+
  renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));
 });
-document.addEventListener("contextmenu",e=>e.preventDefault());
 
 </script>
 </body>

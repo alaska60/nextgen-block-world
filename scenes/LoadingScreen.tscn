@@ -14,7 +14,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	water_time += delta
 	if not loading_done:
-		progress_value = minf(progress_value + delta * 24.0, 100.0)
+		progress_value = minf(progress_value + delta * 18.0, 95.0)
 	queue_redraw()
 
 func _draw() -> void:
@@ -23,109 +23,184 @@ func _draw() -> void:
 	var sy := size.y / 720.0
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(sx, sy))
 
-	# Sky
+	# SKY
 	draw_rect(Rect2(0, 0, 1280, 720), Color("#70C9F5"))
 	draw_circle(Vector2(1080, 125), 55, Color("#FFE58A"))
 
-	# Clouds
+	# CLOUDS
 	_draw_cloud(170 + sin(water_time * 0.15) * 20, 125)
 	_draw_cloud(570 + sin(water_time * 0.12) * 25, 85)
+	_draw_cloud(850 + sin(water_time * 0.10) * 18, 110)
 
-	# Distant mountains
-	_poly([Vector2(0, 390), Vector2(170, 120), Vector2(330, 390)], Color("#829EB0"))
-	_poly([Vector2(170, 390), Vector2(430, 65), Vector2(690, 390)], Color("#657F98"))
-	_poly([Vector2(500, 390), Vector2(760, 145), Vector2(1000, 390)], Color("#829EB0"))
-	_poly([Vector2(350, 390), Vector2(430, 65), Vector2(510, 175), Vector2(455, 155), Vector2(430, 190), Vector2(400, 145)], Color("#F5F5F0"))
-	_poly([Vector2(690, 390), Vector2(760, 145), Vector2(835, 230), Vector2(790, 210), Vector2(760, 245), Vector2(735, 205)], Color("#F5F5F0"))
+	# DISTANT MOUNTAINS
+	_poly([Vector2(0,390),Vector2(170,120),Vector2(330,390)],Color("#829EB0"))
+	_poly([Vector2(170,390),Vector2(430,65),Vector2(690,390)],Color("#657F98"))
+	_poly([Vector2(500,390),Vector2(760,145),Vector2(1000,390)],Color("#829EB0"))
 
-	# Mountain cliffs
-	_poly([Vector2(0, 390), Vector2(170, 120), Vector2(260, 390)], Color("#527A52"))
-	_poly([Vector2(170, 390), Vector2(430, 65), Vector2(520, 390)], Color("#496E4A"))
-	_poly([Vector2(500, 390), Vector2(760, 145), Vector2(900, 390)], Color("#547D54"))
+	# SNOW
+	_poly([Vector2(350,390),Vector2(430,65),Vector2(510,175),Vector2(455,155),Vector2(430,190),Vector2(400,145)],Color("#F5F5F0"))
+	_poly([Vector2(690,390),Vector2(760,145),Vector2(835,230),Vector2(790,210),Vector2(760,245),Vector2(735,205)],Color("#F5F5F0"))
 
-	# Castle walls
-	_rect(890, 245, 270, 180, Color("#B9B7A8"))
-	_rect(865, 220, 65, 205, Color("#D1CCB8"))
-	_rect(1120, 220, 65, 205, Color("#D1CCB8"))
-	_rect(945, 195, 65, 230, Color("#D1CCB8"))
-	_rect(1040, 195, 65, 230, Color("#D1CCB8"))
-	_rect(880, 205, 35, 35, Color("#9B443E"))
-	_rect(945, 180, 65, 35, Color("#A94740"))
-	_rect(1040, 180, 65, 35, Color("#A94740"))
-	_rect(1135, 205, 35, 35, Color("#9B443E"))
-	_rect(980, 330, 85, 95, Color("#59483D"))
-	_rect(965, 315, 115, 20, Color("#D9C7A0"))
-	_rect(915, 270, 35, 45, Color("#65BCEB"))
-	_rect(1095, 270, 35, 45, Color("#65BCEB"))
-	_rect(985, 250, 25, 35, Color("#65BCEB"))
-	_rect(1040, 250, 25, 35, Color("#65BCEB"))
-	_rect(1008, 145, 5, 45, Color("#60412E"))
-	_poly([Vector2(1013, 145), Vector2(1060, 160), Vector2(1013, 175)], Color("#E84C4C"))
+	# MOUNTAIN CLIFFS
+	_poly([Vector2(0,390),Vector2(170,120),Vector2(260,390)],Color("#527A52"))
+	_poly([Vector2(170,390),Vector2(430,65),Vector2(520,390)],Color("#496E4A"))
+	_poly([Vector2(500,390),Vector2(760,145),Vector2(900,390)],Color("#547D54"))
 
-	# Waterfall
-	_rect(660, 280, 75, 135, Color("#37BDEB"))
-	_rect(675, 280, 14, 135, Color("#A7ECFF"))
-	_rect(710, 280, 12, 135, Color("#8CE3FF"))
-	_rect(650, 400, 95, 15, Color("#D7F8FF"))
+	# CASTLE
+	_rect(890,245,270,180,Color("#B9B7A8"))
+	_rect(865,220,65,205,Color("#D1CCB8"))
+	_rect(1120,220,65,205,Color("#D1CCB8"))
+	_rect(945,195,65,230,Color("#D1CCB8"))
+	_rect(1040,195,65,230,Color("#D1CCB8"))
+	_rect(880,205,35,35,Color("#9B443E"))
+	_rect(945,180,65,35,Color("#A94740"))
+	_rect(1040,180,65,35,Color("#A94740"))
+	_rect(1135,205,35,35,Color("#9B443E"))
+	_rect(980,330,85,95,Color("#59483D"))
+	_rect(965,315,115,20,Color("#D9C7A0"))
+	_rect(915,270,35,45,Color("#65BCEB"))
+	_rect(1095,270,35,45,Color("#65BCEB"))
+	_rect(985,250,25,35,Color("#65BCEB"))
+	_rect(1040,250,25,35,Color("#65BCEB"))
+	_rect(1008,145,5,45,Color("#60412E"))
+	_poly([Vector2(1013,145),Vector2(1060,160),Vector2(1013,175)],Color("#E84C4C"))
 
-	# River
-	_poly([Vector2(660, 410), Vector2(735, 410), Vector2(850, 520), Vector2(1280, 570), Vector2(1280, 720), Vector2(500, 720), Vector2(610, 570)], Color("#279EDB"))
-	_poly([Vector2(680, 430), Vector2(705, 430), Vector2(760, 540), Vector2(1080, 600), Vector2(850, 620), Vector2(690, 540)], Color("#83E8FF"))
-	draw_line(Vector2(720, 450), Vector2(750, 510), Color.WHITE, 5)
-	draw_line(Vector2(800, 565), Vector2(870, 580 + sin(water_time * 3.0) * 5), Color("#D6F8FF"), 5)
-	draw_line(Vector2(950, 630), Vector2(1040, 640 + sin(water_time * 3.0) * 4), Color("#D6F8FF"), 4)
+	# WATERFALL
+	_rect(660,280,75,135,Color("#37BDEB"))
+	_rect(675,280,14,135,Color("#A7ECFF"))
+	_rect(710,280,12,135,Color("#8CE3FF"))
+	_rect(650,400,95,15,Color("#D7F8FF"))
 
-	# Grass land
-	_poly([Vector2(0, 390), Vector2(610, 390), Vector2(660, 450), Vector2(560, 720), Vector2(0, 720)], Color("#55A943"))
-	_poly([Vector2(740, 415), Vector2(1280, 420), Vector2(1280, 570), Vector2(850, 520)], Color("#4A9D42"))
+	# RIVER
+	_poly([Vector2(660,410),Vector2(735,410),Vector2(850,520),Vector2(1280,570),Vector2(1280,720),Vector2(500,720),Vector2(610,570)],Color("#279EDB"))
+	_poly([Vector2(680,430),Vector2(705,430),Vector2(760,540),Vector2(1080,600),Vector2(850,620),Vector2(690,540)],Color("#83E8FF"))
+	draw_line(Vector2(720,450),Vector2(750,510),Color.WHITE,5)
+	draw_line(Vector2(800,565),Vector2(870,580+sin(water_time*3.0)*5),Color("#D6F8FF"),5)
+	draw_line(Vector2(950,630),Vector2(1040,640+sin(water_time*3.0)*4),Color("#D6F8FF"),4)
 
-	# Voxel trees
-	_tree(100, 420, Color("#258A42"))
-	_tree(240, 470, Color("#E86EAA"))
-	_tree(390, 440, Color("#238B42"))
-	_tree(540, 470, Color("#E86EAA"))
-	_tree(1170, 440, Color("#258A42"))
-	_tree(1240, 470, Color("#E86EAA"))
+	# GRASS LAND
+	_poly([Vector2(0,390),Vector2(610,390),Vector2(660,450),Vector2(560,720),Vector2(0,720)],Color("#55A943"))
+	_poly([Vector2(740,415),Vector2(1280,420),Vector2(1280,570),Vector2(850,520)],Color("#4A9D42"))
 
-	# Flowers
+	# VOXEL TREES
+	_tree(100,420,Color("#258A42"))
+	_tree(240,470,Color("#E86EAA"))
+	_tree(390,440,Color("#238B42"))
+	_tree(540,470,Color("#E86EAA"))
+	_tree(1170,440,Color("#258A42"))
+	_tree(1240,470,Color("#E86EAA"))
+
+	# FLOWERS
 	for i in range(12):
-		var fx := 35.0 + float(i) * 48.0
-		var fy := 550.0 + sin(float(i) * 2.0) * 30.0
-		_rect(fx, fy, 5, 20, Color("#267D35"))
-		_rect(fx - 5, fy - 8, 15, 12, Color("#FF78C2") if i % 2 == 0 else Color.WHITE)
-		_rect(fx, fy - 5, 5, 5, Color("#FFD94D"))
+		var fx := 35.0 + float(i)*48.0
+		var fy := 550.0 + sin(float(i)*2.0)*30.0
+		_rect(fx,fy,5,20,Color("#267D35"))
+		_rect(fx-5,fy-8,15,12,Color("#FF78C2") if i%2==0 else Color.WHITE)
+		_rect(fx,fy-5,5,5,Color("#FFD94D"))
 
-	# Title
-	draw_string(ThemeDB.fallback_font, Vector2(0, 65), "BLOCK WORLD SURVIVAL", HORIZONTAL_ALIGNMENT_CENTER, 1280, 48, Color("#FFF0A5"))
-	draw_string(ThemeDB.fallback_font, Vector2(0, 105), "EXPLORE • BUILD • SURVIVE", HORIZONTAL_ALIGNMENT_CENTER, 1280, 22, Color.WHITE)
+	# VOXEL PLAYER
+	_draw_player()
 
-	# Loading bar
-	draw_string(ThemeDB.fallback_font, Vector2(0, 625), "GENERATING YOUR WORLD...", HORIZONTAL_ALIGNMENT_CENTER, 1280, 22, Color.WHITE)
-	_rect(390, 645, 500, 24, Color("#243C4A"))
-	_rect(395, 650, 490 * progress_value / 100.0, 14, Color("#FFD45C"))
-	draw_string(ThemeDB.fallback_font, Vector2(0, 695), str(int(progress_value)) + "%", HORIZONTAL_ALIGNMENT_CENTER, 1280, 20, Color.WHITE)
+	# TITLE
+	draw_string(ThemeDB.fallback_font,Vector2(0,65),"BLOCK WORLD SURVIVAL",HORIZONTAL_ALIGNMENT_CENTER,1280,48,Color("#FFF0A5"))
+	draw_string(ThemeDB.fallback_font,Vector2(0,105),"EXPLORE • BUILD • SURVIVE",HORIZONTAL_ALIGNMENT_CENTER,1280,22,Color.WHITE)
 
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# LOADING BAR
+	draw_string(ThemeDB.fallback_font,Vector2(0,625),"GENERATING YOUR WORLD...",HORIZONTAL_ALIGNMENT_CENTER,1280,22,Color.WHITE)
+	_rect(390,645,500,24,Color("#243C4A"))
+	_rect(395,650,490*progress_value/100.0,14,Color("#FFD45C"))
+	draw_string(ThemeDB.fallback_font,Vector2(0,695),str(int(progress_value))+"%",HORIZONTAL_ALIGNMENT_CENTER,1280,20,Color.WHITE)
 
-func _rect(x: float, y: float, w: float, h: float, color: Color) -> void:
-	draw_rect(Rect2(x, y, w, h), color)
+	draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
 
-func _poly(points: Array, color: Color) -> void:
-	draw_colored_polygon(PackedVector2Array(points), color)
+func _draw_player() -> void:
+	var px := 785.0
+	var py := 475.0
+	var swing := sin(water_time*5.0)
+	var arm_y := swing*17.0
 
-func _draw_cloud(x: float, y: float) -> void:
-	draw_circle(Vector2(x, y), 22, Color.WHITE)
-	draw_circle(Vector2(x + 25, y - 12), 28, Color.WHITE)
-	draw_circle(Vector2(x + 55, y), 22, Color.WHITE)
-	draw_rect(Rect2(x, y, 55, 20), Color.WHITE)
+	# PLAYER SHADOW
+	_ellipse(Vector2(px+30,py+48),Vector2(38,9),Color("#315D35"))
 
-func _tree(x: float, y: float, leaf_color: Color) -> void:
-	_rect(x + 18, y, 20, 75, Color("#75452B"))
-	_rect(x, y - 48, 55, 48, leaf_color)
-	_rect(x - 12, y - 25, 25, 25, leaf_color)
-	_rect(x + 42, y - 25, 25, 25, leaf_color)
-	_rect(x + 12, y - 68, 30, 22, leaf_color)
-	_rect(x + 18, y - 35, 12, 12, Color("#FFFFFF").darkened(0.2))
+	# LEGS
+	_rect(px+10,py+5,18,38,Color("#263F8C"))
+	_rect(px+34,py+5,18,38,Color("#263F8C"))
+	_rect(px+7,py+38,23,10,Color("#49352B"))
+	_rect(px+32,py+38,23,10,Color("#49352B"))
+
+	# BODY
+	_rect(px+5,py-43,53,52,Color("#2875C9"))
+	_rect(px+5,py-43,53,9,Color("#65B8F2"))
+
+	# HEAD
+	_rect(px+12,py-91,42,43,Color("#F2BD88"))
+	_rect(px+8,py-96,49,13,Color("#653D25"))
+	_rect(px+12,py-105,38,13,Color("#653D25"))
+
+	# FACE
+	_rect(px+22,py-76,5,7,Color("#252525"))
+	_rect(px+42,py-76,5,7,Color("#252525"))
+	_rect(px+29,py-61,15,4,Color("#713B32"))
+
+	# LEFT ARM
+	_rect(px-5,py-38,15,34,Color("#F2BD88"))
+
+	# RIGHT ARM ANIMATION
+	draw_line(Vector2(px+55,py-35),Vector2(px+82,py-62+arm_y),Color("#F2BD88"),12)
+
+	# PICKAXE HANDLE
+	draw_line(Vector2(px+82,py-62+arm_y),Vector2(px+105,py-95+arm_y),Color("#75452B"),7)
+
+	# PICKAXE HEAD
+	draw_line(Vector2(px+88,py-91+arm_y),Vector2(px+121,py-91+arm_y),Color("#BFCBD3"),10)
+
+	# PICKAXE METAL DETAIL
+	draw_line(Vector2(px+105,py-98+arm_y),Vector2(px+105,py-84+arm_y),Color("#EAF4F8"),4)
+
+	# BLOCK
+	_rect(px+112,py-5,55,55,Color("#79583B"))
+	_rect(px+112,py-5,55,10,Color("#A27B50"))
+	_rect(px+120,py+5,10,10,Color("#B18B5A"))
+	_rect(px+143,py+12,12,12,Color("#69452F"))
+
+	# BREAKING CRACKS
+	if sin(water_time*5.0)>0.2:
+		draw_line(Vector2(px+137,py+4),Vector2(px+127,py+22),Color("#38291F"),3)
+		draw_line(Vector2(px+127,py+22),Vector2(px+145,py+34),Color("#38291F"),3)
+		draw_line(Vector2(px+145,py+34),Vector2(px+138,py+49),Color("#38291F"),3)
+
+	# BREAKING PARTICLES
+	for i in range(6):
+		var particle_x := px+135+sin(water_time*6.0+float(i))*35.0
+		var particle_y := py+15+cos(water_time*6.0+float(i))*25.0
+		_rect(particle_x,particle_y,6,6,Color("#D6A56B"))
+
+func _rect(x: float,y: float,w: float,h: float,color: Color) -> void:
+	draw_rect(Rect2(x,y,w,h),color)
+
+func _poly(points: Array,color: Color) -> void:
+	draw_colored_polygon(PackedVector2Array(points),color)
+
+func _ellipse(center: Vector2,radius: Vector2,color: Color) -> void:
+	var points := PackedVector2Array()
+	for i in range(24):
+		var angle := TAU*float(i)/24.0
+		points.append(center+Vector2(cos(angle)*radius.x,sin(angle)*radius.y))
+	draw_colored_polygon(points,color)
+
+func _draw_cloud(x: float,y: float) -> void:
+	draw_circle(Vector2(x,y),22,Color.WHITE)
+	draw_circle(Vector2(x+25,y-12),28,Color.WHITE)
+	draw_circle(Vector2(x+55,y),22,Color.WHITE)
+	draw_rect(Rect2(x,y,55,20),Color.WHITE)
+
+func _tree(x: float,y: float,leaf_color: Color) -> void:
+	_rect(x+18,y,20,75,Color("#75452B"))
+	_rect(x,y-48,55,48,leaf_color)
+	_rect(x-12,y-25,25,25,leaf_color)
+	_rect(x+42,y-25,25,25,leaf_color)
+	_rect(x+12,y-68,30,22,leaf_color)
+	_rect(x+18,y-35,12,12,Color("#FFFFFF").darkened(0.2))
 
 func _start_loading() -> void:
 	await get_tree().create_timer(4.5).timeout
@@ -134,6 +209,7 @@ func _start_loading() -> void:
 	queue_redraw()
 	await get_tree().create_timer(0.5).timeout
 	get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
+"
 
 [node name="LoadingScreen" type="Control"]
 layout_mode = 3

@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "BlockWorldSurvival"
-include(":app")
+include(":app", ":core")

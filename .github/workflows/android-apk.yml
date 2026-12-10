@@ -41,6 +41,23 @@ jobs:
       - name: Build APK
         run: gradle -p android --refresh-dependencies :app:assembleDebug
 
+      - name: Diagnose LibGDX Native Dependencies
+        run: |
+          echo "=== GRADLE CACHE NATIVE JARS ==="
+          find ~/.gradle/caches/modules-2/files-2.1/com.badlogicgames.gdx/gdx-platform \
+            -type f -name '*.jar' -print || true
+
+          echo "=== NATIVE FILES INSIDE JARS ==="
+          find ~/.gradle/caches/modules-2/files-2.1/com.badlogicgames.gdx/gdx-platform \
+            -type f -name '*.jar' -print0 |
+          while IFS= read -r -d '' JAR; do
+            echo "Checking: $JAR"
+            unzip -Z1 "$JAR" | grep '\.so$' || true
+          done
+
+          echo "=== COPIED JNI LIBRARIES ==="
+          find android/app/src/main/jniLibs -type f -print || true
+
       - name: Verify APK
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
@@ -51,8 +68,8 @@ jobs:
       - name: Check Native Libraries
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          echo "Checking native libraries inside APK:"
-          unzip -l "$APK" | grep -E 'libgdx.so|libgdx-.*so' || true
+          echo "=== ALL NATIVE LIBRARIES INSIDE APK ==="
+          unzip -Z1 "$APK" | grep '\.so$' || true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

@@ -40,7 +40,7 @@ public class MainGame extends ApplicationAdapter {
         );
 
         camera.position.set(12f, 10f, 18f);
-        camera.lookAt(1f, 2.5f, 0f);
+        camera.lookAt(1f, 3.5f, 0f);
         camera.near = 0.1f;
         camera.far = 100f;
         camera.update();
@@ -127,56 +127,73 @@ public class MainGame extends ApplicationAdapter {
 
     private void createCherryBlossomTree() {
 
-        Color trunk = new Color(0.34f, 0.20f, 0.10f, 1f);
-        Color trunkLight = new Color(0.43f, 0.27f, 0.14f, 1f);
+        Color trunkDark = new Color(0.25f, 0.14f, 0.075f, 1f);
+        Color trunk = new Color(0.36f, 0.22f, 0.12f, 1f);
+        Color trunkLight = new Color(0.46f, 0.30f, 0.17f, 1f);
 
-        Color pink1 = new Color(0.94f, 0.48f, 0.62f, 1f);
-        Color pink2 = new Color(1.00f, 0.64f, 0.74f, 1f);
-        Color pink3 = new Color(0.96f, 0.76f, 0.81f, 1f);
-        Color pink4 = new Color(0.82f, 0.36f, 0.52f, 1f);
+        Color pink1 = new Color(0.82f, 0.34f, 0.48f, 1f);
+        Color pink2 = new Color(0.91f, 0.48f, 0.59f, 1f);
+        Color pink3 = new Color(0.96f, 0.63f, 0.70f, 1f);
+        Color pink4 = new Color(0.98f, 0.77f, 0.81f, 1f);
+        Color pink5 = new Color(0.72f, 0.27f, 0.40f, 1f);
 
         int tx = 0;
         int tz = 0;
 
-        // Main cubic trunk
-        for (int y = 1; y <= 5; y++) {
+        // Thick cubic trunk
+        for (int y = 1; y <= 6; y++) {
             addBox(tx, y, tz, 1f, 1f, 1f, trunk);
         }
 
-        // Branches
+        // Cubic roots
+        addBox(-1f, 0.5f, 0f, 1f, 1f, 1f, trunkDark);
+        addBox(1f, 0.5f, 0f, 1f, 1f, 1f, trunkDark);
+        addBox(0f, 0.5f, -1f, 1f, 1f, 1f, trunk);
+        addBox(0f, 0.5f, 1f, 1f, 1f, 1f, trunk);
+
+        // Main branches
         addBox(-1f, 3f, 0f, 1f, 1f, 1f, trunkLight);
         addBox(-2f, 4f, 0f, 1f, 1f, 1f, trunk);
+        addBox(-3f, 5f, 0f, 1f, 1f, 1f, trunkDark);
+
         addBox(1f, 3f, 0f, 1f, 1f, 1f, trunkLight);
         addBox(2f, 4f, 0f, 1f, 1f, 1f, trunk);
+        addBox(3f, 5f, 0f, 1f, 1f, 1f, trunkDark);
 
-        addBox(0f, 4f, -1f, 1f, 1f, 1f, trunk);
-        addBox(0f, 5f, -2f, 1f, 1f, 1f, trunkLight);
+        addBox(0f, 4f, -1f, 1f, 1f, 1f, trunkLight);
+        addBox(0f, 5f, -2f, 1f, 1f, 1f, trunk);
 
-        // Dense cubic pink canopy
-        for (int x = -3; x <= 3; x++) {
-            for (int y = 3; y <= 8; y++) {
-                for (int z = -3; z <= 3; z++) {
+        addBox(0f, 4f, 1f, 1f, 1f, 1f, trunkLight);
+        addBox(0f, 5f, 2f, 1f, 1f, 1f, trunk);
 
-                    float dx = x / 3.2f;
-                    float dy = (y - 5.7f) / 2.5f;
-                    float dz = z / 3.2f;
+        // Additional upper branches
+        addBox(-2f, 6f, -1f, 1f, 1f, 1f, trunkLight);
+        addBox(2f, 6f, 1f, 1f, 1f, 1f, trunkLight);
+        addBox(0f, 6f, 0f, 1f, 1f, 1f, trunk);
+
+        // Wide and dense cubic blossom canopy
+        for (int x = -5; x <= 5; x++) {
+            for (int y = 4; y <= 11; y++) {
+                for (int z = -5; z <= 5; z++) {
+
+                    float dx = x / 5.1f;
+                    float dy = (y - 7.5f) / 3.5f;
+                    float dz = z / 5.1f;
 
                     float distance =
                         dx * dx + dy * dy + dz * dz;
 
-                    if (distance <= 1.15f) {
+                    if (distance <= 1.08f) {
 
-                        // Keep the trunk visible
-                        if (Math.abs(x) <= 0 &&
-                            Math.abs(z) <= 0 &&
-                            y <= 5) {
+                        // Keep the central trunk visible
+                        if (x == 0 && z == 0 && y <= 6) {
                             continue;
                         }
 
-                        Color leaf;
-
                         int variation =
-                            Math.abs(x * 7 + y * 3 + z * 5) % 4;
+                            Math.abs(x * 13 + y * 7 + z * 11) % 5;
+
+                        Color leaf;
 
                         if (variation == 0) {
                             leaf = pink1;
@@ -184,11 +201,17 @@ public class MainGame extends ApplicationAdapter {
                             leaf = pink2;
                         } else if (variation == 2) {
                             leaf = pink3;
-                        } else {
+                        } else if (variation == 3) {
                             leaf = pink4;
+                        } else {
+                            leaf = pink5;
                         }
 
-                        addBox(x, y, z, 1f, 1f, 1f, leaf);
+                        addBox(
+                            x, y, z,
+                            1f, 1f, 1f,
+                            leaf
+                        );
                     }
                 }
             }
@@ -261,7 +284,7 @@ public class MainGame extends ApplicationAdapter {
         addBox(px + 0.40f, 4.10f, pz,
             0.18f, 0.40f, 0.85f, hair);
 
-        // Eyes facing the camera (+Z)
+        // Eyes facing camera
         addBox(px - 0.20f, 3.95f, pz + 0.44f,
             0.10f, 0.12f, 0.06f, eyes);
 

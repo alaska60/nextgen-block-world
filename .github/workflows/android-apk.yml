@@ -1,6 +1,6 @@
 name: Build Block World Survival APK
 
-"on":
+on:
   workflow_dispatch:
   push:
     branches:
@@ -16,12 +16,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Locate Game Files
-        run: |
-          echo "Searching for game files..."
-          find . -type f -name "index.html"
-          find . -type f -name "three.module.js"
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -45,15 +39,14 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle -p android :app:assembleDebug
+        run: gradle -p android --refresh-dependencies :app:assembleDebug
 
-      - name: Inspect APK
+      - name: Verify APK
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          echo "=== APK CONTENTS ==="
-          unzip -Z1 "$APK"
-          echo "=== GAME FILES ==="
-          unzip -Z1 "$APK" | grep -E 'index.html|three.module.js' || true
+          test -f "$APK"
+          echo "APK successfully generated:"
+          ls -lh "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

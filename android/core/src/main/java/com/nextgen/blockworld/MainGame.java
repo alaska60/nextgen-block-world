@@ -12,21 +12,26 @@ import com.badlogic.gdx.graphics.g3d.environment.DirectionalLight;
 import com.badlogic.gdx.graphics.g3d.utils.ModelBuilder;
 import com.badlogic.gdx.utils.Array;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class MainGame extends ApplicationAdapter {
 
     private PerspectiveCamera camera;
     private ModelBatch modelBatch;
     private Environment environment;
-    private ModelBuilder builder;
-    private Array<ModelInstance> world;
-    private Array<Model> models;
+
+    private final Array<ModelInstance> instances = new Array<>();
+    private final Array<Model> models = new Array<>();
+
+    private final Map<String, Model> modelCache = new HashMap<>();
+
+    private final ModelBuilder builder = new ModelBuilder();
 
     @Override
     public void create() {
+
         modelBatch = new ModelBatch();
-        builder = new ModelBuilder();
-        world = new Array<>();
-        models = new Array<>();
 
         camera = new PerspectiveCamera(
             67,
@@ -34,101 +39,250 @@ public class MainGame extends ApplicationAdapter {
             Gdx.graphics.getHeight()
         );
 
-        camera.position.set(12f, 10f, 16f);
-        camera.lookAt(0f, 2f, 0f);
+        camera.position.set(12f, 10f, 18f);
+        camera.lookAt(1f, 2.5f, 0f);
         camera.near = 0.1f;
         camera.far = 100f;
         camera.update();
 
         environment = new Environment();
-        environment.set(new ColorAttribute(
-            ColorAttribute.AmbientLight,
-            0.75f, 0.75f, 0.75f, 1f
-        ));
 
-        environment.add(new DirectionalLight().set(
-            1f, 0.95f, 0.85f,
-            -1f, -0.8f, -0.5f
-        ));
-
-        createWorld();
-    }
-
-    private void addCube(float x, float y, float z, Color color) {
-        Model model = builder.createBox(
-            1f, 1f, 1f,
-            new Material(ColorAttribute.createDiffuse(color)),
-            VertexAttributes.Usage.Position |
-            VertexAttributes.Usage.Normal
+        environment.set(
+            new ColorAttribute(
+                ColorAttribute.AmbientLight,
+                0.75f, 0.75f, 0.75f, 1f
+            )
         );
 
-        models.add(model);
+        environment.add(
+            new DirectionalLight().set(
+                1f, 0.95f, 0.85f,
+                -1f, -0.8f, -0.5f
+            )
+        );
+
+        createGround();
+        createCherryBlossomTree();
+        createHuman();
+    }
+
+    private void addBox(
+        float x, float y, float z,
+        float width, float height, float depth,
+        Color color
+    ) {
+
+        String key =
+            color.toString() + "_" +
+            width + "_" + height + "_" + depth;
+
+        Model model = modelCache.get(key);
+
+        if (model == null) {
+
+            model = builder.createBox(
+                width,
+                height,
+                depth,
+                new Material(
+                    ColorAttribute.createDiffuse(color)
+                ),
+                VertexAttributes.Usage.Position |
+                VertexAttributes.Usage.Normal
+            );
+
+            modelCache.put(key, model);
+            models.add(model);
+        }
 
         ModelInstance instance = new ModelInstance(model);
         instance.transform.setToTranslation(x, y, z);
-        world.add(instance);
+
+        instances.add(instance);
     }
 
-    private void createWorld() {
+    private void createGround() {
+
         Color grass = new Color(0.30f, 0.48f, 0.20f, 1f);
-        Color dirt = new Color(0.34f, 0.23f, 0.13f, 1f);
-        Color wood = new Color(0.36f, 0.22f, 0.12f, 1f);
+        Color grass2 = new Color(0.38f, 0.53f, 0.25f, 1f);
 
-        Color[] pinkLeaves = {
-            new Color(1f, 0.55f, 0.68f, 1f),
-            new Color(1f, 0.70f, 0.78f, 1f),
-            new Color(0.92f, 0.42f, 0.57f, 1f),
-            new Color(1f, 0.82f, 0.86f, 1f)
-        };
+        Color dirt = new Color(0.38f, 0.25f, 0.14f, 1f);
+        Color dirt2 = new Color(0.30f, 0.19f, 0.11f, 1f);
 
-        // Cubic grass and dirt ground
         for (int x = -5; x <= 5; x++) {
             for (int z = -5; z <= 5; z++) {
-                addCube(x, -1, z, dirt);
-                addCube(x, 0, z, grass);
+
+                Color top = ((x + z) % 3 == 0) ? grass2 : grass;
+
+                addBox(x, 0f, z, 1f, 1f, 1f, top);
+
+                addBox(x, -1f, z, 1f, 1f, 1f, dirt);
+
+                if ((x + z) % 2 == 0) {
+                    addBox(x, -2f, z, 1f, 1f, 1f, dirt2);
+                }
             }
         }
+    }
 
-        // Cubic tree trunk
+    private void createCherryBlossomTree() {
+
+        Color trunk = new Color(0.34f, 0.20f, 0.10f, 1f);
+        Color trunkLight = new Color(0.43f, 0.27f, 0.14f, 1f);
+
+        Color pink1 = new Color(0.94f, 0.48f, 0.62f, 1f);
+        Color pink2 = new Color(1.00f, 0.64f, 0.74f, 1f);
+        Color pink3 = new Color(0.96f, 0.76f, 0.81f, 1f);
+        Color pink4 = new Color(0.82f, 0.36f, 0.52f, 1f);
+
+        int tx = 0;
+        int tz = 0;
+
+        // Main cubic trunk
         for (int y = 1; y <= 5; y++) {
-            addCube(0, y, 0, wood);
+            addBox(tx, y, tz, 1f, 1f, 1f, trunk);
         }
 
-        // Cubic branches
-        addCube(1, 3, 0, wood);
-        addCube(-1, 3, 0, wood);
-        addCube(0, 3, 1, wood);
-        addCube(0, 3, -1, wood);
+        // Branches
+        addBox(-1f, 3f, 0f, 1f, 1f, 1f, trunkLight);
+        addBox(-2f, 4f, 0f, 1f, 1f, 1f, trunk);
+        addBox(1f, 3f, 0f, 1f, 1f, 1f, trunkLight);
+        addBox(2f, 4f, 0f, 1f, 1f, 1f, trunk);
 
-        // Dense cubic cherry blossom leaves
+        addBox(0f, 4f, -1f, 1f, 1f, 1f, trunk);
+        addBox(0f, 5f, -2f, 1f, 1f, 1f, trunkLight);
+
+        // Dense cubic pink canopy
         for (int x = -3; x <= 3; x++) {
-            for (int y = 3; y <= 7; y++) {
+            for (int y = 3; y <= 8; y++) {
                 for (int z = -3; z <= 3; z++) {
+
+                    float dx = x / 3.2f;
+                    float dy = (y - 5.7f) / 2.5f;
+                    float dz = z / 3.2f;
+
                     float distance =
-                        Math.abs(x) +
-                        Math.abs(z) +
-                        Math.abs(y - 5) * 0.7f;
+                        dx * dx + dy * dy + dz * dz;
 
-                    if (distance <= 6) {
-                        int shade = Math.abs(x + y + z)
-                            % pinkLeaves.length;
+                    if (distance <= 1.15f) {
 
-                        addCube(x, y, z, pinkLeaves[shade]);
+                        // Keep the trunk visible
+                        if (Math.abs(x) <= 0 &&
+                            Math.abs(z) <= 0 &&
+                            y <= 5) {
+                            continue;
+                        }
+
+                        Color leaf;
+
+                        int variation =
+                            Math.abs(x * 7 + y * 3 + z * 5) % 4;
+
+                        if (variation == 0) {
+                            leaf = pink1;
+                        } else if (variation == 1) {
+                            leaf = pink2;
+                        } else if (variation == 2) {
+                            leaf = pink3;
+                        } else {
+                            leaf = pink4;
+                        }
+
+                        addBox(x, y, z, 1f, 1f, 1f, leaf);
                     }
                 }
             }
         }
     }
 
+    private void createHuman() {
+
+        float px = 4f;
+        float pz = 0f;
+
+        Color skin = new Color(0.78f, 0.53f, 0.35f, 1f);
+        Color hair = new Color(0.16f, 0.10f, 0.07f, 1f);
+
+        Color shirt = new Color(0.16f, 0.32f, 0.55f, 1f);
+        Color shirtLight = new Color(0.22f, 0.42f, 0.66f, 1f);
+
+        Color pants = new Color(0.20f, 0.22f, 0.26f, 1f);
+        Color shoes = new Color(0.12f, 0.10f, 0.09f, 1f);
+
+        Color eyes = new Color(0.05f, 0.04f, 0.03f, 1f);
+
+        // Shoes
+        addBox(px - 0.35f, 0.65f, pz + 0.12f,
+            0.55f, 0.30f, 0.75f, shoes);
+
+        addBox(px + 0.35f, 0.65f, pz + 0.12f,
+            0.55f, 0.30f, 0.75f, shoes);
+
+        // Legs
+        addBox(px - 0.35f, 1.35f, pz,
+            0.48f, 1.15f, 0.55f, pants);
+
+        addBox(px + 0.35f, 1.35f, pz,
+            0.48f, 1.15f, 0.55f, pants);
+
+        // Body
+        addBox(px, 2.65f, pz,
+            1.25f, 1.35f, 0.65f, shirt);
+
+        // Shirt details
+        addBox(px, 2.65f, pz + 0.34f,
+            0.12f, 1.05f, 0.05f, shirtLight);
+
+        // Arms
+        addBox(px - 0.90f, 2.65f, pz,
+            0.45f, 1.20f, 0.55f, shirt);
+
+        addBox(px + 0.90f, 2.65f, pz,
+            0.45f, 1.20f, 0.55f, shirt);
+
+        // Hands
+        addBox(px - 0.90f, 1.95f, pz,
+            0.38f, 0.38f, 0.42f, skin);
+
+        addBox(px + 0.90f, 1.95f, pz,
+            0.38f, 0.38f, 0.42f, skin);
+
+        // Head
+        addBox(px, 3.85f, pz,
+            0.95f, 0.95f, 0.85f, skin);
+
+        // Hair
+        addBox(px, 4.35f, pz,
+            1.00f, 0.30f, 0.90f, hair);
+
+        addBox(px - 0.40f, 4.10f, pz,
+            0.18f, 0.40f, 0.85f, hair);
+
+        addBox(px + 0.40f, 4.10f, pz,
+            0.18f, 0.40f, 0.85f, hair);
+
+        // Eyes facing the camera (+Z)
+        addBox(px - 0.20f, 3.95f, pz + 0.44f,
+            0.10f, 0.12f, 0.06f, eyes);
+
+        addBox(px + 0.20f, 3.95f, pz + 0.44f,
+            0.10f, 0.12f, 0.06f, eyes);
+    }
+
     @Override
     public void render() {
+
         Gdx.gl.glViewport(
             0, 0,
             Gdx.graphics.getWidth(),
             Gdx.graphics.getHeight()
         );
 
-        Gdx.gl.glClearColor(0.55f, 0.72f, 0.88f, 1f);
+        Gdx.gl.glEnable(GL20.GL_DEPTH_TEST);
+
+        Gdx.gl.glClearColor(
+            0.53f, 0.76f, 0.94f, 1f
+        );
 
         Gdx.gl.glClear(
             GL20.GL_COLOR_BUFFER_BIT |
@@ -138,16 +292,29 @@ public class MainGame extends ApplicationAdapter {
         camera.update();
 
         modelBatch.begin(camera);
-        modelBatch.render(world, environment);
+        modelBatch.render(instances, environment);
         modelBatch.end();
     }
 
     @Override
+    public void resize(int width, int height) {
+
+        camera.viewportWidth = width;
+        camera.viewportHeight = height;
+        camera.update();
+    }
+
+    @Override
     public void dispose() {
+
         modelBatch.dispose();
 
         for (Model model : models) {
             model.dispose();
         }
+
+        instances.clear();
+        models.clear();
+        modelCache.clear();
     }
-             }
+}

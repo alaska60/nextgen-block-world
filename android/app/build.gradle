@@ -14,8 +14,8 @@ android {
         applicationId 'com.nextgen.blockworld'
         minSdk 23
         targetSdk 35
-        versionCode 2
-        versionName '2.0'
+        versionCode 3
+        versionName '3.0'
     }
 
     compileOptions {
@@ -38,10 +38,12 @@ tasks.register('copyAndroidNatives', Copy) {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     from {
-        configurations.natives.collect { zipTree(it) }
+        configurations.natives.collect {
+            zipTree(it)
+        }
     }
 
-    include '**/*/*.so'
+    include '**/*.so'
 
     eachFile {
         if (path.startsWith('lib/')) {

@@ -22,6 +22,12 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['src/main/jniLibs']
+        }
+    }
 }
 
 dependencies {
@@ -35,7 +41,7 @@ dependencies {
 }
 
 tasks.register('copyAndroidNatives', Copy) {
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    outputs.upToDateWhen { false }
 
     from {
         configurations.natives.collect {
@@ -66,6 +72,7 @@ tasks.register('copyAndroidNatives', Copy) {
     }
 
     includeEmptyDirs = false
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     into "$projectDir/src/main/jniLibs"
 }
 

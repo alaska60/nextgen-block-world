@@ -1,0 +1,70 @@
+newmtl bark_dark
+Kd 0.2 0.105 0.055
+Ka 0.12 0.12 0.12
+Ks 0.08 0.08 0.08
+Ns 12
+d 1.0
+
+newmtl bark
+Kd 0.36 0.19 0.09
+Ka 0.12 0.12 0.12
+Ks 0.08 0.08 0.08
+Ns 12
+d 1.0
+
+newmtl bark_light
+Kd 0.52 0.31 0.16
+Ka 0.12 0.12 0.12
+Ks 0.08 0.08 0.08
+Ns 12
+d 1.0
+
+newmtl leaf_dark
+Kd 0.43 0.16 0.29
+Ka 0.12 0.12 0.12
+Ks 0.08 0.08 0.08
+Ns 12
+d 1.0
+
+newmtl leaf_mid
+Kd 0.72 0.3 0.49
+Ka 0.12 0.12 0.12
+Ks 0.08 0.08 0.08
+Ns 12
+d 1.0
+
+newmtl leaf_light
+Kd 0.91 0.56 0.68
+Ka 0.12 0.12 0.12
+Ks 0.08 0.08 0.08
+Ns 12
+d 1.0
+
+newmtl leaf_pale
+Kd 1.0 0.76 0.81
+Ka 0.12 0.12 0.12
+Ks 0.08 0.08 0.08
+Ns 12
+d 1.0
+
+newmtl petal
+Kd 1.0 0.79 0.86
+Ka 0.12 0.12 0.12
+Ks 0.08 0.08 0.08
+Ns 12
+d 1.0
+
+newmtl petal_shade
+Kd 0.88 0.43 0.59
+Ka 0.12 0.12 0.12
+Ks 0.08 0.08 0.08
+Ns 12
+d 1.0
+
+newmtl center
+Kd 1.0 0.78 0.2
+Ka 0.12 0.12 0.12
+Ks 0.08 0.08 0.08
+Ns 12
+d 1.0
+

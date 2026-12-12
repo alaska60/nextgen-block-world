@@ -13,7 +13,6 @@ import com.badlogic.gdx.graphics.g3d.attributes.ColorAttribute;
 import com.badlogic.gdx.graphics.g3d.attributes.TextureAttribute;
 import com.badlogic.gdx.graphics.g3d.environment.DirectionalLight;
 import com.badlogic.gdx.graphics.g3d.utils.ModelBuilder;
-import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.Array;
 
 import java.util.HashMap;
@@ -46,6 +45,8 @@ public class MainGame extends ApplicationAdapter {
     @Override
     public void create() {
 
+        Gdx.gl.glEnable(GL20.GL_DEPTH_TEST);
+
         modelBatch = new ModelBatch();
 
         camera = new PerspectiveCamera(
@@ -63,12 +64,12 @@ public class MainGame extends ApplicationAdapter {
         environment = new Environment();
 
         environment.set(ColorAttribute.createAmbient(
-                new Color(0.72f, 0.72f, 0.72f, 1f)
+                new Color(0.38f, 0.38f, 0.38f, 1f)
         ));
 
         environment.add(new DirectionalLight().set(
-                0.9f, 0.9f, 0.9f,
-                -1f, -0.8f, -0.5f
+                1.0f, 0.95f, 0.90f,
+                -0.5f, -1.0f, -0.35f
         ));
 
         createLeafTexture();
@@ -77,7 +78,7 @@ public class MainGame extends ApplicationAdapter {
         createHuman();
     }
 
-    // 16x16 Minecraft-inspired pink leaf texture
+    // PIXEL-STYLE CHERRY BLOSSOM LEAVES
     private void createLeafTexture() {
 
         Pixmap pixmap = new Pixmap(
@@ -103,9 +104,9 @@ public class MainGame extends ApplicationAdapter {
             {0,1,2,1,0,1,1,2,1,1,1,0,1,2,1,1}
         };
 
-        Color dark = new Color(0.48f, 0.13f, 0.27f, 1f);
-        Color medium = new Color(0.82f, 0.30f, 0.48f, 1f);
-        Color light = new Color(1.00f, 0.66f, 0.75f, 1f);
+        Color dark = new Color(0.35f, 0.09f, 0.19f, 1f);
+        Color medium = new Color(0.72f, 0.23f, 0.40f, 1f);
+        Color light = new Color(0.96f, 0.53f, 0.66f, 1f);
 
         for (int y = 0; y < 16; y++) {
             for (int x = 0; x < 16; x++) {
@@ -154,6 +155,7 @@ public class MainGame extends ApplicationAdapter {
         models.add(leafModel);
     }
 
+    // VOXEL GROUND
     private void createGround() {
 
         addBox(0, 0, 0, 32, 1, 32,
@@ -166,7 +168,7 @@ public class MainGame extends ApplicationAdapter {
                 new Color(0.24f, 0.16f, 0.11f, 1f));
     }
 
-    // Reusable solid colored cubes
+    // REUSABLE VOXEL CUBE
     private void addBox(
             float x, float y, float z,
             float width, float height, float depth,
@@ -201,17 +203,15 @@ public class MainGame extends ApplicationAdapter {
         instances.add(instance);
     }
 
-    // Textured pink leaf block
+    // TEXTURED VOXEL LEAF
     private void addLeaf(float x, float y, float z) {
 
         ModelInstance leaf = new ModelInstance(leafModel);
-
         leaf.transform.setToTranslation(x, y, z);
-
         instances.add(leaf);
     }
 
-    // Dense cubic leaf clusters
+    // DENSE LEAF CLUSTER
     private void createLeafCluster(
             float centerX,
             float centerY,
@@ -239,16 +239,17 @@ public class MainGame extends ApplicationAdapter {
         }
     }
 
+    // CHERRY BLOSSOM VOXEL TREE
     private void createCherryBlossomTree() {
 
         Color darkBrown =
-                new Color(0.25f, 0.12f, 0.06f, 1f);
+                new Color(0.22f, 0.10f, 0.05f, 1f);
 
         Color brown =
-                new Color(0.39f, 0.21f, 0.11f, 1f);
+                new Color(0.36f, 0.19f, 0.09f, 1f);
 
         Color lightBrown =
-                new Color(0.53f, 0.32f, 0.18f, 1f);
+                new Color(0.48f, 0.29f, 0.16f, 1f);
 
         // Main trunk
         addBox(0, 2.8f, 0,
@@ -260,7 +261,7 @@ public class MainGame extends ApplicationAdapter {
         addBox(0, 1.0f, 0,
                 1.8f, 1.0f, 1.8f, darkBrown);
 
-        // Spreading roots
+        // Cubic spreading roots
         addBox(-1.3f, 0.55f, 0,
                 2.8f, 0.55f, 0.65f, brown);
 
@@ -279,7 +280,7 @@ public class MainGame extends ApplicationAdapter {
         addBox(2.1f, 0.55f, 0,
                 1.5f, 0.4f, 0.45f, darkBrown);
 
-        // Main branches
+        // Cubic branches
         addBox(-1.7f, 5.4f, 0,
                 3.8f, 0.65f, 0.65f, brown);
 
@@ -292,6 +293,19 @@ public class MainGame extends ApplicationAdapter {
         addBox(0, 6.5f, 1.5f,
                 0.55f, 0.55f, 3.0f, brown);
 
+        // Smaller visible branches
+        addBox(-2.7f, 6.6f, 0,
+                0.55f, 0.55f, 1.8f, darkBrown);
+
+        addBox(2.7f, 7.0f, 0,
+                0.55f, 0.55f, 1.8f, brown);
+
+        addBox(0, 7.0f, -2.8f,
+                1.8f, 0.55f, 0.55f, lightBrown);
+
+        addBox(0, 7.2f, 2.8f,
+                1.8f, 0.55f, 0.55f, darkBrown);
+
         // Pink pixel leaf canopy
         createLeafCluster(-2.4f, 8.0f, 0);
         createLeafCluster(2.4f, 8.2f, 0);
@@ -301,7 +315,7 @@ public class MainGame extends ApplicationAdapter {
         createLeafCluster(-1.5f, 9.4f, -1.5f);
         createLeafCluster(1.5f, 9.4f, 1.5f);
 
-        // Separate five-petal flowers
+        // Five-petal flowers with golden centers
         createFlower(-2.5f, 9.0f, 1.0f);
         createFlower(2.4f, 9.1f, -1.0f);
         createFlower(0.5f, 10.8f, 1.5f);
@@ -310,39 +324,58 @@ public class MainGame extends ApplicationAdapter {
         createFlower(-2.0f, 8.0f, -1.0f);
     }
 
-    // Separate voxel flower with yellow center
+    // FIVE PINK PETALS + GOLDEN YELLOW CENTER + POLLEN
     private void createFlower(
             float x, float y, float z
     ) {
 
         Color pink =
-                new Color(1f, 0.68f, 0.78f, 1f);
+                new Color(0.96f, 0.48f, 0.66f, 1f);
 
-        Color whitePink =
-                new Color(1f, 0.88f, 0.91f, 1f);
+        Color lightPink =
+                new Color(1.00f, 0.76f, 0.84f, 1f);
+
+        Color palePink =
+                new Color(1.00f, 0.89f, 0.93f, 1f);
+
+        Color gold =
+                new Color(1.00f, 0.65f, 0.02f, 1f);
 
         Color yellow =
-                new Color(1f, 0.75f, 0.10f, 1f);
+                new Color(1.00f, 0.88f, 0.16f, 1f);
 
+        // Five petals arranged around the center
         addBox(x - 0.24f, y, z,
-                0.22f, 0.22f, 0.22f, pink);
+                0.24f, 0.24f, 0.13f, pink);
 
         addBox(x + 0.24f, y, z,
-                0.22f, 0.22f, 0.22f, whitePink);
+                0.24f, 0.24f, 0.13f, lightPink);
 
         addBox(x, y + 0.24f, z,
-                0.22f, 0.22f, 0.22f, pink);
+                0.24f, 0.24f, 0.13f, palePink);
 
         addBox(x, y - 0.24f, z,
-                0.22f, 0.22f, 0.22f, whitePink);
+                0.24f, 0.24f, 0.13f, pink);
 
-        addBox(x, y, z + 0.24f,
-                0.22f, 0.22f, 0.22f, pink);
+        addBox(x, y, z + 0.17f,
+                0.22f, 0.22f, 0.13f, lightPink);
 
-        addBox(x, y, z,
-                0.16f, 0.16f, 0.16f, yellow);
+        // Large golden-yellow flower center
+        addBox(x, y, z + 0.12f,
+                0.19f, 0.19f, 0.18f, gold);
+
+        // Bright pollen details
+        addBox(x - 0.05f, y + 0.04f, z + 0.24f,
+                0.045f, 0.045f, 0.045f, yellow);
+
+        addBox(x + 0.05f, y + 0.04f, z + 0.24f,
+                0.045f, 0.045f, 0.045f, yellow);
+
+        addBox(x, y - 0.05f, z + 0.24f,
+                0.045f, 0.045f, 0.045f, yellow);
     }
 
+    // VOXEL HUMAN CHARACTER
     private void createHuman() {
 
         float x = 8f;
@@ -352,53 +385,61 @@ public class MainGame extends ApplicationAdapter {
                 new Color(0.75f, 0.49f, 0.32f, 1f);
 
         Color shirt =
-                new Color(0.22f, 0.38f, 0.66f, 1f);
+                new Color(0.18f, 0.34f, 0.58f, 1f);
 
         Color pants =
-                new Color(0.20f, 0.22f, 0.27f, 1f);
+                new Color(0.16f, 0.18f, 0.22f, 1f);
 
         Color shoes =
-                new Color(0.12f, 0.10f, 0.09f, 1f);
+                new Color(0.10f, 0.08f, 0.07f, 1f);
 
         Color hair =
-                new Color(0.16f, 0.10f, 0.07f, 1f);
+                new Color(0.12f, 0.07f, 0.04f, 1f);
 
         Color eyes =
-                new Color(0.08f, 0.06f, 0.04f, 1f);
+                new Color(0.04f, 0.03f, 0.02f, 1f);
 
+        // Legs
         addBox(x - 0.24f, 1.15f, z,
                 0.38f, 1.2f, 0.42f, pants);
 
         addBox(x + 0.24f, 1.15f, z,
                 0.38f, 1.2f, 0.42f, pants);
 
+        // Shoes
         addBox(x - 0.24f, 0.56f, z + 0.06f,
                 0.43f, 0.25f, 0.55f, shoes);
 
         addBox(x + 0.24f, 0.56f, z + 0.06f,
                 0.43f, 0.25f, 0.55f, shoes);
 
+        // Body
         addBox(x, 2.25f, z,
                 0.95f, 1.15f, 0.52f, shirt);
 
+        // Arms
         addBox(x - 0.68f, 2.25f, z,
                 0.32f, 1.05f, 0.38f, shirt);
 
         addBox(x + 0.68f, 2.25f, z,
                 0.32f, 1.05f, 0.38f, shirt);
 
+        // Hands
         addBox(x - 0.68f, 1.67f, z,
                 0.30f, 0.28f, 0.32f, skin);
 
         addBox(x + 0.68f, 1.67f, z,
                 0.30f, 0.28f, 0.32f, skin);
 
+        // Head
         addBox(x, 3.25f, z,
                 0.85f, 0.85f, 0.78f, skin);
 
+        // Hair
         addBox(x, 3.72f, z,
                 0.90f, 0.24f, 0.84f, hair);
 
+        // Eyes
         addBox(x - 0.19f, 3.32f, z + 0.40f,
                 0.09f, 0.10f, 0.06f, eyes);
 

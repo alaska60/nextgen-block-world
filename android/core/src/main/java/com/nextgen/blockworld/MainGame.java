@@ -528,8 +528,6 @@ public class MainGame extends ApplicationAdapter {
         Color rootColor =
                 new Color(0.26f, 0.13f, 0.07f, 1f);
 
-        // MAIN TRUNK
-
         addCylinderBetween(
                 new Vector3(0f, 0f, 0f),
                 new Vector3(0f, 3f, 0f),
@@ -626,8 +624,7 @@ public class MainGame extends ApplicationAdapter {
                 0.13f, 0.04f, branchColor
         );
 
-        // DENSE FLOWER CANOPY
-        // FLOWERS ONLY - NO LEAVES
+        // DENSE FLOWER CANOPY - FLOWERS ONLY
 
         for (int x = -4; x <= 4; x++) {
 
@@ -655,7 +652,7 @@ public class MainGame extends ApplicationAdapter {
         }
     }
 
-    // SMOOTH CYLINDER BETWEEN TWO POINTS
+    // CYLINDER BETWEEN TWO POINTS
 
     private void addCylinderBetween(
             Vector3 start,
@@ -672,11 +669,6 @@ public class MainGame extends ApplicationAdapter {
         if (length <= 0.001f) {
             return;
         }
-
-        String key = "cylinder_" +
-                color.toString() + "_" +
-                startRadius + "_" + endRadius + "_" +
-                length;
 
         Material material = new Material(
                 ColorAttribute.createDiffuse(color)
@@ -704,10 +696,11 @@ public class MainGame extends ApplicationAdapter {
                 direction.nor()
         );
 
+        // FIX: Vector3.One dili supported sa LibGDX.
         instance.transform.set(
                 center,
                 rotation,
-                Vector3.One
+                new Vector3(1f, 1f, 1f)
         );
 
         instances.add(instance);

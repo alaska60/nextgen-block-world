@@ -34,6 +34,7 @@ public class MainGame extends ApplicationAdapter {
 
     private final Array<ModelInstance> instances = new Array<>();
     private final Array<Model> models = new Array<>();
+
     private final Map<String, Model> modelCache = new HashMap<>();
 
     private final ModelBuilder builder = new ModelBuilder();
@@ -128,11 +129,11 @@ public class MainGame extends ApplicationAdapter {
         environment = new Environment();
 
         environment.set(ColorAttribute.createAmbient(
-                new Color(0.38f, 0.38f, 0.38f, 1f)
+                new Color(0.48f, 0.48f, 0.48f, 1f)
         ));
 
         environment.add(new DirectionalLight().set(
-                1f, 0.95f, 0.90f,
+                0.85f, 0.82f, 0.78f,
                 -0.5f, -1f, -0.35f
         ));
 
@@ -479,7 +480,7 @@ public class MainGame extends ApplicationAdapter {
         );
     }
 
-    // REUSABLE CUBIC BLOCK
+    // REUSABLE BLOCK
 
     private void addBox(
             float x, float y, float z,
@@ -487,7 +488,7 @@ public class MainGame extends ApplicationAdapter {
             Color color
     ) {
 
-        String key = color.toString() + "_" +
+        String key = "box_" + color.toString() + "_" +
                 width + "_" + height + "_" + depth;
 
         Model model = modelCache.get(key);
@@ -515,149 +516,138 @@ public class MainGame extends ApplicationAdapter {
     }
 
     // CHERRY BLOSSOM TREE
-    // FLOWERS ONLY - NO SEPARATE LEAVES
 
     private void createCherryBlossomTree() {
 
-        Color darkBrown =
-                new Color(0.22f, 0.10f, 0.05f, 1f);
+        Color trunkColor =
+                new Color(0.30f, 0.16f, 0.09f, 1f);
 
-        Color brown =
-                new Color(0.36f, 0.19f, 0.09f, 1f);
+        Color branchColor =
+                new Color(0.38f, 0.21f, 0.12f, 1f);
 
-        Color lightBrown =
-                new Color(0.48f, 0.29f, 0.16f, 1f);
+        Color rootColor =
+                new Color(0.26f, 0.13f, 0.07f, 1f);
 
-        // TRUNK
+        // MAIN TRUNK
 
-        addBox(
-                0, 2.8f, 0,
-                1.5f, 5.5f, 1.5f,
-                brown
+        addCylinderBetween(
+                new Vector3(0f, 0f, 0f),
+                new Vector3(0f, 3f, 0f),
+                0.85f, 0.58f, trunkColor
         );
 
-        addBox(
-                0, 5.3f, 0,
-                1.1f, 2.0f, 1.1f,
-                lightBrown
+        addCylinderBetween(
+                new Vector3(0f, 3f, 0f),
+                new Vector3(0.15f, 5.5f, 0f),
+                0.58f, 0.40f, trunkColor
+        );
+
+        addCylinderBetween(
+                new Vector3(0.15f, 5.5f, 0f),
+                new Vector3(0.35f, 7.5f, 0f),
+                0.40f, 0.22f, branchColor
         );
 
         // ROOTS
 
-        addBox(
-                0, 1.0f, 0,
-                1.8f, 1.0f, 1.8f,
-                darkBrown
+        addCylinderBetween(
+                new Vector3(0f, 0.45f, 0f),
+                new Vector3(-2.2f, 0.10f, 0.4f),
+                0.32f, 0.10f, rootColor
         );
 
-        addBox(
-                -1.3f, 0.55f, 0,
-                2.8f, 0.55f, 0.65f,
-                brown
+        addCylinderBetween(
+                new Vector3(0f, 0.45f, 0f),
+                new Vector3(2.1f, 0.10f, -0.5f),
+                0.30f, 0.09f, rootColor
         );
 
-        addBox(
-                1.3f, 0.55f, 0,
-                2.8f, 0.55f, 0.65f,
-                lightBrown
+        addCylinderBetween(
+                new Vector3(0f, 0.45f, 0f),
+                new Vector3(0.5f, 0.10f, 2.2f),
+                0.30f, 0.09f, rootColor
         );
 
-        addBox(
-                0, 0.55f, -1.3f,
-                0.65f, 0.55f, 2.8f,
-                darkBrown
+        addCylinderBetween(
+                new Vector3(0f, 0.45f, 0f),
+                new Vector3(-0.5f, 0.10f, -2.1f),
+                0.30f, 0.09f, rootColor
         );
 
-        addBox(
-                0, 0.55f, 1.3f,
-                0.65f, 0.55f, 2.8f,
-                brown
+        // MAIN BRANCHES
+
+        addCylinderBetween(
+                new Vector3(0.10f, 4.8f, 0f),
+                new Vector3(-3.5f, 7.5f, 0.5f),
+                0.28f, 0.12f, branchColor
         );
 
-        addBox(
-                -2.1f, 0.55f, 0,
-                1.5f, 0.4f, 0.45f,
-                lightBrown
+        addCylinderBetween(
+                new Vector3(0.15f, 5.3f, 0f),
+                new Vector3(3.5f, 7.8f, -0.5f),
+                0.28f, 0.12f, branchColor
         );
 
-        addBox(
-                2.1f, 0.55f, 0,
-                1.5f, 0.4f, 0.45f,
-                darkBrown
+        addCylinderBetween(
+                new Vector3(0.20f, 5.5f, 0f),
+                new Vector3(0.5f, 8f, -3.3f),
+                0.25f, 0.10f, branchColor
         );
 
-        // BRANCHES
-
-        addBox(
-                -1.7f, 5.4f, 0,
-                3.8f, 0.65f, 0.65f,
-                brown
+        addCylinderBetween(
+                new Vector3(-0.20f, 5.5f, 0f),
+                new Vector3(-0.5f, 7.8f, 3.3f),
+                0.25f, 0.10f, branchColor
         );
 
-        addBox(
-                1.5f, 6.0f, 0,
-                3.2f, 0.55f, 0.55f,
-                darkBrown
+        // SMALL BRANCHES
+
+        addCylinderBetween(
+                new Vector3(-2f, 6.6f, 0.3f),
+                new Vector3(-4.5f, 8.5f, 1f),
+                0.14f, 0.045f, branchColor
         );
 
-        addBox(
-                0, 6.0f, -1.6f,
-                0.55f, 0.55f, 3.5f,
-                lightBrown
+        addCylinderBetween(
+                new Vector3(2f, 7f, -0.3f),
+                new Vector3(4.5f, 8.8f, -1f),
+                0.14f, 0.045f, branchColor
         );
 
-        addBox(
-                0, 6.5f, 1.5f,
-                0.55f, 0.55f, 3.0f,
-                brown
+        addCylinderBetween(
+                new Vector3(0.3f, 7f, -2f),
+                new Vector3(0.8f, 9f, -4.3f),
+                0.13f, 0.04f, branchColor
         );
 
-        addBox(
-                -2.7f, 6.6f, 0,
-                0.55f, 0.55f, 1.8f,
-                darkBrown
+        addCylinderBetween(
+                new Vector3(-0.2f, 7f, 2f),
+                new Vector3(-0.8f, 9f, 4.3f),
+                0.13f, 0.04f, branchColor
         );
 
-        addBox(
-                2.7f, 7.0f, 0,
-                0.55f, 0.55f, 1.8f,
-                brown
-        );
+        // DENSE FLOWER CANOPY
+        // FLOWERS ONLY - NO LEAVES
 
-        addBox(
-                0, 7.0f, -2.8f,
-                1.8f, 0.55f, 0.55f,
-                lightBrown
-        );
-
-        addBox(
-                0, 7.2f, 2.8f,
-                1.8f, 0.55f, 0.55f,
-                darkBrown
-        );
-
-        // WIDE AND DENSE FLOWER CANOPY
-        // NO LEAF BLOCKS
-
-        for (int x = -5; x <= 5; x++) {
+        for (int x = -4; x <= 4; x++) {
 
             for (int y = -2; y <= 2; y++) {
 
-                for (int z = -5; z <= 5; z++) {
+                for (int z = -4; z <= 4; z++) {
 
-                    float nx = x / 5f;
-                    float ny = y / 2.4f;
-                    float nz = z / 5f;
+                    float nx = x / 4.5f;
+                    float ny = y / 2.5f;
+                    float nz = z / 4.5f;
 
                     float shape =
                             nx * nx + ny * ny + nz * nz;
 
-                    if (shape <= 1.0f) {
+                    if (shape <= 1f) {
 
                         createFlower(
-                                x * 0.95f,
-                                9.2f + y * 0.85f,
-                                z * 0.95f
+                                x * 1.0f,
+                                9.1f + y * 0.85f,
+                                z * 1.0f
                         );
                     }
                 }
@@ -665,55 +655,151 @@ public class MainGame extends ApplicationAdapter {
         }
     }
 
-    // PINK FLOWER WITH YELLOW CENTER
+    // SMOOTH CYLINDER BETWEEN TWO POINTS
+
+    private void addCylinderBetween(
+            Vector3 start,
+            Vector3 end,
+            float startRadius,
+            float endRadius,
+            Color color
+    ) {
+
+        Vector3 direction = new Vector3(end).sub(start);
+
+        float length = direction.len();
+
+        if (length <= 0.001f) {
+            return;
+        }
+
+        String key = "cylinder_" +
+                color.toString() + "_" +
+                startRadius + "_" + endRadius + "_" +
+                length;
+
+        Material material = new Material(
+                ColorAttribute.createDiffuse(color)
+        );
+
+        Model model = builder.createCylinder(
+                startRadius * 2f,
+                length,
+                endRadius * 2f,
+                16,
+                material,
+                ATTRIBUTES
+        );
+
+        models.add(model);
+
+        ModelInstance instance = new ModelInstance(model);
+
+        Vector3 center = new Vector3(start)
+                .add(end)
+                .scl(0.5f);
+
+        Quaternion rotation = new Quaternion().setFromCross(
+                Vector3.Y,
+                direction.nor()
+        );
+
+        instance.transform.set(
+                center,
+                rotation,
+                Vector3.One
+        );
+
+        instances.add(instance);
+    }
+
+    // FLOWER MODELS
+
+    private Model getSmoothSphereModel(
+            float width,
+            float height,
+            float depth,
+            Color color
+    ) {
+
+        String key = "sphere_" +
+                color.toString() + "_" +
+                width + "_" + height + "_" + depth;
+
+        Model model = modelCache.get(key);
+
+        if (model == null) {
+
+            Material material = new Material(
+                    ColorAttribute.createDiffuse(color)
+            );
+
+            model = builder.createSphere(
+                    width,
+                    height,
+                    depth,
+                    12,
+                    10,
+                    material,
+                    ATTRIBUTES
+            );
+
+            modelCache.put(key, model);
+            models.add(model);
+        }
+
+        return model;
+    }
+
+    private void addSmoothSphere(
+            float x, float y, float z,
+            float width, float height, float depth,
+            Color color
+    ) {
+
+        Model model = getSmoothSphereModel(
+                width, height, depth, color
+        );
+
+        ModelInstance instance = new ModelInstance(model);
+
+        instance.transform.setToTranslation(x, y, z);
+
+        instances.add(instance);
+    }
+
+    // FIVE-PETAL FLOWER
 
     private void createFlower(
             float x, float y, float z
     ) {
 
         Color pink =
-                new Color(0.96f, 0.35f, 0.62f, 1f);
+                new Color(0.96f, 0.32f, 0.58f, 1f);
 
         Color yellow =
-                new Color(1f, 0.82f, 0.05f, 1f);
+                new Color(1f, 0.78f, 0.08f, 1f);
 
-        // LEFT PETAL
+        for (int i = 0; i < 5; i++) {
 
-        addBox(
-                x - 0.28f, y, z,
-                0.42f, 0.42f, 0.22f,
-                pink
-        );
+            float angle = MathUtils.PI2 * i / 5f;
 
-        // RIGHT PETAL
+            float px = x +
+                    MathUtils.cos(angle) * 0.22f;
 
-        addBox(
-                x + 0.28f, y, z,
-                0.42f, 0.42f, 0.22f,
-                pink
-        );
+            float pz = z +
+                    MathUtils.sin(angle) * 0.22f;
 
-        // TOP PETAL
+            addSmoothSphere(
+                    px, y, pz,
+                    0.36f, 0.16f, 0.27f,
+                    pink
+            );
+        }
 
-        addBox(
-                x, y + 0.28f, z,
-                0.42f, 0.42f, 0.22f,
-                pink
-        );
-
-        // BOTTOM PETAL
-
-        addBox(
-                x, y - 0.28f, z,
-                0.42f, 0.42f, 0.22f,
-                pink
-        );
-
-        // CENTER
-
-        addBox(
-                x, y, z + 0.16f,
-                0.30f, 0.30f, 0.25f,
+        addSmoothSphere(
+                x, y + 0.03f, z,
+                0.14f, 0.13f, 0.14f,
                 yellow
         );
     }
@@ -743,83 +829,44 @@ public class MainGame extends ApplicationAdapter {
         Color eyes =
                 new Color(0.04f, 0.03f, 0.02f, 1f);
 
-        addBox(
-                x - 0.24f, 1.15f, z,
-                0.38f, 1.2f, 0.42f,
-                pants
-        );
+        addBox(x - 0.24f, 1.15f, z,
+                0.38f, 1.2f, 0.42f, pants);
 
-        addBox(
-                x + 0.24f, 1.15f, z,
-                0.38f, 1.2f, 0.42f,
-                pants
-        );
+        addBox(x + 0.24f, 1.15f, z,
+                0.38f, 1.2f, 0.42f, pants);
 
-        addBox(
-                x - 0.24f, 0.56f, z + 0.06f,
-                0.43f, 0.25f, 0.55f,
-                shoes
-        );
+        addBox(x - 0.24f, 0.56f, z + 0.06f,
+                0.43f, 0.25f, 0.55f, shoes);
 
-        addBox(
-                x + 0.24f, 0.56f, z + 0.06f,
-                0.43f, 0.25f, 0.55f,
-                shoes
-        );
+        addBox(x + 0.24f, 0.56f, z + 0.06f,
+                0.43f, 0.25f, 0.55f, shoes);
 
-        addBox(
-                x, 2.25f, z,
-                0.95f, 1.15f, 0.52f,
-                shirt
-        );
+        addBox(x, 2.25f, z,
+                0.95f, 1.15f, 0.52f, shirt);
 
-        addBox(
-                x - 0.68f, 2.25f, z,
-                0.32f, 1.05f, 0.38f,
-                shirt
-        );
+        addBox(x - 0.68f, 2.25f, z,
+                0.32f, 1.05f, 0.38f, shirt);
 
-        addBox(
-                x + 0.68f, 2.25f, z,
-                0.32f, 1.05f, 0.38f,
-                shirt
-        );
+        addBox(x + 0.68f, 2.25f, z,
+                0.32f, 1.05f, 0.38f, shirt);
 
-        addBox(
-                x - 0.68f, 1.67f, z,
-                0.30f, 0.28f, 0.32f,
-                skin
-        );
+        addBox(x - 0.68f, 1.67f, z,
+                0.30f, 0.28f, 0.32f, skin);
 
-        addBox(
-                x + 0.68f, 1.67f, z,
-                0.30f, 0.28f, 0.32f,
-                skin
-        );
+        addBox(x + 0.68f, 1.67f, z,
+                0.30f, 0.28f, 0.32f, skin);
 
-        addBox(
-                x, 3.25f, z,
-                0.85f, 0.85f, 0.78f,
-                skin
-        );
+        addBox(x, 3.25f, z,
+                0.85f, 0.85f, 0.78f, skin);
 
-        addBox(
-                x, 3.72f, z,
-                0.90f, 0.24f, 0.84f,
-                hair
-        );
+        addBox(x, 3.72f, z,
+                0.90f, 0.24f, 0.84f, hair);
 
-        addBox(
-                x - 0.19f, 3.32f, z + 0.40f,
-                0.09f, 0.10f, 0.06f,
-                eyes
-        );
+        addBox(x - 0.19f, 3.32f, z + 0.40f,
+                0.09f, 0.10f, 0.06f, eyes);
 
-        addBox(
-                x + 0.19f, 3.32f, z + 0.40f,
-                0.09f, 0.10f, 0.06f,
-                eyes
-        );
+        addBox(x + 0.19f, 3.32f, z + 0.40f,
+                0.09f, 0.10f, 0.06f, eyes);
     }
 
     // TARGET PICKING
@@ -1003,7 +1050,7 @@ public class MainGame extends ApplicationAdapter {
 
             default:
                 return new Color(
-                        0.96f, 0.35f, 0.62f, 1f
+                        0.96f, 0.32f, 0.58f, 1f
                 );
         }
     }
@@ -1078,8 +1125,6 @@ public class MainGame extends ApplicationAdapter {
         drawButtonCircle(placeX(), placeY(), 40f);
         drawButtonCircle(inventoryX(), inventoryY(), 34f);
 
-        // HOTBAR BACKGROUND
-
         shapes.setColor(
                 0.04f, 0.04f, 0.04f, 0.65f
         );
@@ -1091,8 +1136,6 @@ public class MainGame extends ApplicationAdapter {
                 58f
         );
 
-        // SELECTED SLOT
-
         shapes.setColor(
                 1f, 1f, 1f, 0.85f
         );
@@ -1103,8 +1146,6 @@ public class MainGame extends ApplicationAdapter {
                 60f,
                 58f
         );
-
-        // INVENTORY PANEL
 
         if (inventoryOpen) {
 
@@ -1135,8 +1176,6 @@ public class MainGame extends ApplicationAdapter {
         }
 
         shapes.end();
-
-        // CROSSHAIR
 
         shapes.begin(ShapeRenderer.ShapeType.Line);
 
@@ -1288,8 +1327,6 @@ public class MainGame extends ApplicationAdapter {
                 Gdx.graphics.getWidth(),
                 Gdx.graphics.getHeight()
         );
-
-        // SKY BLUE BACKGROUND
 
         Gdx.gl.glClearColor(
                 0.53f, 0.65f, 0.76f, 1f

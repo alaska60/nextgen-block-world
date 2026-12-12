@@ -52,19 +52,24 @@ public class MainGame extends ApplicationAdapter {
     private float yaw;
     private float pitch;
 
-    private float verticalVelocity = 0f;
+    private float verticalVelocity;
     private boolean grounded = true;
-    private boolean sprinting = false;
+    private boolean sprinting;
 
-    private float joystickX = 0f;
-    private float joystickY = 0f;
+    private float joystickX;
+    private float joystickY;
 
     private int joystickPointer = -1;
     private int lookPointer = -1;
     private int sprintPointer = -1;
+    private int breakPointer = -1;
 
     private float lookLastX;
     private float lookLastY;
+
+    private float breakStartX;
+    private float breakStartY;
+    private float breakTimer;
 
     private float joystickCenterX;
     private float joystickCenterY;
@@ -72,9 +77,20 @@ public class MainGame extends ApplicationAdapter {
 
     private float baseY;
 
+    private boolean inventoryOpen;
+
+    private int selectedSlot;
+    private final String[] hotbarItems = {
+            "Grass", "Dirt", "Stone", "Wood", "Leaves"
+    };
+
+    private final int[] itemCounts = {
+            64, 64, 64, 32, 32
+    };
+
     private static final float PLAYER_EYE_HEIGHT = 2.1f;
-    private static final float WALK_SPEED = 4.0f;
-    private static final float SPRINT_SPEED = 7.0f;
+    private static final float WALK_SPEED = 4f;
+    private static final float SPRINT_SPEED = 7f;
     private static final float JUMP_SPEED = 6.5f;
     private static final float GRAVITY = 18f;
     private static final float MAX_REACH = 7f;
@@ -103,16 +119,14 @@ public class MainGame extends ApplicationAdapter {
 
         camera.position.set(8f, PLAYER_EYE_HEIGHT, 10f);
 
-        Vector3 initialDirection = new Vector3(
-                -8f, 6f, -10f
-        ).nor();
+        Vector3 direction = new Vector3(-8f, 6f, -10f).nor();
 
-        yaw = (float)Math.toDegrees(
-                Math.atan2(initialDirection.x, -initialDirection.z)
+        yaw = (float) Math.toDegrees(
+                Math.atan2(direction.x, -direction.z)
         );
 
-        pitch = (float)Math.toDegrees(
-                Math.asin(initialDirection.y)
+        pitch = (float) Math.toDegrees(
+                Math.asin(direction.y)
         );
 
         updateCameraDirection();
@@ -128,15 +142,15 @@ public class MainGame extends ApplicationAdapter {
         ));
 
         environment.add(new DirectionalLight().set(
-                1.0f, 0.95f, 0.90f,
-                -0.5f, -1.0f, -0.35f
+                1f, 0.95f, 0.90f,
+                -0.5f, -1f, -0.35f
         ));
 
         shapes = new ShapeRenderer();
         spriteBatch = new SpriteBatch();
         font = new BitmapFont();
 
-        font.getData().setScale(1.15f);
+        font.getData().setScale(1.05f);
 
         createLeafTexture();
         createGround();
@@ -156,30 +170,51 @@ public class MainGame extends ApplicationAdapter {
                 float x = screenX;
                 float y = Gdx.graphics.getHeight() - screenY;
 
-                if (insideButton(x, y, jumpX(), jumpY(), 45f)) {
+                if (inventoryOpen) {
+                    inventoryOpen = false;
+                    return true;
+                }
+
+                if (insideButton(
+                        x, y, inventoryX(), inventoryY(), 38f
+                )) {
+                    inventoryOpen = true;
+                    return true;
+                }
+
+                if (insideButton(
+                        x, y, jumpX(), jumpY(), 45f
+                )) {
                     jump();
                     return true;
                 }
 
-                if (insideButton(x, y, sprintX(), sprintY(), 42f)) {
+                if (insideButton(
+                        x, y, sprintX(), sprintY(), 42f
+                )) {
                     sprintPointer = pointer;
                     sprinting = true;
                     return true;
                 }
 
-                if (insideButton(x, y, breakX(), breakY(), 44f)) {
-                    breakTarget();
-                    return true;
-                }
-
-                if (insideButton(x, y, placeX(), placeY(), 44f)) {
+                if (insideButton(
+                        x, y, placeX(), placeY(), 44f
+                )) {
                     placeBlock();
                     return true;
                 }
 
+                if (insideHotbar(x, y)) {
+                    selectHotbar(x);
+                    return true;
+                }
+
                 if (x < Gdx.graphics.getWidth() * 0.42f &&
-                        distance(x, y, joystickCenterX, joystickCenterY)
-                                < 110f) {
+                        distance(
+                                x, y,
+                                joystickCenterX,
+                                joystickCenterY
+                        ) < 110f) {
 
                     joystickPointer = pointer;
                     updateJoystick(x, y);
@@ -189,8 +224,15 @@ public class MainGame extends ApplicationAdapter {
                 if (x >= Gdx.graphics.getWidth() * 0.45f) {
 
                     lookPointer = pointer;
+                    breakPointer = pointer;
+
                     lookLastX = x;
                     lookLastY = y;
+
+                    breakStartX = x;
+                    breakStartY = y;
+
+                    breakTimer = 0f;
 
                     return true;
                 }
@@ -218,8 +260,20 @@ public class MainGame extends ApplicationAdapter {
                     float dx = x - lookLastX;
                     float dy = y - lookLastY;
 
+                    float totalMove = distance(
+                            x, y,
+                            breakStartX,
+                            breakStartY
+                    );
+
+                    if (totalMove > 9f) {
+                        breakPointer = -1;
+                    }
+
                     yaw += dx * 0.22f;
-                    pitch -= dy * 0.22f;
+
+                    // Correct vertical camera direction.
+                    pitch += dy * 0.22f;
 
                     pitch = MathUtils.clamp(
                             pitch, -80f, 80f
@@ -259,6 +313,11 @@ public class MainGame extends ApplicationAdapter {
                     sprinting = false;
                 }
 
+                if (pointer == breakPointer) {
+                    breakPointer = -1;
+                    breakTimer = 0f;
+                }
+
                 return true;
             }
         });
@@ -270,10 +329,11 @@ public class MainGame extends ApplicationAdapter {
             float x1, float y1,
             float x2, float y2
     ) {
+
         float dx = x1 - x2;
         float dy = y1 - y2;
 
-        return (float)Math.sqrt(dx * dx + dy * dy);
+        return (float) Math.sqrt(dx * dx + dy * dy);
     }
 
     private boolean insideButton(
@@ -311,14 +371,6 @@ public class MainGame extends ApplicationAdapter {
         return baseY;
     }
 
-    private float breakX() {
-        return Gdx.graphics.getWidth() - 165f;
-    }
-
-    private float breakY() {
-        return baseY + 90f;
-    }
-
     private float placeX() {
         return Gdx.graphics.getWidth() - 75f;
     }
@@ -327,12 +379,20 @@ public class MainGame extends ApplicationAdapter {
         return Math.max(48f, baseY - 65f);
     }
 
+    private float inventoryX() {
+        return Gdx.graphics.getWidth() - 55f;
+    }
+
+    private float inventoryY() {
+        return Gdx.graphics.getHeight() - 55f;
+    }
+
     private void updateJoystick(float x, float y) {
 
         float dx = x - joystickCenterX;
         float dy = y - joystickCenterY;
 
-        float length = (float)Math.sqrt(dx * dx + dy * dy);
+        float length = (float) Math.sqrt(dx * dx + dy * dy);
 
         if (length > joystickRadius) {
             dx = dx / length * joystickRadius;
@@ -357,9 +417,9 @@ public class MainGame extends ApplicationAdapter {
         float pitchRad = MathUtils.degreesToRadians * pitch;
 
         camera.direction.set(
-                (float)Math.sin(yawRad) * (float)Math.cos(pitchRad),
-                (float)Math.sin(pitchRad),
-                -(float)Math.cos(yawRad) * (float)Math.cos(pitchRad)
+                (float) Math.sin(yawRad) * (float) Math.cos(pitchRad),
+                (float) Math.sin(pitchRad),
+                -(float) Math.cos(yawRad) * (float) Math.cos(pitchRad)
         ).nor();
 
         camera.up.set(Vector3.Y);
@@ -377,11 +437,11 @@ public class MainGame extends ApplicationAdapter {
         float yawRad = MathUtils.degreesToRadians * yaw;
 
         movement.set(
-                (float)Math.sin(yawRad) * forward +
-                        (float)Math.cos(yawRad) * sideways,
+                (float) Math.sin(yawRad) * forward +
+                        (float) Math.cos(yawRad) * sideways,
                 0f,
-                -(float)Math.cos(yawRad) * forward +
-                        (float)Math.sin(yawRad) * sideways
+                -(float) Math.cos(yawRad) * forward +
+                        (float) Math.sin(yawRad) * sideways
         );
 
         if (movement.len2() > 1f) {
@@ -392,7 +452,6 @@ public class MainGame extends ApplicationAdapter {
         camera.position.z += movement.z * speed * delta;
 
         verticalVelocity -= GRAVITY * delta;
-
         camera.position.y += verticalVelocity * delta;
 
         if (camera.position.y <= PLAYER_EYE_HEIGHT) {
@@ -406,7 +465,7 @@ public class MainGame extends ApplicationAdapter {
         camera.update();
     }
 
-    // PIXEL-STYLE CHERRY BLOSSOM LEAVES
+    // PINK PIXEL LEAF TEXTURE - NO YELLOW OR WHITE
 
     private void createLeafTexture() {
 
@@ -468,23 +527,19 @@ public class MainGame extends ApplicationAdapter {
 
         pixmap.dispose();
 
-        Material leafMaterial = new Material(
+        Material material = new Material(
                 TextureAttribute.createDiffuse(leafTexture),
                 ColorAttribute.createDiffuse(Color.WHITE)
         );
 
         leafModel = builder.createBox(
-                0.85f,
-                0.85f,
-                0.85f,
-                leafMaterial,
+                0.85f, 0.85f, 0.85f,
+                material,
                 LEAF_ATTRIBUTES
         );
 
         models.add(leafModel);
     }
-
-    // VOXEL GROUND
 
     private void createGround() {
 
@@ -497,8 +552,6 @@ public class MainGame extends ApplicationAdapter {
         addBox(0, -2, 0, 32, 1, 32,
                 new Color(0.24f, 0.16f, 0.11f, 1f));
     }
-
-    // REUSABLE VOXEL CUBE
 
     private void addBox(
             float x, float y, float z,
@@ -518,9 +571,7 @@ public class MainGame extends ApplicationAdapter {
             );
 
             model = builder.createBox(
-                    width,
-                    height,
-                    depth,
+                    width, height, depth,
                     material,
                     ATTRIBUTES
             );
@@ -531,19 +582,17 @@ public class MainGame extends ApplicationAdapter {
 
         ModelInstance instance = new ModelInstance(model);
         instance.transform.setToTranslation(x, y, z);
+
         instances.add(instance);
     }
-
-    // TEXTURED VOXEL LEAF
 
     private void addLeaf(float x, float y, float z) {
 
         ModelInstance leaf = new ModelInstance(leafModel);
         leaf.transform.setToTranslation(x, y, z);
+
         instances.add(leaf);
     }
-
-    // DENSE LEAF CLUSTER
 
     private void createLeafCluster(
             float centerX,
@@ -555,8 +604,7 @@ public class MainGame extends ApplicationAdapter {
             for (int y = -1; y <= 1; y++) {
                 for (int z = -2; z <= 2; z++) {
 
-                    float distance =
-                            x * x + y * y + z * z;
+                    float distance = x * x + y * y + z * z;
 
                     if (distance > 7) {
                         continue;
@@ -572,8 +620,7 @@ public class MainGame extends ApplicationAdapter {
         }
     }
 
-    // CHERRY BLOSSOM VOXEL TREE
-    // ORIGINAL TREE GEOMETRY PRESERVED
+    // ORIGINAL CHERRY BLOSSOM TREE GEOMETRY
 
     private void createCherryBlossomTree() {
 
@@ -653,26 +700,14 @@ public class MainGame extends ApplicationAdapter {
         createFlower(-2.0f, 8.0f, -1.0f);
     }
 
-    // FIVE PINK PETALS + GOLDEN YELLOW CENTER + POLLEN
+    private void createFlower(float x, float y, float z) {
 
-    private void createFlower(
-            float x, float y, float z
-    ) {
+        Color pink = new Color(0.96f, 0.48f, 0.66f, 1f);
+        Color lightPink = new Color(1f, 0.76f, 0.84f, 1f);
+        Color palePink = new Color(1f, 0.89f, 0.93f, 1f);
 
-        Color pink =
-                new Color(0.96f, 0.48f, 0.66f, 1f);
-
-        Color lightPink =
-                new Color(1.00f, 0.76f, 0.84f, 1f);
-
-        Color palePink =
-                new Color(1.00f, 0.89f, 0.93f, 1f);
-
-        Color gold =
-                new Color(1.00f, 0.65f, 0.02f, 1f);
-
-        Color yellow =
-                new Color(1.00f, 0.88f, 0.16f, 1f);
+        Color gold = new Color(1f, 0.65f, 0.02f, 1f);
+        Color yellow = new Color(1f, 0.88f, 0.16f, 1f);
 
         addBox(x - 0.24f, y, z,
                 0.24f, 0.24f, 0.13f, pink);
@@ -702,30 +737,17 @@ public class MainGame extends ApplicationAdapter {
                 0.045f, 0.045f, 0.045f, yellow);
     }
 
-    // VOXEL HUMAN CHARACTER
-
     private void createHuman() {
 
         float x = 8f;
         float z = 0f;
 
-        Color skin =
-                new Color(0.75f, 0.49f, 0.32f, 1f);
-
-        Color shirt =
-                new Color(0.18f, 0.34f, 0.58f, 1f);
-
-        Color pants =
-                new Color(0.16f, 0.18f, 0.22f, 1f);
-
-        Color shoes =
-                new Color(0.10f, 0.08f, 0.07f, 1f);
-
-        Color hair =
-                new Color(0.12f, 0.07f, 0.04f, 1f);
-
-        Color eyes =
-                new Color(0.04f, 0.03f, 0.02f, 1f);
+        Color skin = new Color(0.75f, 0.49f, 0.32f, 1f);
+        Color shirt = new Color(0.18f, 0.34f, 0.58f, 1f);
+        Color pants = new Color(0.16f, 0.18f, 0.22f, 1f);
+        Color shoes = new Color(0.10f, 0.08f, 0.07f, 1f);
+        Color hair = new Color(0.12f, 0.07f, 0.04f, 1f);
+        Color eyes = new Color(0.04f, 0.03f, 0.02f, 1f);
 
         addBox(x - 0.24f, 1.15f, z,
                 0.38f, 1.2f, 0.42f, pants);
@@ -767,7 +789,7 @@ public class MainGame extends ApplicationAdapter {
                 0.09f, 0.10f, 0.06f, eyes);
     }
 
-    // BLOCK TARGET PICKING
+    // TARGET PICKING
 
     private ModelInstance findTarget() {
 
@@ -788,11 +810,9 @@ public class MainGame extends ApplicationAdapter {
                     ray, bounds, rayHit
             )) {
 
-                float distance =
-                        camera.position.dst(rayHit);
+                float distance = camera.position.dst(rayHit);
 
                 if (distance < nearestDistance) {
-
                     nearestDistance = distance;
                     nearest = instance;
                 }
@@ -800,6 +820,23 @@ public class MainGame extends ApplicationAdapter {
         }
 
         return nearest;
+    }
+
+    // HOLD TO BREAK
+
+    private void updateBreaking(float delta) {
+
+        if (breakPointer == -1) {
+            breakTimer = 0f;
+            return;
+        }
+
+        breakTimer += delta;
+
+        if (breakTimer >= 0.65f) {
+            breakTarget();
+            breakTimer = 0f;
+        }
     }
 
     private void breakTarget() {
@@ -811,7 +848,13 @@ public class MainGame extends ApplicationAdapter {
         }
     }
 
+    // PLACE BLOCK
+
     private void placeBlock() {
+
+        if (itemCounts[selectedSlot] <= 0) {
+            return;
+        }
 
         Ray ray = camera.getPickRay(
                 Gdx.graphics.getWidth() / 2f,
@@ -874,16 +917,62 @@ public class MainGame extends ApplicationAdapter {
         position.y = Math.round(position.y * 2f) / 2f;
         position.z = Math.round(position.z * 2f) / 2f;
 
+        Color blockColor = getSelectedBlockColor();
+
         addBox(
                 position.x,
                 position.y,
                 position.z,
                 0.85f, 0.85f, 0.85f,
-                new Color(0.30f, 0.42f, 0.23f, 1f)
+                blockColor
         );
+
+        itemCounts[selectedSlot]--;
     }
 
-    // MOBILE CONTROL DISPLAY
+    private Color getSelectedBlockColor() {
+
+        switch (selectedSlot) {
+
+            case 0:
+                return new Color(0.30f, 0.42f, 0.23f, 1f);
+
+            case 1:
+                return new Color(0.35f, 0.24f, 0.15f, 1f);
+
+            case 2:
+                return new Color(0.45f, 0.45f, 0.45f, 1f);
+
+            case 3:
+                return new Color(0.36f, 0.19f, 0.09f, 1f);
+
+            default:
+                return new Color(0.72f, 0.23f, 0.40f, 1f);
+        }
+    }
+
+    // HOTBAR
+
+    private boolean insideHotbar(float x, float y) {
+
+        float width = Gdx.graphics.getWidth();
+        float startX = width / 2f - 150f;
+
+        return y < 85f &&
+                x >= startX &&
+                x <= startX + 300f;
+    }
+
+    private void selectHotbar(float x) {
+
+        float startX = Gdx.graphics.getWidth() / 2f - 150f;
+
+        int slot = (int) ((x - startX) / 60f);
+
+        selectedSlot = MathUtils.clamp(slot, 0, 4);
+    }
+
+    // MOBILE HUD
 
     private void drawControls() {
 
@@ -891,21 +980,22 @@ public class MainGame extends ApplicationAdapter {
         float height = Gdx.graphics.getHeight();
 
         Gdx.gl.glDisable(GL20.GL_DEPTH_TEST);
+
         Gdx.gl.glEnable(GL20.GL_BLEND);
+
         Gdx.gl.glBlendFunc(
                 GL20.GL_SRC_ALPHA,
                 GL20.GL_ONE_MINUS_SRC_ALPHA
         );
 
         shapes.setProjectionMatrix(
-                new Matrix4().setToOrtho2D(
-                        0, 0, width, height
-                )
+                new Matrix4().setToOrtho2D(0, 0, width, height)
         );
 
         shapes.begin(ShapeRenderer.ShapeType.Filled);
 
         shapes.setColor(0.08f, 0.08f, 0.08f, 0.42f);
+
         shapes.circle(
                 joystickCenterX,
                 joystickCenterY,
@@ -913,6 +1003,7 @@ public class MainGame extends ApplicationAdapter {
         );
 
         shapes.setColor(0.65f, 0.65f, 0.65f, 0.65f);
+
         shapes.circle(
                 joystickCenterX + joystickX * joystickRadius,
                 joystickCenterY + joystickY * joystickRadius,
@@ -921,30 +1012,72 @@ public class MainGame extends ApplicationAdapter {
 
         drawButtonCircle(jumpX(), jumpY(), 43f);
         drawButtonCircle(sprintX(), sprintY(), 38f);
-        drawButtonCircle(breakX(), breakY(), 40f);
         drawButtonCircle(placeX(), placeY(), 40f);
+        drawButtonCircle(inventoryX(), inventoryY(), 34f);
+
+        // HOTBAR BACKGROUND
+        shapes.setColor(0.04f, 0.04f, 0.04f, 0.65f);
+
+        shapes.rect(width / 2f - 150f, 12f, 300f, 58f);
+
+        // SELECTED HOTBAR SLOT
+        shapes.setColor(1f, 1f, 1f, 0.85f);
+
+        shapes.rect(
+                width / 2f - 150f + selectedSlot * 60f,
+                12f,
+                60f,
+                58f
+        );
+
+        // INVENTORY PANEL
+        if (inventoryOpen) {
+
+            shapes.setColor(0.04f, 0.04f, 0.04f, 0.90f);
+
+            shapes.rect(
+                    width / 2f - 145f,
+                    height / 2f - 115f,
+                    290f,
+                    230f
+            );
+
+            shapes.setColor(0.55f, 0.55f, 0.55f, 0.8f);
+
+            for (int i = 0; i < 5; i++) {
+                shapes.rect(
+                        width / 2f - 130f + i * 53f,
+                        height / 2f + 15f,
+                        48f,
+                        48f
+                );
+            }
+        }
 
         shapes.end();
 
+        // CROSSHAIR
         shapes.begin(ShapeRenderer.ShapeType.Line);
 
-        shapes.setColor(1f, 1f, 1f, 0.85f);
+        shapes.setColor(1f, 1f, 1f, 0.9f);
 
         float centerX = width / 2f;
         float centerY = height / 2f;
 
-        shapes.line(centerX - 10, centerY,
-                centerX + 10, centerY);
+        shapes.line(
+                centerX - 10, centerY,
+                centerX + 10, centerY
+        );
 
-        shapes.line(centerX, centerY - 10,
-                centerX, centerY + 10);
+        shapes.line(
+                centerX, centerY - 10,
+                centerX, centerY + 10
+        );
 
         shapes.end();
 
         spriteBatch.setProjectionMatrix(
-                new Matrix4().setToOrtho2D(
-                        0, 0, width, height
-                )
+                new Matrix4().setToOrtho2D(0, 0, width, height)
         );
 
         spriteBatch.begin();
@@ -962,14 +1095,65 @@ public class MainGame extends ApplicationAdapter {
         );
 
         font.draw(
-                spriteBatch, "BREAK",
-                breakX() - 27f, breakY() + 5f
-        );
-
-        font.draw(
                 spriteBatch, "PLACE",
                 placeX() - 25f, placeY() + 5f
         );
+
+        font.draw(
+                spriteBatch, "BAG",
+                inventoryX() - 14f, inventoryY() + 5f
+        );
+
+        for (int i = 0; i < 5; i++) {
+
+            font.draw(
+                    spriteBatch,
+                    hotbarItems[i],
+                    width / 2f - 148f + i * 60f,
+                    48f
+            );
+
+            font.draw(
+                    spriteBatch,
+                    String.valueOf(itemCounts[i]),
+                    width / 2f - 145f + i * 60f,
+                    25f
+            );
+        }
+
+        if (inventoryOpen) {
+
+            font.draw(
+                    spriteBatch,
+                    "INVENTORY",
+                    width / 2f - 60f,
+                    height / 2f + 95f
+            );
+
+            for (int i = 0; i < 5; i++) {
+
+                font.draw(
+                        spriteBatch,
+                        hotbarItems[i],
+                        width / 2f - 128f + i * 53f,
+                        height / 2f + 35f
+                );
+
+                font.draw(
+                        spriteBatch,
+                        String.valueOf(itemCounts[i]),
+                        width / 2f - 128f + i * 53f,
+                        height / 2f - 5f
+                );
+            }
+
+            font.draw(
+                    spriteBatch,
+                    "Tap screen to close",
+                    width / 2f - 75f,
+                    height / 2f - 75f
+            );
+        }
 
         spriteBatch.end();
 
@@ -994,6 +1178,7 @@ public class MainGame extends ApplicationAdapter {
         float delta = Gdx.graphics.getDeltaTime();
 
         updatePlayer(delta);
+        updateBreaking(delta);
 
         Gdx.gl.glViewport(
                 0, 0,
@@ -1066,4 +1251,4 @@ public class MainGame extends ApplicationAdapter {
         models.clear();
         modelCache.clear();
     }
-}
+    }

@@ -2,41 +2,69 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Block World Survival</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BLOCK WORLD SURVIVAL 3D</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial}
-#hud{position:fixed;inset:0;pointer-events:none;color:white}
-#title{position:absolute;top:10px;width:100%;text-align:center;font-weight:bold;font-size:22px;text-shadow:2px 2px #333}
-#stats{position:absolute;top:45px;left:12px;text-shadow:1px 1px #333}
-#joystick{position:absolute;bottom:35px;left:25px;width:125px;height:125px;border-radius:50%;background:#ffffff44;border:3px solid white;pointer-events:auto;touch-action:none}
-#stick{position:absolute;left:35px;top:35px;width:48px;height:48px;border-radius:50%;background:#fff9}
-#buttons{position:absolute;right:15px;bottom:22px;display:grid;grid-template-columns:65px 65px;gap:9px;pointer-events:auto}
-button{height:55px;border:2px solid white;border-radius:12px;background:#333b;color:white;font-weight:bold;touch-action:none}
-#jump{position:absolute;right:25px;bottom:160px;width:65px;pointer-events:auto}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:none}
+#hud{position:fixed;inset:0;color:white;pointer-events:none;text-shadow:1px 2px 3px #222}
+#title{position:absolute;top:9px;width:100%;text-align:center;font-size:21px;font-weight:bold}
+#stats{position:absolute;top:40px;left:10px;font-size:14px}
+#joystick{position:absolute;bottom:25px;left:20px;width:120px;height:120px;border:3px solid #fff9;border-radius:50%;background:#ffffff33;pointer-events:auto;touch-action:none}
+#stick{position:absolute;width:48px;height:48px;left:33px;top:33px;border-radius:50%;background:#ffffffbb}
+#buttons{position:absolute;right:12px;bottom:20px;display:grid;grid-template-columns:67px 67px;gap:7px;pointer-events:auto}
+button{border:2px solid white;border-radius:10px;background:#263b31dd;color:white;font-weight:bold;font-size:12px;min-height:48px;touch-action:manipulation}
+button:active{background:#729b55}
+#jump{position:absolute;right:24px;bottom:155px;width:68px;pointer-events:auto}
+#menuButtons{position:absolute;top:75px;right:10px;display:flex;gap:5px;pointer-events:auto}
+#menuButtons button{min-height:36px;padding:5px 9px}
+#hotbar{position:absolute;bottom:155px;left:50%;transform:translateX(-50%);display:flex;gap:3px;pointer-events:auto}
+.slot{width:47px;height:48px;border:2px solid #ddd;background:#222b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;border-radius:5px}
+.slot.selected{border:3px solid #ffeb54;background:#555c}
+.slot small{font-size:9px}
+#panel{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,92vw);max-height:75vh;overflow:auto;background:#463c30f5;border:3px solid #d2b48c;border-radius:12px;padding:12px;pointer-events:auto;text-shadow:none}
+#panel h3{text-align:center;margin:4px;color:white}
+#panel button{width:100%;margin:4px 0;padding:8px}
+#items{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
+.item{background:#ffffff20;border:1px solid #aaa;padding:8px;color:white;font-size:12px;border-radius:5px}
+#craftGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:10px auto;width:180px}
+.craftSlot{height:48px;background:#ffffff22;border:2px solid #aaa;display:grid;place-items:center;color:white}
+#message{position:absolute;top:115px;width:100%;text-align:center;font-weight:bold;font-size:14px}
 </style>
 </head>
 <body>
+
 <div id="hud">
-<div id="title">BLOCK WORLD SURVIVAL</div>
-<div id="stats">❤️ 100　🍗 100</div>
-<div id="joystick"><div id="stick"></div></div>
-<div id="buttons">
-<button id="attack">ATTACK</button>
-<button id="place">PLACE</button>
-<button id="break">BREAK</button>
-<button id="look">LOOK</button>
-</div>
-<button id="jump">JUMP</button>
+ <div id="title">BLOCK WORLD SURVIVAL 3D</div>
+ <div id="stats">❤️ 100　🍗 100</div>
+ <div id="message"></div>
+
+ <div id="menuButtons">
+  <button id="inventoryBtn">🎒 BAG</button>
+  <button id="craftBtn">🔨 CRAFT</button>
+ </div>
+
+ <div id="hotbar"></div>
+
+ <div id="joystick"><div id="stick"></div></div>
+
+ <div id="buttons">
+  <button id="attack">ATTACK</button>
+  <button id="place">PLACE</button>
+  <button id="break">BREAK</button>
+  <button id="interact">INTERACT</button>
+ </div>
+ <button id="jump">JUMP</button>
+
+ <div id="panel">
+  <h3 id="panelTitle">INVENTORY</h3>
+  <div id="panelContent"></div>
+  <button id="closePanel">CLOSE</button>
+ </div>
 </div>
 
 <script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
- }
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
 </script>
 
 <script type="module">
@@ -44,33 +72,50 @@ import * as THREE from "three";
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,18,55);
+scene.fog=new THREE.Fog(0x87ceeb,22,65);
 
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,100);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,100);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x52633b,2));
-const sun=new THREE.DirectionalLight(0xffffff,2);
+const sun=new THREE.DirectionalLight(0xffffff,1.8);
 sun.position.set(10,20,10);
 scene.add(sun);
 
-const grass=new THREE.MeshLambertMaterial({color:0x55aa35});
-const dirt=new THREE.MeshLambertMaterial({color:0x80502b});
-const stone=new THREE.MeshLambertMaterial({color:0x888888});
-const pink=new THREE.MeshLambertMaterial({color:0xff8fcf});
-const green=new THREE.MeshLambertMaterial({color:0x258b36});
+const materials={
+ Grass:new THREE.MeshLambertMaterial({color:0x55aa35}),
+ Dirt:new THREE.MeshLambertMaterial({color:0x80502b}),
+ Stone:new THREE.MeshLambertMaterial({color:0x888888}),
+ Wood:new THREE.MeshLambertMaterial({color:0x79502c}),
+ Leaves:new THREE.MeshLambertMaterial({color:0x258b36}),
+ Flower:new THREE.MeshLambertMaterial({color:0xff8fcf}),
+ Planks:new THREE.MeshLambertMaterial({color:0xb77b42}),
+ Stick:new THREE.MeshLambertMaterial({color:0x98622f}),
+ Glass:new THREE.MeshLambertMaterial({color:0x9deaff,transparent:true,opacity:.45}),
+ CraftingTable:new THREE.MeshLambertMaterial({color:0x9b6335}),
+ Chest:new THREE.MeshLambertMaterial({color:0xb77b35}),
+ Furnace:new THREE.MeshLambertMaterial({color:0x555555}),
+ WoodenDoor:new THREE.MeshLambertMaterial({color:0x98602e}),
+ IronDoor:new THREE.MeshLambertMaterial({color:0xb8c0c8}),
+ IronIngot:new THREE.MeshLambertMaterial({color:0xc4cbd0}),
+ Diamond:new THREE.MeshLambertMaterial({color:0x36e4df}),
+ Torch:new THREE.MeshLambertMaterial({color:0xffbb30})
+};
 
 const cube=new THREE.BoxGeometry(1,1,1);
 const blocks=[];
+const doors=[];
+const special=[];
 const raycaster=new THREE.Raycaster();
 const center=new THREE.Vector2(0,0);
 
-function addBlock(x,y,z,material){
- const mesh=new THREE.Mesh(cube,material);
- mesh.position.set(x,y,z);
+function addBlock(x,y,z,type="Grass"){
+ const mesh=new THREE.Mesh(cube,materials[type]||materials.Grass);
+ mesh.position.set(Math.round(x),Math.round(y),Math.round(z));
+ mesh.userData.type=type;
  scene.add(mesh);
  blocks.push(mesh);
  return mesh;
@@ -78,13 +123,14 @@ function addBlock(x,y,z,material){
 
 for(let x=-12;x<=12;x++){
  for(let z=-12;z<=12;z++){
-  addBlock(x,-1,z,dirt);
-  addBlock(x,0,z,grass);
+  addBlock(x,-1,z,"Dirt");
+  addBlock(x,0,z,"Grass");
  }
 }
 
-function tree(x,z,leaf){
- for(let y=1;y<=3;y++) addBlock(x,y,z,dirt);
+function tree(x,z,type){
+ for(let y=1;y<=3;y++)addBlock(x,y,z,"Wood");
+ const leaf=type==="pink"?"Flower":"Leaves";
  for(let dx=-2;dx<=2;dx++){
   for(let dz=-2;dz<=2;dz++){
    for(let dy=3;dy<=5;dy++){
@@ -94,37 +140,72 @@ function tree(x,z,leaf){
   }
  }
 }
-tree(-5,-4,green);
-tree(5,-5,pink);
-tree(7,6,green);
-tree(-7,7,pink);
+tree(-5,-4,"green");
+tree(5,-5,"pink");
+tree(7,6,"green");
+tree(-7,7,"pink");
+tree(10,-10,"pink");
+tree(-10,-10,"green");
 
 const player=new THREE.Object3D();
 player.position.set(0,1,5);
 scene.add(player);
-
-camera.position.set(0,2,5);
 player.add(camera);
 camera.position.set(0,1.5,0);
 
-let yaw=0,pitch=0;
-let moveX=0,moveY=0;
-let velocityY=0;
-let grounded=true;
+let yaw=0,pitch=0,moveX=0,moveY=0;
+let velocityY=0,grounded=true;
+let health=100,hunger=100;
+
+const inventory={
+ Grass:20,Dirt:20,Stone:10,Wood:5,Flower:5,
+ Planks:0,Stick:0,Glass:0,CraftingTable:0,
+ Chest:0,Furnace:0,WoodenDoor:0,IronDoor:0,
+ IronIngot:0,Diamond:0,Torch:0,
+ WoodenPickaxe:0,StonePickaxe:0,IronPickaxe:0,DiamondPickaxe:0
+};
+
+const hotbar=["Grass","Dirt","Stone","Wood","Planks","Glass","WoodenDoor","Torch"];
+let selected=0;
+
+function say(text){
+ const el=document.getElementById("message");
+ el.textContent=text;
+ setTimeout(()=>{if(el.textContent===text)el.textContent="";},2200);
+}
+
+function updateStats(){
+ document.getElementById("stats").textContent=
+ "❤️ "+health+"　🍗 "+hunger;
+}
+
+function updateHotbar(){
+ const bar=document.getElementById("hotbar");
+ bar.innerHTML="";
+ hotbar.forEach((name,i)=>{
+  const div=document.createElement("div");
+  div.className="slot"+(selected===i?" selected":"");
+  div.innerHTML=name+"<small>"+(inventory[name]||0)+"</small>";
+  div.onclick=()=>{selected=i;updateHotbar();};
+  bar.appendChild(div);
+ });
+}
+updateHotbar();
 
 function look(dx,dy){
- yaw-=dx*0.004;
- pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*0.004));
+ yaw-=dx*.004;
+ pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*.004));
  player.rotation.y=yaw;
  camera.rotation.x=pitch;
 }
 
 let looking=false,lastX=0,lastY=0;
 renderer.domElement.addEventListener("pointerdown",e=>{
- looking=true;lastX=e.clientX;lastY=e.clientY;
+ looking=true;
+ lastX=e.clientX;lastY=e.clientY;
 });
 window.addEventListener("pointerup",()=>looking=false);
-window.addEventListener("pointermove",e=>{
+renderer.domElement.addEventListener("pointermove",e=>{
  if(!looking)return;
  look(e.clientX-lastX,e.clientY-lastY);
  lastX=e.clientX;lastY=e.clientY;
@@ -132,8 +213,15 @@ window.addEventListener("pointermove",e=>{
 
 const joystick=document.getElementById("joystick");
 const stick=document.getElementById("stick");
+
+joystick.addEventListener("pointerdown",e=>{
+ joystick.setPointerCapture(e.pointerId);
+ moveJoystick(e);
+});
 joystick.addEventListener("pointermove",e=>{
- if(!e.buttons)return;
+ if(joystick.hasPointerCapture(e.pointerId))moveJoystick(e);
+});
+function moveJoystick(e){
  const r=joystick.getBoundingClientRect();
  let x=e.clientX-(r.left+r.width/2);
  let y=e.clientY-(r.top+r.height/2);
@@ -141,9 +229,10 @@ joystick.addEventListener("pointermove",e=>{
  if(length>42){x*=42/length;y*=42/length;}
  stick.style.transform=`translate(${x}px,${y}px)`;
  moveX=x/42;moveY=y/42;
-});
+}
 function stopMove(){
- moveX=0;moveY=0;stick.style.transform="translate(0,0)";
+ moveX=0;moveY=0;
+ stick.style.transform="translate(0,0)";
 }
 joystick.addEventListener("pointerup",stopMove);
 joystick.addEventListener("pointercancel",stopMove);
@@ -157,43 +246,225 @@ function targetBlock(){
  return raycaster.intersectObjects(blocks,false)[0];
 }
 
-let breaking=false;
+function giveItem(name,count=1){
+ inventory[name]=(inventory[name]||0)+count;
+ updateHotbar();
+}
+
 let breakTimer=null;
 const breakButton=document.getElementById("break");
+
 breakButton.addEventListener("pointerdown",()=>{
- breaking=true;
  breakTimer=setInterval(()=>{
   const hit=targetBlock();
-  if(hit && hit.distance<6){
-   scene.remove(hit.object);
-   blocks.splice(blocks.indexOf(hit.object),1);
+  if(hit&&hit.distance<6){
+   const obj=hit.object;
+   const type=obj.userData.type||"Grass";
+   if(obj.userData.special){
+    say("Special block");
+    return;
+   }
+   scene.remove(obj);
+   blocks.splice(blocks.indexOf(obj),1);
+   giveItem(type);
+   say("Collected "+type);
   }
- },500);
+ },450);
 });
-function stopBreak(){
- breaking=false;
- clearInterval(breakTimer);
-}
+function stopBreak(){clearInterval(breakTimer);}
 breakButton.addEventListener("pointerup",stopBreak);
 breakButton.addEventListener("pointerleave",stopBreak);
 breakButton.addEventListener("pointercancel",stopBreak);
 
-document.getElementById("place").onclick=()=>{
- const hit=targetBlock();
- if(hit && hit.distance<6){
-  const p=hit.object.position.clone().add(hit.face.normal);
-  addBlock(Math.round(p.x),Math.round(p.y),Math.round(p.z),grass);
+function placeSelected(){
+ const type=hotbar[selected];
+ if(!inventory[type]||inventory[type]<=0){
+  say("Not enough "+type);
+  return;
  }
-};
+ const hit=targetBlock();
+ if(!hit||hit.distance>6)return;
+
+ const p=hit.object.position.clone().add(hit.face.normal);
+ const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);
+
+ if(type==="WoodenDoor"||type==="IronDoor"){
+  createDoor(x,y,z,type);
+ }else if(type==="Chest"||type==="Furnace"||type==="CraftingTable"){
+  const obj=addBlock(x,y,z,type);
+  obj.userData.special=true;
+  special.push(obj);
+ }else{
+  addBlock(x,y,z,type);
+ }
+ inventory[type]--;
+ updateHotbar();
+}
+document.getElementById("place").onclick=placeSelected;
+
+function createDoor(x,y,z,type){
+ const group=new THREE.Group();
+ group.position.set(x,y,z);
+ const pivot=new THREE.Group();
+ group.add(pivot);
+ const door=new THREE.Mesh(
+  new THREE.BoxGeometry(.12,2,.9),
+  materials[type]
+ );
+ door.position.set(0,1,.45);
+ pivot.add(door);
+ group.userData.pivot=pivot;
+ group.userData.open=false;
+ group.userData.type=type;
+ group.userData.door=true;
+ scene.add(group);
+ doors.push(group);
+}
+
+function interact(){
+ let nearest=null,best=3;
+ for(const door of doors){
+  const d=door.position.distanceTo(player.position);
+  if(d<best){best=d;nearest=door;}
+ }
+ if(nearest){
+  nearest.userData.open=!nearest.userData.open;
+  nearest.userData.pivot.rotation.y=nearest.userData.open?Math.PI/2:0;
+  say(nearest.userData.open?"Door opened":"Door closed");
+  return;
+ }
+
+ let obj=null;
+ for(const item of special){
+  const d=item.position.distanceTo(player.position);
+  if(d<3){obj=item;break;}
+ }
+ if(!obj){say("Nothing nearby");return;}
+
+ if(obj.userData.type==="CraftingTable"){
+  openCraft();
+ }else if(obj.userData.type==="Chest"){
+  openChest();
+ }else if(obj.userData.type==="Furnace"){
+  openFurnace();
+ }
+}
+document.getElementById("interact").onclick=interact;
 
 document.getElementById("attack").onclick=()=>{
- console.log("Attack!");
+ say("Attack!");
 };
+
+const panel=document.getElementById("panel");
+const panelTitle=document.getElementById("panelTitle");
+const panelContent=document.getElementById("panelContent");
+
+function showPanel(title){
+ panelTitle.textContent=title;
+ panel.style.display="block";
+}
+function closePanel(){panel.style.display="none";}
+document.getElementById("closePanel").onclick=closePanel;
+
+function openInventory(){
+ showPanel("🎒 INVENTORY");
+ panelContent.innerHTML='<div id="items"></div>';
+ const items=document.getElementById("items");
+ Object.keys(inventory).forEach(name=>{
+  const div=document.createElement("div");
+  div.className="item";
+  div.textContent=name+" : "+inventory[name];
+  items.appendChild(div);
+ });
+}
+document.getElementById("inventoryBtn").onclick=openInventory;
+
+const recipes=[
+ {name:"Wooden Planks",input:{Wood:1},output:{Planks:4}},
+ {name:"Sticks",input:{Planks:2},output:{Stick:4}},
+ {name:"Crafting Table",input:{Planks:4},output:{CraftingTable:1}},
+ {name:"Chest",input:{Planks:8},output:{Chest:1}},
+ {name:"Wooden Door",input:{Planks:6},output:{WoodenDoor:1}},
+ {name:"Iron Door",input:{IronIngot:6},output:{IronDoor:1}},
+ {name:"Furnace",input:{Stone:8},output:{Furnace:1}},
+ {name:"Glass",input:{Stone:2},output:{Glass:2}},
+ {name:"Torch",input:{Stick:1,Planks:1},output:{Torch:4}},
+ {name:"Wooden Pickaxe",input:{Planks:3,Stick:2},output:{WoodenPickaxe:1}},
+ {name:"Stone Pickaxe",input:{Stone:3,Stick:2},output:{StonePickaxe:1}},
+ {name:"Iron Pickaxe",input:{IronIngot:3,Stick:2},output:{IronPickaxe:1}},
+ {name:"Diamond Pickaxe",input:{Diamond:3,Stick:2},output:{DiamondPickaxe:1}}
+];
+
+function canCraft(recipe){
+ return Object.entries(recipe.input).every(([name,n])=>(inventory[name]||0)>=n);
+}
+function craft(recipe){
+ if(!canCraft(recipe)){say("Not enough materials");return;}
+ for(const [name,n] of Object.entries(recipe.input))inventory[name]-=n;
+ for(const [name,n] of Object.entries(recipe.output))giveItem(name,n);
+ say("Crafted "+recipe.name);
+ openCraft();
+}
+
+function openCraft(){
+ showPanel("🔨 CRAFTING TABLE");
+ panelContent.innerHTML=`
+ <p style="color:white;text-align:center">3 × 3 CRAFTING GRID</p>
+ <div id="craftGrid">
+ ${Array(9).fill('<div class="craftSlot">□</div>').join("")}
+ </div>
+ <p style="color:white;text-align:center">RECIPE BOOK</p>
+ <div id="recipes"></div>`;
+ const list=document.getElementById("recipes");
+ recipes.forEach(recipe=>{
+  const b=document.createElement("button");
+  b.textContent=recipe.name+" → "+Object.entries(recipe.output).map(([n,c])=>n+" x"+c).join("");
+  b.onclick=()=>craft(recipe);
+  if(!canCraft(recipe))b.style.opacity=".45";
+  list.appendChild(b);
+ });
+}
+
+document.getElementById("craftBtn").onclick=openCraft;
+
+function openChest(){
+ showPanel("📦 CHEST STORAGE");
+ panelContent.innerHTML="<p style='color:white'>Chest storage</p>";
+ const items=document.createElement("div");
+ items.id="items";
+ panelContent.appendChild(items);
+ Object.keys(inventory).forEach(name=>{
+  const div=document.createElement("div");
+  div.className="item";
+  div.textContent=name+" : "+inventory[name];
+  items.appendChild(div);
+ });
+ const close=document.createElement("button");
+ close.textContent="CLOSE STORAGE";
+ close.onclick=closePanel;
+ panelContent.appendChild(close);
+}
+
+function openFurnace(){
+ showPanel("🔥 FURNACE");
+ panelContent.innerHTML=`
+ <p style="color:white;text-align:center">SMELTING</p>
+ <button id="smelt">SMELT IRON ORE (DEMO)</button>
+ <p style="color:white;font-size:12px">A simple furnace demonstration.</p>`;
+ document.getElementById("smelt").onclick=()=>{
+  if(inventory.Stone>0){
+   inventory.Stone--;
+   giveItem("IronIngot",1);
+   say("You made an Iron Ingot!");
+   openFurnace();
+  }else say("Need Stone first");
+ };
+}
 
 let previous=performance.now();
 function animate(now){
  requestAnimationFrame(animate);
- const dt=Math.min((now-previous)/1000,0.05);
+ const dt=Math.min((now-previous)/1000,.05);
  previous=now;
 
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
@@ -208,15 +479,27 @@ function animate(now){
   velocityY=0;
   grounded=true;
  }
+
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-12,12);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-12,12);
+
  renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
+
+setInterval(()=>{
+ if(hunger>0)hunger=Math.max(0,hunger-1);
+ else health=Math.max(0,health-1);
+ updateStats();
+},12000);
 
 window.addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
+updateStats();
+say("Welcome to Block World Survival!");
 </script>
 </body>
 </html>

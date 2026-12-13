@@ -6,12 +6,14 @@
 <title>BLOCK WORLD SURVIVAL 3D</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8bd5ff;font-family:Arial;touch-action:none}
+canvas{display:block;touch-action:none}
 #hud{position:fixed;inset:0;color:white;pointer-events:none;text-shadow:1px 2px 3px #222}
 #title{position:absolute;top:9px;width:100%;text-align:center;font-size:21px;font-weight:bold}
 #stats{position:absolute;top:40px;left:10px;font-size:14px}
+#message{position:absolute;top:115px;width:100%;text-align:center;font-weight:bold;font-size:14px}
 #joystick{position:absolute;bottom:25px;left:20px;width:120px;height:120px;border:3px solid #fff9;border-radius:50%;background:#ffffff33;pointer-events:auto;touch-action:none}
-#stick{position:absolute;width:48px;height:48px;left:33px;top:33px;border-radius:50%;background:#ffffffbb}
+#stick{position:absolute;width:48px;height:48px;left:33px;top:33px;border-radius:50%;background:#ffffffcc}
 #buttons{position:absolute;right:12px;bottom:20px;display:grid;grid-template-columns:67px 67px;gap:7px;pointer-events:auto}
 button{border:2px solid white;border-radius:10px;background:#263b31dd;color:white;font-weight:bold;font-size:12px;min-height:48px;touch-action:manipulation}
 button:active{background:#729b55}
@@ -19,7 +21,7 @@ button:active{background:#729b55}
 #menuButtons{position:absolute;top:75px;right:10px;display:flex;gap:5px;pointer-events:auto}
 #menuButtons button{min-height:36px;padding:5px 9px}
 #hotbar{position:absolute;bottom:155px;left:50%;transform:translateX(-50%);display:flex;gap:3px;pointer-events:auto}
-.slot{width:47px;height:48px;border:2px solid #ddd;background:#222b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;border-radius:5px}
+.slot{width:47px;height:48px;border:2px solid #ddd;background:#222b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;border-radius:5px}
 .slot.selected{border:3px solid #ffeb54;background:#555c}
 .slot small{font-size:9px}
 #panel{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,92vw);max-height:75vh;overflow:auto;background:#463c30f5;border:3px solid #d2b48c;border-radius:12px;padding:12px;pointer-events:auto;text-shadow:none}
@@ -29,7 +31,6 @@ button:active{background:#729b55}
 .item{background:#ffffff20;border:1px solid #aaa;padding:8px;color:white;font-size:12px;border-radius:5px}
 #craftGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:10px auto;width:180px}
 .craftSlot{height:48px;background:#ffffff22;border:2px solid #aaa;display:grid;place-items:center;color:white}
-#message{position:absolute;top:115px;width:100%;text-align:center;font-weight:bold;font-size:14px}
 </style>
 </head>
 <body>
@@ -45,7 +46,6 @@ button:active{background:#729b55}
  </div>
 
  <div id="hotbar"></div>
-
  <div id="joystick"><div id="stick"></div></div>
 
  <div id="buttons">
@@ -71,33 +71,36 @@ button:active{background:#729b55}
 import * as THREE from "three";
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,22,65);
+scene.background=new THREE.Color(0x8bd5ff);
+scene.fog=new THREE.Fog(0x8bd5ff,30,85);
 
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,100);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,120);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x52633b,2));
-const sun=new THREE.DirectionalLight(0xffffff,1.8);
-sun.position.set(10,20,10);
+scene.add(new THREE.HemisphereLight(0xffffff,0x63834a,2.1));
+const sun=new THREE.DirectionalLight(0xfff4dc,2.4);
+sun.position.set(-12,25,12);
 scene.add(sun);
 
 const materials={
- Grass:new THREE.MeshLambertMaterial({color:0x55aa35}),
- Dirt:new THREE.MeshLambertMaterial({color:0x80502b}),
- Stone:new THREE.MeshLambertMaterial({color:0x888888}),
- Wood:new THREE.MeshLambertMaterial({color:0x79502c}),
- Leaves:new THREE.MeshLambertMaterial({color:0x258b36}),
- Flower:new THREE.MeshLambertMaterial({color:0xff8fcf}),
- Planks:new THREE.MeshLambertMaterial({color:0xb77b42}),
+ Grass:new THREE.MeshLambertMaterial({color:0x48b52e}),
+ Dirt:new THREE.MeshLambertMaterial({color:0x87502c}),
+ Stone:new THREE.MeshLambertMaterial({color:0x929da5}),
+ Wood:new THREE.MeshLambertMaterial({color:0x81502b}),
+ Leaves:new THREE.MeshLambertMaterial({color:0x159c35}),
+ Flower:new THREE.MeshLambertMaterial({color:0xff69bd}),
+ Planks:new THREE.MeshLambertMaterial({color:0xc58a4d}),
  Stick:new THREE.MeshLambertMaterial({color:0x98622f}),
  Glass:new THREE.MeshLambertMaterial({color:0x9deaff,transparent:true,opacity:.45}),
- CraftingTable:new THREE.MeshLambertMaterial({color:0x9b6335}),
- Chest:new THREE.MeshLambertMaterial({color:0xb77b35}),
- Furnace:new THREE.MeshLambertMaterial({color:0x555555}),
+ CraftingTable:new THREE.MeshLambertMaterial({color:0xa66a36}),
+ Chest:new THREE.MeshLambertMaterial({color:0xc28a36}),
+ Furnace:new THREE.MeshLambertMaterial({color:0x555b60}),
  WoodenDoor:new THREE.MeshLambertMaterial({color:0x98602e}),
  IronDoor:new THREE.MeshLambertMaterial({color:0xb8c0c8}),
  IronIngot:new THREE.MeshLambertMaterial({color:0xc4cbd0}),
@@ -106,9 +109,7 @@ const materials={
 };
 
 const cube=new THREE.BoxGeometry(1,1,1);
-const blocks=[];
-const doors=[];
-const special=[];
+const blocks=[],doors=[],special=[];
 const raycaster=new THREE.Raycaster();
 const center=new THREE.Vector2(0,0);
 
@@ -121,32 +122,55 @@ function addBlock(x,y,z,type="Grass"){
  return mesh;
 }
 
-for(let x=-12;x<=12;x++){
- for(let z=-12;z<=12;z++){
+/* WORLD */
+for(let x=-14;x<=14;x++){
+ for(let z=-14;z<=14;z++){
   addBlock(x,-1,z,"Dirt");
   addBlock(x,0,z,"Grass");
  }
 }
 
+/* VOXEL TREES: PURE GREEN OR PURE PINK */
 function tree(x,z,type){
- for(let y=1;y<=3;y++)addBlock(x,y,z,"Wood");
  const leaf=type==="pink"?"Flower":"Leaves";
+
+ for(let y=1;y<=4;y++)addBlock(x,y,z,"Wood");
+
+ const crown=[
+  [0,0,4],[0,0,5],[0,0,6],
+  [-1,0,4],[1,0,4],[0,-1,4],[0,1,4],
+  [-1,-1,4],[-1,1,4],[1,-1,4],[1,1,4],
+  [-2,0,4],[2,0,4],[0,-2,4],[0,2,4],
+  [-2,0,5],[2,0,5],[0,-2,5],[0,2,5],
+  [-1,-1,5],[-1,1,5],[1,-1,5],[1,1,5],
+  [-1,0,6],[1,0,6],[0,-1,6],[0,1,6],
+  [-1,0,3],[1,0,3],[0,-1,3],[0,1,3]
+ ];
+
+ crown.forEach(([dx,dz,dy])=>{
+  addBlock(x+dx,dy,z+dz,leaf);
+ });
+
+ // extra dense canopy cubes
  for(let dx=-2;dx<=2;dx++){
   for(let dz=-2;dz<=2;dz++){
-   for(let dy=3;dy<=5;dy++){
-    if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy-4)<=4)
-     addBlock(x+dx,dy,z+dz,leaf);
+   if(Math.abs(dx)+Math.abs(dz)<=3){
+    addBlock(x+dx,5,z+dz,leaf);
    }
   }
  }
 }
-tree(-5,-4,"green");
-tree(5,-5,"pink");
-tree(7,6,"green");
-tree(-7,7,"pink");
-tree(10,-10,"pink");
-tree(-10,-10,"green");
 
+tree(-7,-5,"green");
+tree(6,-7,"pink");
+tree(9,7,"green");
+tree(-9,8,"pink");
+tree(12,-11,"pink");
+tree(-12,-10,"green");
+tree(2,11,"green");
+tree(-3,-12,"pink");
+
+/* PLAYER */
 const player=new THREE.Object3D();
 player.position.set(0,1,5);
 scene.add(player);
@@ -155,7 +179,6 @@ camera.position.set(0,1.5,0);
 
 let yaw=0,pitch=0,moveX=0,moveY=0;
 let velocityY=0,grounded=true;
-let health=100,hunger=100;
 
 const inventory={
  Grass:20,Dirt:20,Stone:10,Wood:5,Flower:5,
@@ -173,12 +196,9 @@ function say(text){
  el.textContent=text;
  setTimeout(()=>{if(el.textContent===text)el.textContent="";},2200);
 }
-
 function updateStats(){
- document.getElementById("stats").textContent=
- "❤️ "+health+"　🍗 "+hunger;
+ document.getElementById("stats").textContent="❤️ "+health+"　🍗 "+hunger;
 }
-
 function updateHotbar(){
  const bar=document.getElementById("hotbar");
  bar.innerHTML="";
@@ -192,34 +212,41 @@ function updateHotbar(){
 }
 updateHotbar();
 
-function look(dx,dy){
- yaw-=dx*.004;
- pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*.004));
- player.rotation.y=yaw;
- camera.rotation.x=pitch;
-}
-
+/* SMOOTHER CAMERA SWIPE */
 let looking=false,lastX=0,lastY=0;
 renderer.domElement.addEventListener("pointerdown",e=>{
  looking=true;
- lastX=e.clientX;lastY=e.clientY;
+ lastX=e.clientX;
+ lastY=e.clientY;
+ renderer.domElement.setPointerCapture(e.pointerId);
 });
-window.addEventListener("pointerup",()=>looking=false);
 renderer.domElement.addEventListener("pointermove",e=>{
  if(!looking)return;
- look(e.clientX-lastX,e.clientY-lastY);
- lastX=e.clientX;lastY=e.clientY;
+ const dx=e.clientX-lastX;
+ const dy=e.clientY-lastY;
+ yaw-=dx*.006;
+ pitch=Math.max(-1.35,Math.min(1.35,pitch-dy*.006));
+ player.rotation.y=yaw;
+ camera.rotation.x=pitch;
+ lastX=e.clientX;
+ lastY=e.clientY;
 });
+function stopLook(){looking=false;}
+renderer.domElement.addEventListener("pointerup",stopLook);
+renderer.domElement.addEventListener("pointercancel",stopLook);
 
+/* JOYSTICK */
 const joystick=document.getElementById("joystick");
 const stick=document.getElementById("stick");
+let joyPointer=null;
 
 joystick.addEventListener("pointerdown",e=>{
+ joyPointer=e.pointerId;
  joystick.setPointerCapture(e.pointerId);
  moveJoystick(e);
 });
 joystick.addEventListener("pointermove",e=>{
- if(joystick.hasPointerCapture(e.pointerId))moveJoystick(e);
+ if(e.pointerId===joyPointer)moveJoystick(e);
 });
 function moveJoystick(e){
  const r=joystick.getBoundingClientRect();
@@ -228,15 +255,18 @@ function moveJoystick(e){
  const length=Math.hypot(x,y);
  if(length>42){x*=42/length;y*=42/length;}
  stick.style.transform=`translate(${x}px,${y}px)`;
- moveX=x/42;moveY=y/42;
+ moveX=x/42;
+ moveY=y/42;
 }
 function stopMove(){
+ joyPointer=null;
  moveX=0;moveY=0;
  stick.style.transform="translate(0,0)";
 }
 joystick.addEventListener("pointerup",stopMove);
 joystick.addEventListener("pointercancel",stopMove);
 
+/* JUMP */
 document.getElementById("jump").onclick=()=>{
  if(grounded){velocityY=7;grounded=false;}
 };
@@ -246,6 +276,7 @@ function targetBlock(){
  return raycaster.intersectObjects(blocks,false)[0];
 }
 
+/* INVENTORY */
 function giveItem(name,count=1){
  inventory[name]=(inventory[name]||0)+count;
  updateHotbar();
@@ -253,17 +284,12 @@ function giveItem(name,count=1){
 
 let breakTimer=null;
 const breakButton=document.getElementById("break");
-
 breakButton.addEventListener("pointerdown",()=>{
  breakTimer=setInterval(()=>{
   const hit=targetBlock();
   if(hit&&hit.distance<6){
    const obj=hit.object;
    const type=obj.userData.type||"Grass";
-   if(obj.userData.special){
-    say("Special block");
-    return;
-   }
    scene.remove(obj);
    blocks.splice(blocks.indexOf(obj),1);
    giveItem(type);
@@ -275,6 +301,22 @@ function stopBreak(){clearInterval(breakTimer);}
 breakButton.addEventListener("pointerup",stopBreak);
 breakButton.addEventListener("pointerleave",stopBreak);
 breakButton.addEventListener("pointercancel",stopBreak);
+
+/* DOORS */
+function createDoor(x,y,z,type){
+ const group=new THREE.Group();
+ group.position.set(x,y,z);
+ const pivot=new THREE.Group();
+ group.add(pivot);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.12,2,.9),materials[type]);
+ door.position.set(0,1,.45);
+ pivot.add(door);
+ group.userData.pivot=pivot;
+ group.userData.open=false;
+ group.userData.type=type;
+ scene.add(group);
+ doors.push(group);
+}
 
 function placeSelected(){
  const type=hotbar[selected];
@@ -302,25 +344,7 @@ function placeSelected(){
 }
 document.getElementById("place").onclick=placeSelected;
 
-function createDoor(x,y,z,type){
- const group=new THREE.Group();
- group.position.set(x,y,z);
- const pivot=new THREE.Group();
- group.add(pivot);
- const door=new THREE.Mesh(
-  new THREE.BoxGeometry(.12,2,.9),
-  materials[type]
- );
- door.position.set(0,1,.45);
- pivot.add(door);
- group.userData.pivot=pivot;
- group.userData.open=false;
- group.userData.type=type;
- group.userData.door=true;
- scene.add(group);
- doors.push(group);
-}
-
+/* INTERACTION */
 function interact(){
  let nearest=null,best=3;
  for(const door of doors){
@@ -336,29 +360,20 @@ function interact(){
 
  let obj=null;
  for(const item of special){
-  const d=item.position.distanceTo(player.position);
-  if(d<3){obj=item;break;}
+  if(item.position.distanceTo(player.position)<3){obj=item;break;}
  }
  if(!obj){say("Nothing nearby");return;}
-
- if(obj.userData.type==="CraftingTable"){
-  openCraft();
- }else if(obj.userData.type==="Chest"){
-  openChest();
- }else if(obj.userData.type==="Furnace"){
-  openFurnace();
- }
+ if(obj.userData.type==="CraftingTable")openCraft();
+ else if(obj.userData.type==="Chest")openChest();
+ else if(obj.userData.type==="Furnace")openFurnace();
 }
 document.getElementById("interact").onclick=interact;
+document.getElementById("attack").onclick=()=>say("Attack!");
 
-document.getElementById("attack").onclick=()=>{
- say("Attack!");
-};
-
+/* PANELS */
 const panel=document.getElementById("panel");
 const panelTitle=document.getElementById("panelTitle");
 const panelContent=document.getElementById("panelContent");
-
 function showPanel(title){
  panelTitle.textContent=title;
  panel.style.display="block";
@@ -379,6 +394,7 @@ function openInventory(){
 }
 document.getElementById("inventoryBtn").onclick=openInventory;
 
+/* CRAFTING */
 const recipes=[
  {name:"Wooden Planks",input:{Wood:1},output:{Planks:4}},
  {name:"Sticks",input:{Planks:2},output:{Stick:4}},
@@ -405,14 +421,11 @@ function craft(recipe){
  say("Crafted "+recipe.name);
  openCraft();
 }
-
 function openCraft(){
  showPanel("🔨 CRAFTING TABLE");
  panelContent.innerHTML=`
  <p style="color:white;text-align:center">3 × 3 CRAFTING GRID</p>
- <div id="craftGrid">
- ${Array(9).fill('<div class="craftSlot">□</div>').join("")}
- </div>
+ <div id="craftGrid">${Array(9).fill('<div class="craftSlot">□</div>').join("")}</div>
  <p style="color:white;text-align:center">RECIPE BOOK</p>
  <div id="recipes"></div>`;
  const list=document.getElementById("recipes");
@@ -424,44 +437,39 @@ function openCraft(){
   list.appendChild(b);
  });
 }
-
 document.getElementById("craftBtn").onclick=openCraft;
 
 function openChest(){
  showPanel("📦 CHEST STORAGE");
- panelContent.innerHTML="<p style='color:white'>Chest storage</p>";
- const items=document.createElement("div");
- items.id="items";
- panelContent.appendChild(items);
+ panelContent.innerHTML="<p style='color:white'>Chest storage</p><div id='items'></div>";
+ const items=document.getElementById("items");
  Object.keys(inventory).forEach(name=>{
   const div=document.createElement("div");
   div.className="item";
   div.textContent=name+" : "+inventory[name];
   items.appendChild(div);
  });
- const close=document.createElement("button");
- close.textContent="CLOSE STORAGE";
- close.onclick=closePanel;
- panelContent.appendChild(close);
 }
-
 function openFurnace(){
  showPanel("🔥 FURNACE");
  panelContent.innerHTML=`
- <p style="color:white;text-align:center">SMELTING</p>
- <button id="smelt">SMELT IRON ORE (DEMO)</button>
- <p style="color:white;font-size:12px">A simple furnace demonstration.</p>`;
+ <p style="color:white;text-align:center">SMELTING DEMO</p>
+ <button id="smelt">SMELT STONE</button>
+ <p style="color:white;font-size:12px">Demo furnace.</p>`;
  document.getElementById("smelt").onclick=()=>{
   if(inventory.Stone>0){
    inventory.Stone--;
    giveItem("IronIngot",1);
-   say("You made an Iron Ingot!");
+   say("Iron Ingot created!");
    openFurnace();
   }else say("Need Stone first");
  };
 }
 
+/* GAME LOOP */
+let health=100,hunger=100;
 let previous=performance.now();
+
 function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-previous)/1000,.05);
@@ -480,8 +488,8 @@ function animate(now){
   grounded=true;
  }
 
- player.position.x=THREE.MathUtils.clamp(player.position.x,-12,12);
- player.position.z=THREE.MathUtils.clamp(player.position.z,-12,12);
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-14,14);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-14,14);
 
  renderer.render(scene,camera);
 }

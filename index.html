@@ -4,91 +4,37 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>BLOCK WORLD SURVIVAL 3D</title>
-
 <style>
 *{box-sizing:border-box}
-html,body{
- margin:0;width:100%;height:100%;overflow:hidden;
- background:#87ceeb;font-family:Arial,sans-serif;
- touch-action:none;user-select:none
-}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:none;user-select:none}
 canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}
-#top{
- position:absolute;top:10px;left:10px;
- color:white;font-weight:bold;
- text-shadow:2px 2px 3px #000;
- font-size:14px
-}
-#message{
- position:absolute;top:48px;left:50%;
- transform:translateX(-50%);
- color:white;font-weight:bold;
- text-shadow:2px 2px 3px #000
-}
-#joystick{
- position:absolute;left:24px;bottom:25px;
- width:120px;height:120px;border-radius:50%;
- background:#ffffff35;border:2px solid #ffffff90;
- pointer-events:auto;touch-action:none
-}
-#stick{
- position:absolute;width:48px;height:48px;
- left:34px;top:34px;border-radius:50%;
- background:#ffffffbb;border:2px solid white
-}
-.btn{
- position:absolute;pointer-events:auto;
- border:2px solid #ffffffbb;border-radius:50%;
- background:#263c30bb;color:white;
- font-weight:bold;font-size:12px;
- width:58px;height:58px;
- touch-action:none
-}
-#jump{right:22px;bottom:28px}
-#run{right:90px;bottom:96px}
-#break{right:22px;bottom:165px}
-#place{right:92px;bottom:165px}
-#save{
- position:absolute;right:12px;top:12px;
- width:auto;height:35px;border-radius:9px;
- padding:0 12px;pointer-events:auto
-}
-#hotbar{
- position:absolute;bottom:8px;left:50%;
- transform:translateX(-50%);
- display:flex;gap:4px;pointer-events:auto
-}
-.slot{
- width:42px;height:42px;
- background:#222a;border:2px solid #aaa;
- color:white;font-size:10px;
- display:flex;align-items:center;
- justify-content:center;border-radius:5px
-}
+#top{position:absolute;top:10px;left:10px;color:white;font-weight:bold;text-shadow:2px 2px 3px #000;font-size:14px}
+#message{position:absolute;top:50px;left:50%;transform:translateX(-50%);color:white;font-weight:bold;text-shadow:2px 2px 3px #000}
+#joystick{position:absolute;left:22px;bottom:25px;width:120px;height:120px;border-radius:50%;background:#ffffff35;border:2px solid #ffffff90;pointer-events:auto;touch-action:none}
+#stick{position:absolute;width:48px;height:48px;left:34px;top:34px;border-radius:50%;background:#ffffffbb;border:2px solid white}
+.btn{position:absolute;pointer-events:auto;border:2px solid #ffffffbb;border-radius:50%;background:#263c30cc;color:white;font-weight:bold;font-size:12px;width:58px;height:58px;touch-action:none}
+#jump{right:20px;bottom:25px}
+#run{right:88px;bottom:95px}
+#break{right:20px;bottom:160px}
+#place{right:88px;bottom:160px}
+#save{position:absolute;right:12px;top:12px;width:auto;height:35px;border-radius:9px;padding:0 12px;pointer-events:auto}
+#hotbar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:4px;pointer-events:auto}
+.slot{width:42px;height:42px;background:#222a;border:2px solid #aaa;color:white;font-size:10px;display:flex;align-items:center;justify-content:center;border-radius:5px}
 .slot.active{border:3px solid yellow;background:#555c}
-@media(min-width:700px){
- #joystick{left:35px;bottom:35px}
- #jump{right:35px;bottom:35px}
-}
 </style>
 </head>
-
 <body>
+
 <div id="hud">
- <div id="top">BLOCK WORLD SURVIVAL 3D<br>
-  <span id="status">HEALTH: 100 | DAYTIME</span>
- </div>
+ <div id="top">BLOCK WORLD SURVIVAL 3D<br><span id="status">HEALTH: 100 | DAYTIME</span></div>
  <div id="message"></div>
-
  <div id="joystick"><div id="stick"></div></div>
-
  <button class="btn" id="jump">JUMP</button>
  <button class="btn" id="run">RUN</button>
  <button class="btn" id="break">BREAK</button>
  <button class="btn" id="place">PLACE</button>
- <button class="btn" id="save">SAVE</button>
-
+ <button id="save">SAVE</button>
  <div id="hotbar">
   <div class="slot active" data-type="grass">GRASS</div>
   <div class="slot" data-type="dirt">DIRT</div>
@@ -99,55 +45,47 @@ canvas{display:block}
 </div>
 
 <script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
- }
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
 </script>
 
 <script type="module">
 import * as THREE from "three";
 
-/* ---------------- SCENE ---------------- */
+/* SCENE */
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb,35,95);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+scene.fog=new THREE.Fog(0x87ceeb,38,100);
 
-const camera = new THREE.PerspectiveCamera(
- 75,innerWidth/innerHeight,0.1,150
-);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,150);
 camera.rotation.order="YXZ";
 
-const renderer = new THREE.WebGLRenderer({
+const renderer=new THREE.WebGLRenderer({
  antialias:false,powerPreference:"high-performance"
 });
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.type=THREE.BasicShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
-const hemi = new THREE.HemisphereLight(0xdff4ff,0x52613a,1.35);
+const hemi=new THREE.HemisphereLight(0xdff4ff,0x52613a,1.3);
 scene.add(hemi);
 
-const sun = new THREE.DirectionalLight(0xfff1d1,2.1);
+const sun=new THREE.DirectionalLight(0xfff1d1,2);
 sun.position.set(-25,35,20);
 sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
+sun.shadow.mapSize.set(512,512);
 sun.shadow.camera.left=-35;
 sun.shadow.camera.right=35;
 sun.shadow.camera.top=35;
 sun.shadow.camera.bottom=-35;
 scene.add(sun);
 
-/* ---------------- MATERIALS ---------------- */
+/* MATERIALS */
 
-const mat = (color,roughness=1)=>new THREE.MeshStandardMaterial({
- color,roughness
-});
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1});
 
 const materials={
  grass:mat(0x68ad45),
@@ -161,14 +99,10 @@ const materials={
  pink:mat(0xff75b9),
  pinkLight:mat(0xffa1d0),
  gold:mat(0xffd42a),
- white:mat(0xffffff),
+ flower:mat(0xff91c5)
 };
 
 const cubeGeo=new THREE.BoxGeometry(1,1,1);
-const flowerGeo=new THREE.BoxGeometry(.22,.16,.12);
-
-/* ---------------- WORLD DATA ---------------- */
-
 const blocks=new Map();
 const objects=[];
 const changedBlocks=new Map();
@@ -176,9 +110,7 @@ const removedBlocks=new Set();
 
 let selected="grass";
 
-function key(x,y,z){
- return `${x},${y},${z}`;
-}
+function key(x,y,z){return `${x},${y},${z}`}
 
 function addBlock(x,y,z,type,save=false){
  const k=key(x,y,z);
@@ -186,28 +118,30 @@ function addBlock(x,y,z,type,save=false){
 
  const mesh=new THREE.Mesh(cubeGeo,materials[type]||materials.grass);
  mesh.position.set(x+.5,y+.5,z+.5);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
  mesh.userData={x,y,z,type};
-
+ mesh.castShadow=(type==="wood"||type==="stone");
+ mesh.receiveShadow=true;
  scene.add(mesh);
  blocks.set(k,mesh);
  objects.push(mesh);
 
- if(save)changedBlocks.set(k,type);
+ if(save){
+  changedBlocks.set(k,type);
+  removedBlocks.delete(k);
+ }
+ return mesh;
 }
 
 function removeBlock(mesh,save=true){
- if(!mesh || !mesh.userData)return;
-
+ if(!mesh||!mesh.userData)return;
  const {x,y,z}=mesh.userData;
  const k=key(x,y,z);
 
  scene.remove(mesh);
  blocks.delete(k);
 
- const index=objects.indexOf(mesh);
- if(index!==-1)objects.splice(index,1);
+ const i=objects.indexOf(mesh);
+ if(i>=0)objects.splice(i,1);
 
  if(save){
   removedBlocks.add(k);
@@ -215,14 +149,14 @@ function removeBlock(mesh,save=true){
  }
 }
 
-/* ---------------- TERRAIN ---------------- */
+/* TERRAIN */
 
 const ground=new THREE.Mesh(
  new THREE.PlaneGeometry(200,200),
  mat(0x5e9d43)
 );
 ground.rotation.x=-Math.PI/2;
-ground.position.y=-.03;
+ground.position.y=-.04;
 ground.receiveShadow=true;
 scene.add(ground);
 
@@ -233,32 +167,27 @@ for(let x=-12;x<=12;x++){
  }
 }
 
-/* ---------------- TREES ---------------- */
+/* GREEN TREES */
 
 function addTree(x,z){
- const height=4+Math.floor(Math.random()*2);
+ const h=4+Math.floor(Math.random()*2);
 
- for(let y=1;y<=height;y++){
-  addBlock(x,y,z,"wood");
- }
+ for(let y=1;y<=h;y++)addBlock(x,y,z,"wood");
 
- // branches
- addBlock(x+1,height-1,z,"wood");
- addBlock(x-1,height-1,z,"wood");
- addBlock(x,height-1,z+1,"wood");
- addBlock(x,height-1,z-1,"wood");
+ addBlock(x+1,h-1,z,"wood");
+ addBlock(x-1,h-1,z,"wood");
+ addBlock(x,h-1,z+1,"wood");
+ addBlock(x,h-1,z-1,"wood");
 
- // natural green canopy with transparent-looking gaps
+ const palette=["green1","green2","green3"];
+
  for(let dx=-2;dx<=2;dx++){
   for(let dz=-2;dz<=2;dz++){
    for(let dy=-1;dy<=2;dy++){
-    const distance=Math.abs(dx)+Math.abs(dz)+Math.abs(dy)*.7;
-    if(distance>4.3)continue;
-    if(Math.random()<.17)continue;
-
-    const palette=["green1","green2","green3"];
-    const type=palette[Math.floor(Math.random()*palette.length)];
-    addBlock(x+dx,height+dy,z+dz,type);
+    const d=Math.abs(dx)+Math.abs(dz)+Math.abs(dy)*.7;
+    if(d>4.3||Math.random()<.18)continue;
+    const type=palette[Math.floor(Math.random()*3)];
+    addBlock(x+dx,h+dy,z+dz,type);
    }
   }
  }
@@ -267,21 +196,15 @@ function addTree(x,z){
 for(let i=0;i<15;i++){
  const x=Math.floor(Math.random()*23)-11;
  const z=Math.floor(Math.random()*23)-11;
- if(Math.abs(x)<3 && Math.abs(z)<3)continue;
+ if(Math.abs(x)<3&&Math.abs(z)<3)continue;
  addTree(x,z);
 }
 
-/* ---------------- CHERRY BLOSSOM FLOWER ---------------- */
-
-// Each flower is made from pink petals and a golden center.
-// No leaf blocks are used in the cherry blossom canopy.
+/* VOXEL FLOWERS */
 
 function addVoxelFlower(x,y,z,size=1){
  const group=new THREE.Group();
  group.position.set(x,y,z);
-
- const petalMat=materials.pinkLight;
- const petalDark=materials.pink;
 
  const positions=[
   [0,.12,0],
@@ -294,10 +217,9 @@ function addVoxelFlower(x,y,z,size=1){
  positions.forEach((p,i)=>{
   const petal=new THREE.Mesh(
    new THREE.BoxGeometry(.32*size,.19*size,.32*size),
-   i%2===0?petalMat:petalDark
+   i%2===0?materials.pinkLight:materials.pink
   );
   petal.position.set(p[0]*size,p[1]*size,p[2]*size);
-  petal.castShadow=true;
   group.add(petal);
  });
 
@@ -312,43 +234,40 @@ function addVoxelFlower(x,y,z,size=1){
  return group;
 }
 
-const decorations=[];
+/* CHERRY BLOSSOM TREES - FLOWERS ONLY */
 
 function addCherryTree(x,z){
- const height=5;
+ const h=5;
 
- // brown trunk
- for(let y=1;y<=height;y++){
-  addBlock(x,y,z,"wood");
- }
+ for(let y=1;y<=h;y++)addBlock(x,y,z,"wood");
 
- // visible spreading roots
+ // spreading cubic roots
  addBlock(x+1,1,z,"darkWood");
  addBlock(x-1,1,z,"darkWood");
  addBlock(x,1,z+1,"darkWood");
  addBlock(x,1,z-1,"darkWood");
+ addBlock(x+1,1,z+1,"darkWood");
+ addBlock(x-1,1,z-1,"darkWood");
 
  // branches
- addBlock(x+1,height-1,z,"wood");
- addBlock(x-1,height-1,z,"wood");
- addBlock(x,height-1,z+1,"wood");
- addBlock(x,height-1,z-1,"wood");
+ addBlock(x+1,h-1,z,"wood");
+ addBlock(x-1,h-1,z,"wood");
+ addBlock(x,h-1,z+1,"wood");
+ addBlock(x,h-1,z-1,"wood");
 
- // dense flower canopy, no leaves
+ // dense pink flower canopy, absolutely no leaf blocks
  for(let dx=-3;dx<=3;dx++){
   for(let dz=-3;dz<=3;dz++){
    for(let dy=-1;dy<=2;dy++){
-    const distance=Math.sqrt(dx*dx+dz*dz+dy*dy*.8);
-    if(distance>4.2)continue;
-    if(Math.random()<.12)continue;
+    const d=Math.sqrt(dx*dx+dz*dz+dy*dy*.8);
+    if(d>4.2||Math.random()<.10)continue;
 
-    const flower=addVoxelFlower(
+    addVoxelFlower(
      x+dx*.72,
-     height+dy*.65,
+     h+dy*.65,
      z+dz*.72,
      .85
     );
-    decorations.push(flower);
    }
   }
  }
@@ -358,40 +277,33 @@ addCherryTree(-7,-5);
 addCherryTree(7,-8);
 addCherryTree(8,7);
 
-/* ---------------- GROUND FLOWERS ---------------- */
+/* GROUND FLOWERS */
 
-function addGroundFlower(x,z){
- const flower=addVoxelFlower(x,1.12,z,.55);
- decorations.push(flower);
-}
-
-for(let i=0;i<110;i++){
+for(let i=0;i<75;i++){
  const x=Math.random()*22-11;
  const z=Math.random()*22-11;
- if(Math.abs(x)<2 && Math.abs(z)<2)continue;
- addGroundFlower(x,z);
+ if(Math.abs(x)<2&&Math.abs(z)<2)continue;
+ addVoxelFlower(x,1.12,z,.55);
 }
 
-/* ---------------- PLAYER ---------------- */
+/* PLAYER */
+
+const PLAYER_HEIGHT=1.7;
+const PLAYER_RADIUS=.28;
 
 const player={
- x:0,
- y:1.7,
- z:4,
+ x:0,y:2.7,z:4,
  vy:0,
- speed:4.3,
  grounded:true
 };
 
-let yaw=0;
-let pitch=0;
+let yaw=0,pitch=0;
 let health=100;
 
 camera.position.set(player.x,player.y,player.z);
 
-/* First-person hand */
-
 const hand=new THREE.Group();
+
 const arm=new THREE.Mesh(
  new THREE.BoxGeometry(.22,.65,.22),
  mat(0xd99b70)
@@ -409,36 +321,25 @@ hand.add(sleeve);
 camera.add(hand);
 scene.add(camera);
 
-/* ---------------- INPUT ---------------- */
+/* CONTROLS */
 
 let joyX=0,joyY=0;
-let running=false;
-let breaking=false;
-let lookPointer=null;
-let lastX=0,lastY=0;
+let running=false,breaking=false;
+let lookPointer=null,lastX=0,lastY=0;
 
 const joystick=document.getElementById("joystick");
 const stick=document.getElementById("stick");
-
-joystick.addEventListener("pointerdown",e=>{
- joystick.setPointerCapture(e.pointerId);
- moveJoy(e);
-});
-
-joystick.addEventListener("pointermove",e=>{
- if(e.buttons)moveJoy(e);
-});
 
 function moveJoy(e){
  const r=joystick.getBoundingClientRect();
  let dx=e.clientX-(r.left+r.width/2);
  let dy=e.clientY-(r.top+r.height/2);
-
  const max=42;
- const length=Math.hypot(dx,dy);
- if(length>max){
-  dx=dx/length*max;
-  dy=dy/length*max;
+ const len=Math.hypot(dx,dy);
+
+ if(len>max){
+  dx=dx/len*max;
+  dy=dy/len*max;
  }
 
  joyX=dx/max;
@@ -447,23 +348,25 @@ function moveJoy(e){
 }
 
 function stopJoy(){
- joyX=0;
- joyY=0;
- stick.style.transform="translate(0px,0px)";
+ joyX=0;joyY=0;
+ stick.style.transform="translate(0,0)";
 }
 
+joystick.addEventListener("pointerdown",e=>{
+ joystick.setPointerCapture(e.pointerId);
+ moveJoy(e);
+});
+joystick.addEventListener("pointermove",e=>{
+ if(e.buttons)moveJoy(e);
+});
 joystick.addEventListener("pointerup",stopJoy);
 joystick.addEventListener("pointercancel",stopJoy);
 
-document.getElementById("run").addEventListener("pointerdown",()=>{
- running=true;
-});
-document.getElementById("run").addEventListener("pointerup",()=>{
- running=false;
-});
-document.getElementById("run").addEventListener("pointercancel",()=>{
- running=false;
-});
+const runBtn=document.getElementById("run");
+runBtn.addEventListener("pointerdown",()=>running=true);
+runBtn.addEventListener("pointerup",()=>running=false);
+runBtn.addEventListener("pointercancel",()=>running=false);
+runBtn.addEventListener("pointerleave",()=>running=false);
 
 document.getElementById("jump").addEventListener("pointerdown",()=>{
  if(player.grounded){
@@ -472,7 +375,7 @@ document.getElementById("jump").addEventListener("pointerdown",()=>{
  }
 });
 
-/* Look controls: swipe on right side */
+/* LOOK */
 
 renderer.domElement.addEventListener("pointerdown",e=>{
  if(e.clientX>innerWidth*.35){
@@ -504,10 +407,7 @@ renderer.domElement.addEventListener("pointercancel",()=>{
  lookPointer=null;
 });
 
-/* ---------------- BLOCK COLLISION ---------------- */
-
-const PLAYER_RADIUS=.28;
-const PLAYER_HEIGHT=1.7;
+/* COLLISION */
 
 function isSolid(x,y,z){
  return blocks.has(key(x,y,z));
@@ -516,8 +416,8 @@ function isSolid(x,y,z){
 function collidesAt(px,py,pz){
  const minX=Math.floor(px-PLAYER_RADIUS);
  const maxX=Math.floor(px+PLAYER_RADIUS);
- const minY=Math.floor(py-PLAYER_HEIGHT);
- const maxY=Math.floor(py);
+ const minY=Math.floor(py-PLAYER_HEIGHT+.01);
+ const maxY=Math.floor(py-.01);
  const minZ=Math.floor(pz-PLAYER_RADIUS);
  const maxZ=Math.floor(pz+PLAYER_RADIUS);
 
@@ -539,33 +439,32 @@ function movePlayer(dx,dz){
  if(!collidesAt(player.x,player.y,nz))player.z=nz;
 }
 
-/* Vertical collision: land on blocks */
+/* BLOCK PLATFORM LANDING */
 
 function updateVertical(dt){
+ const oldFeet=player.y-PLAYER_HEIGHT;
  player.vy-=18*dt;
-
- const oldY=player.y;
- const nextY=oldY+player.vy*dt;
+ const nextY=player.y+player.vy*dt;
+ const nextFeet=nextY-PLAYER_HEIGHT;
 
  if(player.vy<=0){
-  const feet=nextY-PLAYER_HEIGHT;
-  const oldFeet=oldY-PLAYER_HEIGHT;
+  let landing=null;
 
   const x0=Math.floor(player.x-PLAYER_RADIUS);
   const x1=Math.floor(player.x+PLAYER_RADIUS);
   const z0=Math.floor(player.z-PLAYER_RADIUS);
   const z1=Math.floor(player.z+PLAYER_RADIUS);
 
-  let landing=null;
-
   for(let x=x0;x<=x1;x++){
    for(let z=z0;z<=z1;z++){
-    const blockY=Math.floor(oldFeet);
-    for(let y=blockY;y>=Math.floor(feet)-1;y--){
+    const low=Math.floor(nextFeet);
+    const high=Math.floor(oldFeet);
+
+    for(let y=low;y<=high;y++){
      if(isSolid(x,y,z)){
       const top=y+1;
-      if(oldFeet>=top-.05 && feet<=top){
-       if(landing===null || top>landing)landing=top;
+      if(oldFeet>=top-.05&&nextFeet<=top){
+       if(landing===null||top>landing)landing=top;
       }
      }
     }
@@ -583,14 +482,14 @@ function updateVertical(dt){
  player.y=nextY;
  player.grounded=false;
 
- if(player.y<=1.7){
-  player.y=1.7;
+ if(player.y<=2.7){
+  player.y=2.7;
   player.vy=0;
   player.grounded=true;
  }
 }
 
-/* ---------------- TARGETING ---------------- */
+/* TARGETING */
 
 const raycaster=new THREE.Raycaster();
 raycaster.far=6;
@@ -601,7 +500,13 @@ function getTarget(){
  return hits.length?hits[0]:null;
 }
 
-let breakTimer=0;
+function showMessage(t){
+ const el=document.getElementById("message");
+ el.textContent=t;
+ messageTimer=2;
+}
+
+let messageTimer=0;
 
 function breakBlock(){
  const hit=getTarget();
@@ -626,34 +531,34 @@ function placeBlock(){
  const y=Math.floor(pos.y);
  const z=Math.floor(pos.z);
 
- // Don't place a block inside the player
- const px=Math.floor(player.x);
- const pz=Math.floor(player.z);
- const feet=Math.floor(player.y-PLAYER_HEIGHT);
- const head=Math.floor(player.y);
+ if(blocks.has(key(x,y,z)))return;
 
- if(x===px && z===pz && y>=feet && y<=head)return;
+ // Avoid placing inside player
+ const minY=Math.floor(player.y-PLAYER_HEIGHT);
+ const maxY=Math.floor(player.y);
+
+ if(x===Math.floor(player.x)&&z===Math.floor(player.z)&&y>=minY&&y<=maxY)return;
 
  addBlock(x,y,z,selected,true);
  hand.rotation.x=.2;
  setTimeout(()=>hand.rotation.x=0,100);
 }
 
-document.getElementById("break").addEventListener("pointerdown",()=>{
+let breakTimer=0;
+
+const breakBtn=document.getElementById("break");
+breakBtn.addEventListener("pointerdown",()=>{
  breaking=true;
  breakBlock();
  breakTimer=0;
 });
-document.getElementById("break").addEventListener("pointerup",()=>{
- breaking=false;
-});
-document.getElementById("break").addEventListener("pointercancel",()=>{
- breaking=false;
-});
+breakBtn.addEventListener("pointerup",()=>breaking=false);
+breakBtn.addEventListener("pointercancel",()=>breaking=false);
+breakBtn.addEventListener("pointerleave",()=>breaking=false);
 
 document.getElementById("place").addEventListener("pointerdown",placeBlock);
 
-/* ---------------- HOTBAR ---------------- */
+/* HOTBAR */
 
 document.querySelectorAll(".slot").forEach(slot=>{
  slot.addEventListener("click",()=>{
@@ -663,7 +568,7 @@ document.querySelectorAll(".slot").forEach(slot=>{
  });
 });
 
-/* ---------------- SAVE / LOAD ---------------- */
+/* SAVE AND LOAD */
 
 function saveGame(){
  const data={
@@ -674,7 +579,7 @@ function saveGame(){
  };
 
  try{
-  localStorage.setItem("blockWorldSaveV2",JSON.stringify(data));
+  localStorage.setItem("blockWorldSaveV3",JSON.stringify(data));
   showMessage("GAME SAVED!");
  }catch(e){
   showMessage("SAVE FAILED!");
@@ -682,18 +587,14 @@ function saveGame(){
 }
 
 function loadGame(){
- let raw;
  try{
-  raw=localStorage.getItem("blockWorldSaveV2");
- }catch(e){return}
+  const raw=localStorage.getItem("blockWorldSaveV3");
+  if(!raw)return;
 
- if(!raw)return;
-
- try{
   const data=JSON.parse(raw);
 
   player.x=data.x??0;
-  player.y=data.y??1.7;
+  player.y=data.y??2.7;
   player.z=data.z??4;
   yaw=data.yaw??0;
   pitch=data.pitch??0;
@@ -719,15 +620,13 @@ function loadGame(){
 document.getElementById("save").addEventListener("click",saveGame);
 loadGame();
 
-/* ---------------- DAY / NIGHT ---------------- */
+/* DAY AND NIGHT */
 
 let dayTime=0;
 
 function updateDayNight(dt){
  dayTime+=dt*.025;
-
  const daylight=(Math.sin(dayTime)+1)/2;
- const brightness=.35+daylight*.85;
 
  sun.intensity=.35+daylight*2;
  hemi.intensity=.35+daylight*1.1;
@@ -735,6 +634,7 @@ function updateDayNight(dt){
  const sky=new THREE.Color(0x101b35).lerp(
   new THREE.Color(0x87ceeb),daylight
  );
+
  scene.background=sky;
  scene.fog.color.copy(sky);
 
@@ -742,17 +642,7 @@ function updateDayNight(dt){
   "HEALTH: "+health+" | "+(daylight>.35?"DAYTIME":"NIGHTTIME");
 }
 
-/* ---------------- MESSAGE ---------------- */
-
-let messageTimer=0;
-
-function showMessage(text){
- const el=document.getElementById("message");
- el.textContent=text;
- messageTimer=2;
-}
-
-/* ---------------- ANIMATION ---------------- */
+/* MAIN LOOP */
 
 const clock=new THREE.Clock();
 let walkTime=0;
@@ -761,17 +651,12 @@ function animate(){
  requestAnimationFrame(animate);
 
  const dt=Math.min(clock.getDelta(),.04);
-
  updateDayNight(dt);
 
- const forward=new THREE.Vector3(
-  -Math.sin(yaw),0,-Math.cos(yaw)
- );
- const right=new THREE.Vector3(
-  Math.cos(yaw),0,-Math.sin(yaw)
- );
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
 
- let move=new THREE.Vector3();
+ const move=new THREE.Vector3();
  move.addScaledVector(forward,-joyY);
  move.addScaledVector(right,joyX);
 
@@ -807,18 +692,12 @@ function animate(){
   }
  }
 
- // gentle flower movement
- const t=performance.now()*.001;
- decorations.forEach((flower,i)=>{
-  flower.rotation.z=Math.sin(t+i)*.025;
- });
-
  renderer.render(scene,camera);
 }
 
 animate();
 
-/* ---------------- RESIZE ---------------- */
+/* RESIZE */
 
 addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>BLOCK WORLD SURVIVAL 3D</title>
+
 <style>
 *{box-sizing:border-box}
 html,body{
@@ -14,18 +15,27 @@ html,body{
 canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}
 #title{
- position:absolute;top:10px;left:50%;transform:translateX(-50%);
- font-size:15px;font-weight:bold;text-shadow:2px 2px 3px #000;
+ position:absolute;top:10px;left:50%;
+ transform:translateX(-50%);
+ font-size:15px;font-weight:bold;
+ text-shadow:2px 2px 3px #000;
  white-space:nowrap
 }
 #info{
  position:absolute;top:36px;left:10px;
  font-size:12px;text-shadow:1px 1px 3px #000
 }
+#hint{
+ position:absolute;top:60px;left:50%;
+ transform:translateX(-50%);
+ font-size:11px;text-shadow:1px 1px 3px black;
+ white-space:nowrap
+}
 #cross{
  position:absolute;left:50%;top:50%;
  transform:translate(-50%,-50%);
- font-size:24px;color:white;text-shadow:0 0 4px black
+ font-size:24px;color:white;
+ text-shadow:0 0 4px black
 }
 #joy{
  position:absolute;left:22px;bottom:25px;
@@ -39,41 +49,53 @@ canvas{display:block}
  background:#ffffffaa;border:2px solid white
 }
 .btn{
- position:absolute;pointer-events:auto;touch-action:none;
- border:2px solid #ffffffaa;border-radius:50%;
- background:#263c2dcc;color:white;font-weight:bold;
- display:flex;align-items:center;justify-content:center;
- user-select:none
+ position:absolute;pointer-events:auto;
+ touch-action:none;border:2px solid #ffffffaa;
+ border-radius:50%;background:#263c2dcc;
+ color:white;font-weight:bold;
+ display:flex;align-items:center;
+ justify-content:center;user-select:none
 }
-#jump{right:25px;bottom:35px;width:65px;height:65px}
+#jump{right:22px;bottom:35px;width:65px;height:65px}
 #break{right:100px;bottom:105px;width:60px;height:60px}
-#place{right:25px;bottom:115px;width:60px;height:60px}
+#place{right:22px;bottom:115px;width:60px;height:60px}
 #sprint{right:100px;bottom:30px;width:55px;height:55px;font-size:11px}
+#save{
+ position:absolute;right:12px;top:12px;
+ border-radius:8px;padding:9px 13px;
+ background:#183c27dd;border:2px solid #ffffffaa;
+ color:white;font-weight:bold;pointer-events:auto;
+ touch-action:manipulation
+}
 #hotbar{
  position:absolute;bottom:8px;left:50%;
  transform:translateX(-50%);
  display:flex;gap:4px;pointer-events:auto
 }
 .slot{
- width:42px;height:42px;border:2px solid #ffffff99;
+ width:42px;height:42px;
+ border:2px solid #ffffff99;
  background:#17251dcc;border-radius:5px;
- display:flex;align-items:center;justify-content:center;
- font-size:10px;text-align:center
+ display:flex;align-items:center;
+ justify-content:center;font-size:10px;
+ text-align:center
 }
-.slot.active{border:3px solid #ffff55;background:#526b35}
-#hint{
- position:absolute;top:60px;left:50%;
- transform:translateX(-50%);font-size:11px;
- text-shadow:1px 1px 3px black;white-space:nowrap
+.slot.active{
+ border:3px solid #ffff55;
+ background:#526b35
 }
 </style>
 </head>
+
 <body>
+
 <div id="hud">
  <div id="title">BLOCK WORLD SURVIVAL 3D</div>
  <div id="info">❤️ 100 | DAYTIME</div>
- <div id="hint">Move: joystick • Look: swipe right side</div>
+ <div id="hint">MOVE: joystick • LOOK: swipe right side</div>
  <div id="cross">+</div>
+
+ <button id="save">SAVE</button>
 
  <div id="joy"><div id="stick"></div></div>
 
@@ -102,16 +124,19 @@ canvas{display:block}
 <script type="module">
 import * as THREE from "three";
 
+/* SCENE */
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,35,90);
+scene.fog=new THREE.Fog(0x87ceeb,35,95);
 
 const camera=new THREE.PerspectiveCamera(
- 75,innerWidth/innerHeight,0.1,150
+ 75,innerWidth/innerHeight,.1,150
 );
 camera.rotation.order="YXZ";
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({
+ antialias:true
+});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
@@ -119,69 +144,65 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
-const ambient=new THREE.HemisphereLight(0xdff5ff,0x52603b,1.3);
+/* LIGHTING */
+const ambient=new THREE.HemisphereLight(
+ 0xe5f7ff,0x52603b,1.25
+);
 scene.add(ambient);
 
 const sun=new THREE.DirectionalLight(0xfff1d0,1.7);
 sun.position.set(-25,40,20);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-40;
-sun.shadow.camera.right=40;
-sun.shadow.camera.top=40;
-sun.shadow.camera.bottom=-40;
+sun.shadow.camera.left=-35;
+sun.shadow.camera.right=35;
+sun.shadow.camera.top=35;
+sun.shadow.camera.bottom=-35;
 scene.add(sun);
 
-const materials={};
-const objects=[];
-const raycaster=new THREE.Raycaster();
-const center=new THREE.Vector2(0,0);
-
+/* MATERIALS */
 function solid(color){
  return new THREE.MeshLambertMaterial({color});
 }
 
-materials.grass=solid(0x55a83d);
-materials.dirt=solid(0x80512f);
-materials.stone=solid(0x888888);
-materials.wood=solid(0x79502e);
-materials.flower=solid(0xff70b9);
+const materials={
+ grass:solid(0x55a83d),
+ dirt:solid(0x80512f),
+ stone:solid(0x888888),
+ wood:solid(0x79502e),
+ flower:solid(0xff70b9)
+};
 
 const cubeGeo=new THREE.BoxGeometry(1,1,1);
+const objects=[];
+const placedBlocks=[];
+const raycaster=new THREE.Raycaster();
+const center=new THREE.Vector2(0,0);
 
-function addCube(x,y,z,material,group=scene){
- const m=new THREE.Mesh(cubeGeo,material);
- m.position.set(x,y,z);
- m.castShadow=true;
- m.receiveShadow=true;
- group.add(m);
- objects.push(m);
- return m;
-}
-
-/* PIXEL LEAF TEXTURES WITH TRANSPARENT GAPS */
+/* PIXEL TEXTURES */
 function makeLeafTexture(palette,seed){
  const size=64;
  const canvas=document.createElement("canvas");
- canvas.width=size;canvas.height=size;
+ canvas.width=size;
+ canvas.height=size;
+
  const ctx=canvas.getContext("2d");
  let s=seed;
+
  function rand(){
   s=(s*1664525+1013904223)>>>0;
   return s/4294967296;
  }
- ctx.clearRect(0,0,size,size);
 
  for(let y=0;y<size;y+=4){
   for(let x=0;x<size;x+=4){
    const r=rand();
 
-   // Small transparent holes between leaf pixels
-   if(r<0.19)continue;
+   if(r<.19)continue;
 
    let color;
-   if(r<0.43)color=palette[0];
-   else if(r<0.82)color=palette[1];
+   if(r<.43)color=palette[0];
+   else if(r<.82)color=palette[1];
    else color=palette[2];
 
    ctx.fillStyle=color;
@@ -189,11 +210,11 @@ function makeLeafTexture(palette,seed){
   }
  }
 
- const tex=new THREE.CanvasTexture(canvas);
- tex.magFilter=THREE.NearestFilter;
- tex.minFilter=THREE.NearestFilter;
- tex.colorSpace=THREE.SRGBColorSpace;
- return tex;
+ const texture=new THREE.CanvasTexture(canvas);
+ texture.magFilter=THREE.NearestFilter;
+ texture.minFilter=THREE.NearestFilter;
+ texture.colorSpace=THREE.SRGBColorSpace;
+ return texture;
 }
 
 const greenTexture=makeLeafTexture([
@@ -205,48 +226,62 @@ const pinkTexture=makeLeafTexture([
 ],456);
 
 const greenLeaf=new THREE.MeshLambertMaterial({
- map:greenTexture,transparent:true,alphaTest:0.35,
+ map:greenTexture,
+ transparent:true,
+ alphaTest:.35,
  side:THREE.DoubleSide
 });
 
 const pinkLeaf=new THREE.MeshLambertMaterial({
- map:pinkTexture,transparent:true,alphaTest:0.35,
+ map:pinkTexture,
+ transparent:true,
+ alphaTest:.35,
  side:THREE.DoubleSide
 });
 
 const yellow=solid(0xffd52a);
 const flowerPink=solid(0xff91c5);
 
+/* BLOCK CREATION */
+function addCube(x,y,z,material,type=null){
+ const mesh=new THREE.Mesh(cubeGeo,material);
+
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+
+ mesh.userData.blockType=type;
+ scene.add(mesh);
+ objects.push(mesh);
+
+ return mesh;
+}
+
 /* TERRAIN */
 for(let x=-16;x<=16;x++){
  for(let z=-16;z<=16;z++){
-  addCube(x,-0.5,z,materials.grass);
+  addCube(x,-.5,z,materials.grass,"grass");
  }
 }
 
-/* UNDERGROUND DIRT */
 for(let x=-16;x<=16;x+=2){
  for(let z=-16;z<=16;z+=2){
-  addCube(x,-1.5,z,materials.dirt);
+  addCube(x,-1.5,z,materials.dirt,"dirt");
  }
 }
 
 /* TREES */
 function makeTree(x,z,pink=false){
- const trunk=materials.wood;
-
  for(let y=0;y<4;y++){
-  addCube(x,y+0.5,z,trunk);
+  addCube(x,y+.5,z,materials.wood,"wood");
  }
 
- // Branches
- addCube(x+1,2.5,z,trunk);
- addCube(x-1,2.5,z,trunk);
- addCube(x,3.2,z+1,trunk);
+ addCube(x+1,2.5,z,materials.wood,"wood");
+ addCube(x-1,2.5,z,materials.wood,"wood");
+ addCube(x,3.2,z+1,materials.wood,"wood");
 
  const leafMat=pink?pinkLeaf:greenLeaf;
 
- // Thick, irregular voxel canopy
  const canopy=[
   [-2,3,-1],[-1,3,-2],[0,3,-2],[1,3,-2],[2,3,-1],
   [-2,3,0],[-1,3,0],[0,3,0],[1,3,0],[2,3,0],
@@ -261,29 +296,32 @@ function makeTree(x,z,pink=false){
   addCube(x+p[0],p[1],z+p[2],leafMat);
  }
 
- // Flowers with golden centers on cherry blossom trees
  if(pink){
   const positions=[
    [-2,4,0],[2,4,0],[0,4,2],[0,4,-2],
    [-1,5,0],[1,5,0],[0,5,1]
   ];
+
   for(const p of positions){
-   const f=new THREE.Group();
-   f.position.set(x+p[0],p[1],z+p[2]);
-   scene.add(f);
+   const group=new THREE.Group();
+   group.position.set(x+p[0],p[1],z+p[2]);
+   scene.add(group);
 
    const petalGeo=new THREE.BoxGeometry(.22,.12,.22);
+
    for(let i=0;i<5;i++){
     const a=i*Math.PI*2/5;
     const petal=new THREE.Mesh(petalGeo,flowerPink);
-    petal.position.set(Math.cos(a)*.22,0,Math.sin(a)*.22);
-    f.add(petal);
+    petal.position.set(
+     Math.cos(a)*.22,0,Math.sin(a)*.22
+    );
+    group.add(petal);
    }
 
-   const c=new THREE.Mesh(
+   const middle=new THREE.Mesh(
     new THREE.BoxGeometry(.13,.14,.13),yellow
    );
-   f.add(c);
+   group.add(middle);
   }
  }
 }
@@ -315,16 +353,21 @@ for(let i=0;i<110;i++){
  stem.position.y=.15;
  group.add(stem);
 
- const petalMat=solid(
-  [0xffd3e8,0xff78b9,0xffff72,0xffffff][i%4]
- );
+ const petalMat=solid([
+  0xffd3e8,0xff78b9,0xffff72,0xffffff
+ ][i%4]);
 
  for(let j=0;j<4;j++){
   const a=j*Math.PI/2;
+
   const petal=new THREE.Mesh(
-   new THREE.BoxGeometry(.16,.08,.16),petalMat
+   new THREE.BoxGeometry(.16,.08,.16),
+   petalMat
   );
-  petal.position.set(Math.cos(a)*.11,.34,Math.sin(a)*.11);
+
+  petal.position.set(
+   Math.cos(a)*.11,.34,Math.sin(a)*.11
+  );
   group.add(petal);
  }
 
@@ -333,6 +376,7 @@ for(let i=0;i<110;i++){
  );
  middle.position.y=.38;
  group.add(middle);
+
  scene.add(group);
 }
 
@@ -340,13 +384,15 @@ for(let i=0;i<110;i++){
 const player={
  x:0,y:1.7,z:0,
  vy:0,
- yaw:0,pitch:0,
+ yaw:0,
+ pitch:0,
  grounded:true
 };
 
 camera.position.set(0,1.7,0);
 
 const hand=new THREE.Group();
+
 const handMesh=new THREE.Mesh(
  new THREE.BoxGeometry(.22,.25,.55),
  solid(0xdba77d)
@@ -356,23 +402,37 @@ hand.add(handMesh);
 camera.add(hand);
 scene.add(camera);
 
+/* HAND ANIMATION */
+let handSwing=0;
+
+function swingHand(){
+ handSwing=.25;
+}
+
 /* INPUT */
-let joyX=0,joyY=0;
+let joyX=0;
+let joyY=0;
 let sprint=false;
 let selected="grass";
 let dayTime=0;
-let breaking=false;
 
 const joy=document.getElementById("joy");
 const stick=document.getElementById("stick");
 
 function updateStick(e){
  const r=joy.getBoundingClientRect();
+
  let dx=e.clientX-(r.left+r.width/2);
  let dy=e.clientY-(r.top+r.height/2);
+
  const max=38;
  const len=Math.hypot(dx,dy);
- if(len>max){dx=dx/len*max;dy=dy/len*max}
+
+ if(len>max){
+  dx=dx/len*max;
+  dy=dy/len*max;
+ }
+
  stick.style.transform=`translate(${dx}px,${dy}px)`;
  joyX=dx/max;
  joyY=dy/max;
@@ -382,34 +442,48 @@ joy.addEventListener("pointerdown",e=>{
  joy.setPointerCapture(e.pointerId);
  updateStick(e);
 });
+
 joy.addEventListener("pointermove",e=>{
  if(e.buttons)updateStick(e);
 });
+
 function stopJoy(){
- joyX=0;joyY=0;
+ joyX=0;
+ joyY=0;
  stick.style.transform="translate(0,0)";
 }
+
 joy.addEventListener("pointerup",stopJoy);
 joy.addEventListener("pointercancel",stopJoy);
 
-/* SWIPE LOOK ON RIGHT SIDE */
-let lookId=null,lastX=0,lastY=0;
+/* CAMERA LOOK */
+let lookId=null;
+let lastX=0;
+let lastY=0;
 
 renderer.domElement.addEventListener("pointerdown",e=>{
  if(e.clientX<innerWidth*.38)return;
+
  lookId=e.pointerId;
  lastX=e.clientX;
  lastY=e.clientY;
+
  renderer.domElement.setPointerCapture(e.pointerId);
 });
 
 renderer.domElement.addEventListener("pointermove",e=>{
  if(lookId!==e.pointerId)return;
+
  const dx=e.clientX-lastX;
  const dy=e.clientY-lastY;
+
  player.yaw-=dx*.004;
  player.pitch-=dy*.004;
- player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch));
+
+ player.pitch=Math.max(
+  -1.35,Math.min(1.35,player.pitch)
+ );
+
  lastX=e.clientX;
  lastY=e.clientY;
 });
@@ -417,90 +491,273 @@ renderer.domElement.addEventListener("pointermove",e=>{
 function stopLook(e){
  if(lookId===e.pointerId)lookId=null;
 }
+
 renderer.domElement.addEventListener("pointerup",stopLook);
 renderer.domElement.addEventListener("pointercancel",stopLook);
 
 /* BUTTONS */
-document.getElementById("jump").addEventListener("pointerdown",()=>{
- if(player.grounded){
-  player.vy=7;
-  player.grounded=false;
- }
-});
+document.getElementById("jump").addEventListener(
+ "pointerdown",e=>{
+  e.preventDefault();
 
-document.getElementById("sprint").addEventListener("pointerdown",()=>{
+  if(player.grounded){
+   player.vy=7;
+   player.grounded=false;
+  }
+ }
+);
+
+const sprintButton=document.getElementById("sprint");
+
+sprintButton.addEventListener("pointerdown",e=>{
+ e.preventDefault();
  sprint=true;
 });
-document.getElementById("sprint").addEventListener("pointerup",()=>{
- sprint=false;
-});
-document.getElementById("sprint").addEventListener("pointercancel",()=>{
- sprint=false;
-});
 
-document.getElementById("break").addEventListener("pointerdown",()=>{
- breakBlock();
-});
-document.getElementById("place").addEventListener("pointerdown",()=>{
- placeBlock();
-});
+function stopSprint(){
+ sprint=false;
+}
 
+sprintButton.addEventListener("pointerup",stopSprint);
+sprintButton.addEventListener("pointercancel",stopSprint);
+sprintButton.addEventListener("lostpointercapture",stopSprint);
+
+/* HOTBAR */
 document.querySelectorAll(".slot").forEach(slot=>{
  slot.addEventListener("click",()=>{
-  document.querySelectorAll(".slot").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".slot").forEach(s=>{
+   s.classList.remove("active");
+  });
+
   slot.classList.add("active");
   selected=slot.dataset.type;
  });
 });
 
-/* BLOCK BREAKING */
+/* TARGET BLOCK */
 function getTarget(){
  raycaster.setFromCamera(center,camera);
+
  const hits=raycaster.intersectObjects(objects,false);
+
  return hits.find(h=>h.distance<6);
 }
 
+/* BREAK ANIMATION */
+let breaking=false;
+
 function breakBlock(){
+ if(breaking)return;
+
  const hit=getTarget();
  if(!hit)return;
 
  const obj=hit.object;
+
  if(obj.position.y<-.9)return;
 
- scene.remove(obj);
- const i=objects.indexOf(obj);
- if(i>=0)objects.splice(i,1);
+ breaking=true;
+ swingHand();
+
+ const start=performance.now();
+
+ function animateBreak(now){
+  const t=Math.min((now-start)/130,1);
+
+  obj.scale.setScalar(1-t);
+
+  if(t<1){
+   requestAnimationFrame(animateBreak);
+  }else{
+   scene.remove(obj);
+
+   const index=objects.indexOf(obj);
+   if(index>=0)objects.splice(index,1);
+
+   const placedIndex=placedBlocks.indexOf(obj);
+   if(placedIndex>=0)placedBlocks.splice(placedIndex,1);
+
+   breaking=false;
+  }
+ }
+
+ requestAnimationFrame(animateBreak);
 }
 
-/* BLOCK PLACING */
+/* PLACE BLOCK */
+function collidesWithPlayer(x,y,z){
+ const feet=player.y-1.7;
+ const head=player.y+.1;
+
+ const blockBottom=y-.5;
+ const blockTop=y+.5;
+
+ const vertical=head>blockBottom&&feet<blockTop;
+
+ const horizontal=
+  Math.abs(player.x-x)<.8&&
+  Math.abs(player.z-z)<.8;
+
+ return vertical&&horizontal;
+}
+
 function placeBlock(){
  const hit=getTarget();
  if(!hit)return;
 
- const p=hit.object.position.clone().add(hit.face.normal);
+ const p=hit.object.position.clone()
+  .add(hit.face.normal);
+
  const x=Math.round(p.x);
  const y=Math.round(p.y);
  const z=Math.round(p.z);
 
  if(y<0||y>12)return;
+ if(Math.abs(x)>16||Math.abs(z)>16)return;
+ if(collidesWithPlayer(x,y,z))return;
 
- const type=materials[selected];
- if(!type)return;
+ const exists=objects.some(o=>
+  Math.round(o.position.x)===x&&
+  Math.round(o.position.y)===y&&
+  Math.round(o.position.z)===z
+ );
 
- addCube(x,y,z,type);
+ if(exists)return;
+
+ const material=materials[selected];
+ if(!material)return;
+
+ const block=addCube(x,y,z,material,selected);
+ placedBlocks.push(block);
+
+ block.scale.setScalar(.1);
+
+ const start=performance.now();
+
+ function animatePlace(now){
+  const t=Math.min((now-start)/120,1);
+  block.scale.setScalar(.1+.9*t);
+
+  if(t<1)requestAnimationFrame(animatePlace);
+ }
+
+ requestAnimationFrame(animatePlace);
+ swingHand();
 }
+
+document.getElementById("break").addEventListener(
+ "pointerdown",e=>{
+  e.preventDefault();
+  breakBlock();
+ }
+);
+
+document.getElementById("place").addEventListener(
+ "pointerdown",e=>{
+  e.preventDefault();
+  placeBlock();
+ }
+);
+
+/* COLLISION */
+function blocked(x,z){
+ const feet=player.y-1.7;
+ const head=player.y+.1;
+
+ for(const obj of objects){
+  const bottom=obj.position.y-.5;
+  const top=obj.position.y+.5;
+
+  if(head<=bottom||feet>=top)continue;
+
+  if(
+   Math.abs(x-obj.position.x)<.8&&
+   Math.abs(z-obj.position.z)<.8
+  ){
+   return true;
+  }
+ }
+
+ return false;
+}
+
+/* SAVE AND LOAD */
+const SAVE_KEY="block_world_survival_save_v2";
+
+function saveGame(){
+ const data={
+  player:{
+   x:player.x,
+   y:player.y,
+   z:player.z,
+   yaw:player.yaw,
+   pitch:player.pitch
+  },
+  blocks:placedBlocks.map(b=>({
+   x:b.position.x,
+   y:b.position.y,
+   z:b.position.z,
+   type:b.userData.blockType
+  }))
+ };
+
+ try{
+  localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+
+  const button=document.getElementById("save");
+  button.textContent="SAVED!";
+
+  setTimeout(()=>button.textContent="SAVE",1200);
+ }catch(error){
+  alert("Unable to save game.");
+ }
+}
+
+function loadGame(){
+ try{
+  const raw=localStorage.getItem(SAVE_KEY);
+  if(!raw)return;
+
+  const data=JSON.parse(raw);
+
+  if(data.player){
+   player.x=data.player.x??0;
+   player.y=data.player.y??1.7;
+   player.z=data.player.z??0;
+   player.yaw=data.player.yaw??0;
+   player.pitch=data.player.pitch??0;
+  }
+
+  if(Array.isArray(data.blocks)){
+   for(const b of data.blocks){
+    const material=materials[b.type];
+
+    if(!material)continue;
+
+    const block=addCube(
+     b.x,b.y,b.z,material,b.type
+    );
+
+    placedBlocks.push(block);
+   }
+  }
+ }catch(error){
+  console.log("Save data could not be loaded.");
+ }
+}
+
+document.getElementById("save").addEventListener(
+ "click",saveGame
+);
+
+loadGame();
 
 /* DAY AND NIGHT */
 function updateDayNight(dt){
  dayTime+=dt*.018;
+
  const sunHeight=Math.sin(dayTime);
  const daylight=Math.max(.12,(sunHeight+1)/2);
-
- sun.position.set(
-  Math.cos(dayTime)*35,
-  8+daylight*38,
-  Math.sin(dayTime)*35
- );
 
  sun.intensity=.12+daylight*1.7;
  ambient.intensity=.3+daylight*1.15;
@@ -515,7 +772,9 @@ function updateDayNight(dt){
  scene.fog.color.copy(sky);
 
  document.getElementById("info").textContent=
-  daylight>.35?"❤️ 100 | DAYTIME":"❤️ 100 | NIGHT";
+  daylight>.35
+  ?"❤️ 100 | DAYTIME"
+  :"❤️ 100 | NIGHT";
 }
 
 /* MOVEMENT */
@@ -532,12 +791,27 @@ function animate(now){
  const forward=new THREE.Vector3(
   -Math.sin(player.yaw),0,-Math.cos(player.yaw)
  );
+
  const right=new THREE.Vector3(
   Math.cos(player.yaw),0,-Math.sin(player.yaw)
  );
 
- player.x+=(forward.x*(-joyY)+right.x*joyX)*speed*dt;
- player.z+=(forward.z*(-joyY)+right.z*joyX)*speed*dt;
+ const moveX=
+  (forward.x*(-joyY)+right.x*joyX)*speed*dt;
+
+ const moveZ=
+  (forward.z*(-joyY)+right.z*joyX)*speed*dt;
+
+ const nextX=player.x+moveX;
+ const nextZ=player.z+moveZ;
+
+ if(!blocked(nextX,player.z)){
+  player.x=nextX;
+ }
+
+ if(!blocked(player.x,nextZ)){
+  player.z=nextZ;
+ }
 
  player.x=Math.max(-15,Math.min(15,player.x));
  player.z=Math.max(-15,Math.min(15,player.z));
@@ -554,17 +828,31 @@ function animate(now){
  camera.position.set(player.x,player.y,player.z);
  camera.rotation.set(player.pitch,player.yaw,0);
 
+ /* HAND MOVEMENT */
+ if(handSwing>0){
+  hand.rotation.x=-handSwing*2;
+  hand.rotation.y=handSwing;
+  handSwing=Math.max(0,handSwing-dt*2.5);
+ }else{
+  hand.rotation.x=0;
+  hand.rotation.y=0;
+ }
+
  updateDayNight(dt);
+
  renderer.render(scene,camera);
 }
 
 requestAnimationFrame(animate);
 
+/* RESIZE */
 addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
+
  renderer.setSize(innerWidth,innerHeight);
 });
 </script>
+
 </body>
 </html>

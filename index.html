@@ -146,9 +146,7 @@ const camera=new THREE.PerspectiveCamera(
  75,innerWidth/innerHeight,.1,150
 );
 
-const renderer=new THREE.WebGLRenderer({
- antialias:true
-});
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -168,10 +166,16 @@ const materials={
  Dirt:new THREE.MeshLambertMaterial({color:0x87502c}),
  Stone:new THREE.MeshLambertMaterial({color:0x929da5}),
  Wood:new THREE.MeshLambertMaterial({color:0x81502b}),
+
  Leaves:new THREE.MeshLambertMaterial({color:0x159c35}),
  LightLeaves:new THREE.MeshLambertMaterial({color:0x55c94b}),
  DarkLeaves:new THREE.MeshLambertMaterial({color:0x08752c}),
+
  Flower:new THREE.MeshLambertMaterial({color:0xff69bd}),
+ FlowerLight:new THREE.MeshLambertMaterial({color:0xffa1d2}),
+ FlowerDark:new THREE.MeshLambertMaterial({color:0xe83f98}),
+ FlowerGold:new THREE.MeshLambertMaterial({color:0xffd52a}),
+
  Planks:new THREE.MeshLambertMaterial({color:0xc58a4d}),
  Stick:new THREE.MeshLambertMaterial({color:0x98622f}),
  Glass:new THREE.MeshLambertMaterial({
@@ -211,81 +215,139 @@ for(let x=-14;x<=14;x++){
  }
 }
 
-/* BEAUTIFUL TREES */
+/* CUSTOM VOXEL TREES */
 function tree(x,z,type){
  const pink=type==="pink";
 
  // Main trunk
- for(let y=1;y<=5;y++){
+ for(let y=1;y<=6;y++){
   addBlock(x,y,z,"Wood");
  }
 
- // Branches
+ // Strong spreading branches
  const branches=[
   [-1,3,0],[1,3,0],[0,3,-1],[0,3,1],
   [-2,4,0],[2,4,0],[0,4,-2],[0,4,2],
-  [-1,5,-1],[1,5,1]
+  [-2,5,-1],[2,5,1],[-1,5,2],[1,5,-2],
+  [-3,5,0],[3,5,0],[0,5,-3],[0,5,3],
+  [-2,6,0],[2,6,0],[0,6,-2],[0,6,2]
  ];
 
  branches.forEach(([dx,y,dz])=>{
   addBlock(x+dx,y,z+dz,"Wood");
  });
 
- // Thick rounded voxel canopy
- for(let y=4;y<=8;y++){
-  let radius=2;
+ // Cubic roots spreading across the ground
+ const roots=[
+  [-1,1,0],[-2,1,0],[-3,1,0],
+  [1,1,0],[2,1,0],[3,1,0],
+  [0,1,-1],[0,1,-2],[0,1,-3],
+  [0,1,1],[0,1,2],[0,1,3],
+  [-2,1,-1],[2,1,1],
+  [-1,1,2],[1,1,-2]
+ ];
 
-  if(y===4||y===5)radius=3;
-  if(y===6)radius=3;
-  if(y===7)radius=2;
-  if(y===8)radius=1;
+ roots.forEach(([dx,y,dz])=>{
+  addBlock(x+dx,y,z+dz,"Wood");
+ });
 
-  for(let dx=-radius;dx<=radius;dx++){
-   for(let dz=-radius;dz<=radius;dz++){
-    const distance=dx*dx+dz*dz;
+ if(pink){
 
-    if(distance<=radius*radius+1){
-     let leaf="Leaves";
+  /* CHERRY BLOSSOM CANOPY
+     PINK FLOWERS ONLY - NO GREEN LEAVES
+  */
 
-     if((dx+dz+y)%4===0)leaf="LightLeaves";
-     if((dx-dz+y)%5===0)leaf="DarkLeaves";
+  const layers=[
+   {y:5,r:2},
+   {y:6,r:3},
+   {y:7,r:3},
+   {y:8,r:2},
+   {y:9,r:1}
+  ];
 
-     addBlock(x+dx,y,z+dz,leaf);
+  layers.forEach((layer,index)=>{
+   for(let dx=-layer.r;dx<=layer.r;dx++){
+    for(let dz=-layer.r;dz<=layer.r;dz++){
+
+     const distance=dx*dx+dz*dz;
+
+     if(distance<=layer.r*layer.r+1){
+
+      let color="Flower";
+
+      if((dx+dz+index)%4===0)
+       color="FlowerLight";
+
+      if((dx-dz+index)%5===0)
+       color="FlowerDark";
+
+      addBlock(x+dx,layer.y,z+dz,color);
+     }
+    }
+   }
+  });
+
+  // Extra blossom clusters around the canopy
+  const clusters=[
+   [-3,6,0],[-3,7,1],[-3,7,-1],
+   [3,6,0],[3,7,1],[3,7,-1],
+   [0,6,3],[1,7,3],[-1,7,3],
+   [0,6,-3],[1,7,-3],[-1,7,-3],
+   [-2,8,1],[2,8,-1],
+   [-2,8,-1],[2,8,1],
+   [0,9,0],[-1,8,0],[1,8,0],
+   [-3,5,1],[3,5,-1],
+   [1,6,3],[-1,6,-3]
+  ];
+
+  clusters.forEach(([dx,y,dz],i)=>{
+   const color=i%3===0?"FlowerLight":
+               i%3===1?"FlowerDark":"Flower";
+   addBlock(x+dx,y,z+dz,color);
+  });
+
+  // Golden flower centers
+  const centers=[
+   [-2,7,0],[2,7,0],
+   [0,7,2],[0,7,-2],
+   [-1,8,1],[1,8,-1],
+   [-1,6,-1],[1,6,1],
+   [0,9,0],[-2,6,1],[2,6,-1]
+  ];
+
+  centers.forEach(([dx,y,dz])=>{
+   addBlock(x+dx,y,z+dz,"FlowerGold");
+  });
+
+ }else{
+
+  /* NORMAL GREEN TREES */
+
+  for(let y=5;y<=8;y++){
+   const radius=y===5||y===6?3:y===7?2:1;
+
+   for(let dx=-radius;dx<=radius;dx++){
+    for(let dz=-radius;dz<=radius;dz++){
+
+     if(dx*dx+dz*dz<=radius*radius+1){
+
+      let leaf="Leaves";
+
+      if((dx+dz+y)%4===0)
+       leaf="LightLeaves";
+
+      if((dx-dz+y)%5===0)
+       leaf="DarkLeaves";
+
+      addBlock(x+dx,y,z+dz,leaf);
+     }
     }
    }
   }
  }
-
- // Hanging green leaf clusters
- const hanging=[
-  [-3,4,0],[3,4,0],[0,4,-3],[0,4,3],
-  [-2,3,2],[2,3,-2],[-2,3,-2],[2,3,2]
- ];
-
- hanging.forEach(([dx,y,dz])=>{
-  addBlock(x+dx,y,z+dz,"LightLeaves");
- });
-
- // Pink cherry blossom petals on top and sides
- if(pink){
-  const blossomPositions=[
-   [-3,6,0],[-2,7,1],[-1,8,0],
-   [0,7,3],[1,6,2],[2,7,1],
-   [3,6,0],[2,8,-1],
-   [0,8,-2],[-2,7,-2],
-   [-3,5,2],[1,7,-3],
-   [0,6,0],[-1,6,2],
-   [2,6,-2],[-2,8,0],
-   [1,8,1],[-1,7,-1],
-   [3,5,-1],[-3,5,-1]
-  ];
-
-  blossomPositions.forEach(([dx,y,dz])=>{
-   addBlock(x+dx,y,z+dz,"Flower");
-  });
- }
 }
 
+/* TREE LOCATIONS */
 tree(-7,-5,"green");
 tree(6,-7,"pink");
 tree(9,7,"green");
@@ -814,7 +876,6 @@ function animate(now){
  requestAnimationFrame(animate);
 
  const dt=Math.min((now-previous)/1000,.05);
-
  previous=now;
 
  const forward=new THREE.Vector3(

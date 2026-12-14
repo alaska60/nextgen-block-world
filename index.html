@@ -140,33 +140,37 @@ import * as THREE from "three";
 /* SCENE */
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8bd5ff);
-scene.fog=new THREE.Fog(0x8bd5ff,30,85);
+scene.fog=new THREE.Fog(0x8bd5ff,35,100);
 
 const camera=new THREE.PerspectiveCamera(
- 75,innerWidth/innerHeight,.1,120
+ 75,innerWidth/innerHeight,.1,150
 );
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({
+ antialias:true
+});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
+renderer.toneMappingExposure=1.2;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x63834a,2.1));
+scene.add(new THREE.HemisphereLight(0xffffff,0x63834a,2.2));
 
-const sun=new THREE.DirectionalLight(0xfff4dc,2.4);
-sun.position.set(-12,25,12);
+const sun=new THREE.DirectionalLight(0xfff4dc,2.5);
+sun.position.set(-15,30,15);
 scene.add(sun);
 
-/* BLOCK MATERIALS */
+/* MATERIALS */
 const materials={
  Grass:new THREE.MeshLambertMaterial({color:0x48b52e}),
  Dirt:new THREE.MeshLambertMaterial({color:0x87502c}),
  Stone:new THREE.MeshLambertMaterial({color:0x929da5}),
  Wood:new THREE.MeshLambertMaterial({color:0x81502b}),
  Leaves:new THREE.MeshLambertMaterial({color:0x159c35}),
+ LightLeaves:new THREE.MeshLambertMaterial({color:0x55c94b}),
+ DarkLeaves:new THREE.MeshLambertMaterial({color:0x08752c}),
  Flower:new THREE.MeshLambertMaterial({color:0xff69bd}),
  Planks:new THREE.MeshLambertMaterial({color:0xc58a4d}),
  Stick:new THREE.MeshLambertMaterial({color:0x98622f}),
@@ -187,14 +191,11 @@ const cube=new THREE.BoxGeometry(1,1,1);
 const blocks=[];
 const doors=[];
 const special=[];
-
 const raycaster=new THREE.Raycaster();
 const center=new THREE.Vector2(0,0);
 
 function addBlock(x,y,z,type="Grass"){
- const mesh=new THREE.Mesh(
-  cube,materials[type]||materials.Grass
- );
+ const mesh=new THREE.Mesh(cube,materials[type]||materials.Grass);
  mesh.position.set(Math.round(x),Math.round(y),Math.round(z));
  mesh.userData.type=type;
  scene.add(mesh);
@@ -210,35 +211,78 @@ for(let x=-14;x<=14;x++){
  }
 }
 
-/* TREES */
+/* BEAUTIFUL TREES */
 function tree(x,z,type){
- const leaf=type==="pink"?"Flower":"Leaves";
+ const pink=type==="pink";
 
- for(let y=1;y<=4;y++){
+ // Main trunk
+ for(let y=1;y<=5;y++){
   addBlock(x,y,z,"Wood");
  }
 
- const crown=[
-  [0,0,4],[0,0,5],[0,0,6],
-  [-1,0,4],[1,0,4],[0,-1,4],[0,1,4],
-  [-1,-1,4],[-1,1,4],[1,-1,4],[1,1,4],
-  [-2,0,4],[2,0,4],[0,-2,4],[0,2,4],
-  [-2,0,5],[2,0,5],[0,-2,5],[0,2,5],
-  [-1,-1,5],[-1,1,5],[1,-1,5],[1,1,5],
-  [-1,0,6],[1,0,6],[0,-1,6],[0,1,6],
-  [-1,0,3],[1,0,3],[0,-1,3],[0,1,3]
+ // Branches
+ const branches=[
+  [-1,3,0],[1,3,0],[0,3,-1],[0,3,1],
+  [-2,4,0],[2,4,0],[0,4,-2],[0,4,2],
+  [-1,5,-1],[1,5,1]
  ];
 
- crown.forEach(([dx,dz,dy])=>{
-  addBlock(x+dx,dy,z+dz,leaf);
+ branches.forEach(([dx,y,dz])=>{
+  addBlock(x+dx,y,z+dz,"Wood");
  });
 
- for(let dx=-2;dx<=2;dx++){
-  for(let dz=-2;dz<=2;dz++){
-   if(Math.abs(dx)+Math.abs(dz)<=3){
-    addBlock(x+dx,5,z+dz,leaf);
+ // Thick rounded voxel canopy
+ for(let y=4;y<=8;y++){
+  let radius=2;
+
+  if(y===4||y===5)radius=3;
+  if(y===6)radius=3;
+  if(y===7)radius=2;
+  if(y===8)radius=1;
+
+  for(let dx=-radius;dx<=radius;dx++){
+   for(let dz=-radius;dz<=radius;dz++){
+    const distance=dx*dx+dz*dz;
+
+    if(distance<=radius*radius+1){
+     let leaf="Leaves";
+
+     if((dx+dz+y)%4===0)leaf="LightLeaves";
+     if((dx-dz+y)%5===0)leaf="DarkLeaves";
+
+     addBlock(x+dx,y,z+dz,leaf);
+    }
    }
   }
+ }
+
+ // Hanging green leaf clusters
+ const hanging=[
+  [-3,4,0],[3,4,0],[0,4,-3],[0,4,3],
+  [-2,3,2],[2,3,-2],[-2,3,-2],[2,3,2]
+ ];
+
+ hanging.forEach(([dx,y,dz])=>{
+  addBlock(x+dx,y,z+dz,"LightLeaves");
+ });
+
+ // Pink cherry blossom petals on top and sides
+ if(pink){
+  const blossomPositions=[
+   [-3,6,0],[-2,7,1],[-1,8,0],
+   [0,7,3],[1,6,2],[2,7,1],
+   [3,6,0],[2,8,-1],
+   [0,8,-2],[-2,7,-2],
+   [-3,5,2],[1,7,-3],
+   [0,6,0],[-1,6,2],
+   [2,6,-2],[-2,8,0],
+   [1,8,1],[-1,7,-1],
+   [3,5,-1],[-3,5,-1]
+  ];
+
+  blossomPositions.forEach(([dx,y,dz])=>{
+   addBlock(x+dx,y,z+dz,"Flower");
+  });
  }
 }
 
@@ -251,7 +295,7 @@ tree(-12,-10,"green");
 tree(2,11,"green");
 tree(-3,-12,"pink");
 
-/* 100 COLORFUL FLOWERS */
+/* FLOWERS */
 const flowerPink=new THREE.MeshLambertMaterial({color:0xff55b5});
 const flowerRed=new THREE.MeshLambertMaterial({color:0xff4545});
 const flowerYellow=new THREE.MeshLambertMaterial({color:0xffdf35});
@@ -270,8 +314,7 @@ function createFlower(x,z,index){
  group.position.set(x,0.5,z);
 
  const stem=new THREE.Mesh(
-  new THREE.BoxGeometry(.12,.55,.12),
-  flowerStem
+  new THREE.BoxGeometry(.12,.55,.12),flowerStem
  );
  stem.position.y=.25;
  group.add(stem);
@@ -280,21 +323,20 @@ function createFlower(x,z,index){
 
  const positions=[
   [.22,.55,0],[-.22,.55,0],
-  [0,.55,.22],[0,.55,-.22]
+  [0,.55,.22],[0,.55,-.22],
+  [.16,.55,.16],[-.16,.55,-.16]
  ];
 
  positions.forEach(pos=>{
   const petal=new THREE.Mesh(
-   new THREE.BoxGeometry(.28,.16,.28),
-   color
+   new THREE.BoxGeometry(.25,.14,.25),color
   );
   petal.position.set(...pos);
   group.add(petal);
  });
 
  const middle=new THREE.Mesh(
-  new THREE.BoxGeometry(.19,.19,.19),
-  flowerYellow
+  new THREE.BoxGeometry(.19,.19,.19),flowerYellow
  );
  middle.position.y=.62;
  group.add(middle);
@@ -307,8 +349,7 @@ while(flowerCount<100){
  const x=Math.floor(Math.random()*23)-11;
  const z=Math.floor(Math.random()*23)-11;
 
- /* Keep the player's starting position clear */
- if(Math.abs(x)<2 && z>2 && z<8)continue;
+ if(Math.abs(x)<2&&z>2&&z<8)continue;
 
  createFlower(x,z,flowerCount);
  flowerCount++;
@@ -380,17 +421,14 @@ function updateHotbar(){
 }
 updateHotbar();
 
-/* FIXED CAMERA SWIPE
-   Swipe only controls looking.
-   Joystick only controls walking.
-*/
+/* CAMERA SWIPE */
 let looking=false;
 let lookPointer=null;
 let lastX=0;
 let lastY=0;
 
 renderer.domElement.addEventListener("pointerdown",e=>{
- if(e.pointerType==="mouse" && e.button!==0)return;
+ if(e.pointerType==="mouse"&&e.button!==0)return;
  if(lookPointer!==null)return;
 
  lookPointer=e.pointerId;
@@ -400,7 +438,7 @@ renderer.domElement.addEventListener("pointerdown",e=>{
 });
 
 renderer.domElement.addEventListener("pointermove",e=>{
- if(!looking || e.pointerId!==lookPointer)return;
+ if(!looking||e.pointerId!==lookPointer)return;
 
  const dx=e.clientX-lastX;
  const dy=e.clientY-lastY;
@@ -492,6 +530,8 @@ let breakTimer=null;
 const breakButton=document.getElementById("break");
 
 breakButton.addEventListener("pointerdown",()=>{
+ stopBreak();
+
  breakTimer=setInterval(()=>{
   const hit=targetBlock();
 
@@ -500,7 +540,8 @@ breakButton.addEventListener("pointerdown",()=>{
    const type=obj.userData.type||"Grass";
 
    scene.remove(obj);
-   blocks.splice(blocks.indexOf(obj),1);
+   const index=blocks.indexOf(obj);
+   if(index>=0)blocks.splice(index,1);
 
    giveItem(type);
    say("Collected "+type);
@@ -510,6 +551,7 @@ breakButton.addEventListener("pointerdown",()=>{
 
 function stopBreak(){
  clearInterval(breakTimer);
+ breakTimer=null;
 }
 
 breakButton.addEventListener("pointerup",stopBreak);
@@ -576,6 +618,7 @@ function placeSelected(){
  inventory[type]--;
  updateHotbar();
 }
+
 document.getElementById("place").onclick=placeSelected;
 
 /* INTERACT */
@@ -593,7 +636,6 @@ function interact(){
 
  if(nearest){
   nearest.userData.open=!nearest.userData.open;
-
   nearest.userData.pivot.rotation.y=
    nearest.userData.open?Math.PI/2:0;
 
@@ -639,7 +681,7 @@ function closePanel(){
 
 document.getElementById("closePanel").onclick=closePanel;
 
-/* INVENTORY WINDOW */
+/* INVENTORY */
 function openInventory(){
  showPanel("🎒 INVENTORY");
  panelContent.innerHTML='<div id="items"></div>';
@@ -656,7 +698,7 @@ function openInventory(){
 
 document.getElementById("inventoryBtn").onclick=openInventory;
 
-/* CRAFTING RECIPES */
+/* CRAFTING */
 const recipes=[
  {name:"Wooden Planks",input:{Wood:1},output:{Planks:4}},
  {name:"Sticks",input:{Planks:2},output:{Stick:4}},
@@ -772,6 +814,7 @@ function animate(now){
  requestAnimationFrame(animate);
 
  const dt=Math.min((now-previous)/1000,.05);
+
  previous=now;
 
  const forward=new THREE.Vector3(

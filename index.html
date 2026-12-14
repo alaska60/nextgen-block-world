@@ -8,25 +8,25 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:none}
 canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none;color:white}
-#title{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-weight:bold;font-size:18px;text-shadow:2px 2px 4px #000}
-#stats{position:absolute;top:42px;left:12px;background:#0008;padding:9px;border-radius:8px;font-size:13px}
-#hotbar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
-.slot{width:43px;height:43px;background:#333b;border:2px solid #aaa;border-radius:5px;display:grid;place-items:center;font-size:20px}
-.slot.active{border:3px solid gold}
-#left{position:absolute;bottom:22px;left:20px;width:125px;height:125px;border-radius:50%;background:#ffffff30;border:2px solid #ffffff80;pointer-events:auto;touch-action:none}
-#stick{position:absolute;width:48px;height:48px;border-radius:50%;background:#ffffffa0;left:36px;top:36px}
-#buttons{position:absolute;right:18px;bottom:25px;display:flex;flex-direction:column;gap:10px;pointer-events:auto}
-button{width:65px;height:52px;border:2px solid #fff9;border-radius:12px;background:#263b29cc;color:white;font-weight:bold;touch-action:none}
-#hint{position:absolute;bottom:165px;right:18px;font-size:11px;text-shadow:1px 1px 3px black}
+#hud{position:fixed;inset:0;color:white;pointer-events:none}
+#title{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-weight:bold;text-shadow:2px 2px 4px #000}
+#stats{position:absolute;top:40px;left:10px;background:#0008;padding:9px;border-radius:8px}
+#cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:22px}
+#pad{position:absolute;bottom:20px;left:18px;width:125px;height:125px;border:2px solid #ffffff90;border-radius:50%;background:#ffffff30;pointer-events:auto}
+#stick{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:#ffffffb0}
+#buttons{position:absolute;right:15px;bottom:22px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+button{width:68px;height:48px;border:2px solid white;border-radius:12px;background:#24532ddd;color:white;font-weight:bold}
+#hotbar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.slot{width:40px;height:40px;border:2px solid #aaa;background:#222b;display:grid;place-items:center;border-radius:5px}
+.active{border:3px solid gold}
 </style>
 </head>
 <body>
 <div id="hud">
 <div id="title">BLOCK WORLD SURVIVAL 3D</div>
-<div id="stats">❤️ 100 &nbsp; 🌳 SURVIVAL WORLD</div>
-<div id="left"><div id="stick"></div></div>
-<div id="hint">Drag right side to look</div>
+<div id="stats">❤️ 100 ☀️ DAY</div>
+<div id="cross">+</div>
+<div id="pad"><div id="stick"></div></div>
 <div id="buttons">
 <button id="jump">JUMP</button>
 <button id="break">BREAK</button>
@@ -44,234 +44,308 @@ button{width:65px;height:52px;border:2px solid #fff9;border-radius:12px;backgrou
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
 </script>
+
 <script type="module">
 import * as THREE from "three";
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x8bd5ff);
-scene.fog=new THREE.Fog(0x8bd5ff,25,75);
+const daySky=new THREE.Color(0x91d9ff);
+const nightSky=new THREE.Color(0x10172b);
+scene.background=daySky;
+scene.fog=new THREE.Fog(0x91d9ff,25,85);
 
-const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,150);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,120);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x64734a,2));
-const sun=new THREE.DirectionalLight(0xfff2cf,2.2);
-sun.position.set(20,35,15);
+const hemi=new THREE.HemisphereLight(0xffffff,0x425333,2);
+scene.add(hemi);
+
+const sun=new THREE.DirectionalLight(0xffedc5,2.5);
+sun.position.set(-20,35,15);
 sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
 
-const materials={
-grass:new THREE.MeshLambertMaterial({color:0x55a83b}),
+const mat={
+grass:new THREE.MeshLambertMaterial({color:0x58a83c}),
 dirt:new THREE.MeshLambertMaterial({color:0x79502e}),
-stone:new THREE.MeshLambertMaterial({color:0x888888}),
-wood:new THREE.MeshLambertMaterial({color:0x75431f}),
-leaves:new THREE.MeshLambertMaterial({color:0x248b35}),
-pink:new THREE.MeshLambertMaterial({color:0xff8fc7}),
-gold:new THREE.MeshLambertMaterial({color:0xffd52a})
+stone:new THREE.MeshLambertMaterial({color:0x858b89}),
+wood:new THREE.MeshLambertMaterial({color:0x754322}),
+green:new THREE.MeshLambertMaterial({color:0x328d3b}),
+light:new THREE.MeshLambertMaterial({color:0x68bd4b}),
+dark:new THREE.MeshLambertMaterial({color:0x174b25}),
+pink:new THREE.MeshLambertMaterial({color:0xff91c7}),
+pinkLight:new THREE.MeshLambertMaterial({color:0xffc0df}),
+gold:new THREE.MeshLambertMaterial({color:0xffd43b})
 };
 
-const geo=new THREE.BoxGeometry(1,1,1);
+const cube=new THREE.BoxGeometry(1,1,1);
 const blocks=[];
+const map=new Map();
 const key=(x,y,z)=>`${x},${y},${z}`;
-const blockMap=new Map();
 
-function addBlock(x,y,z,type){
-const mesh=new THREE.Mesh(geo,materials[type]);
-mesh.position.set(x,y,z);
-mesh.castShadow=true;
-mesh.receiveShadow=true;
-scene.add(mesh);
-blocks.push(mesh);
-blockMap.set(key(x,y,z),mesh);
-return mesh;
-}
-
-for(let x=-14;x<=14;x++){
-for(let z=-14;z<=14;z++){
-addBlock(x,-.5,z,"dirt");
-addBlock(x,.5,z,"grass");
-}
+function block(x,y,z,type){
+const m=new THREE.Mesh(cube,mat[type]);
+m.position.set(x,y,z);
+m.castShadow=true;
+m.receiveShadow=true;
+scene.add(m);
+blocks.push(m);
+map.set(key(x,y,z),m);
+return m;
 }
 
-function tree(x,z,pink=false){
-const trunkHeight=5;
-for(let y=1;y<=trunkHeight;y++)addBlock(x,y,z,"wood");
-
-for(let y=2;y<=4;y++){
-addBlock(x+1,y,z,"wood");
-addBlock(x-1,y,z,"wood");
-}
-
-const foliage=pink?"pink":"leaves";
-for(let y=4;y<=7;y++){
-const radius=y===7?1:y===4?3:2;
-for(let dx=-radius;dx<=radius;dx++){
-for(let dz=-radius;dz<=radius;dz++){
-if(Math.abs(dx)+Math.abs(dz)<=radius*2)
-addBlock(x+dx,y,z+dz,foliage);
-}
-}
-}
-if(pink){
-for(let i=0;i<9;i++){
-const dx=Math.floor(Math.random()*5)-2;
-const dz=Math.floor(Math.random()*5)-2;
-addBlock(x+dx,6+Math.floor(Math.random()*2),z+dz,"gold");
-}
+// WORLD
+for(let x=-15;x<=15;x++){
+for(let z=-15;z<=15;z++){
+block(x,-.5,z,"dirt");
+block(x,.5,z,"grass");
 }
 }
 
-for(let i=0;i<16;i++){
-const x=Math.floor(Math.random()*25)-12;
-const z=Math.floor(Math.random()*25)-12;
-if(Math.abs(x)<3&&Math.abs(z)<3)continue;
-tree(x,z,i%4===0);
-}
-
-function flower(x,z){
-const stem=addBlock(x,1,z,"leaves");
-const colors=[0xff68a9,0xffd52a,0xffffff,0x9a79ff];
-const color=colors[Math.floor(Math.random()*colors.length)];
-const petal=new THREE.MeshLambertMaterial({color});
+// FLOWERS
+function flower(x,y,z,pink=false){
+const material=pink?mat.pinkLight:mat.pink;
 for(let i=0;i<5;i++){
 const a=i*Math.PI*2/5;
-const p=new THREE.Mesh(geo,petal);
-p.scale.set(.28,.2,.28);
-p.position.set(x+Math.round(Math.cos(a)*.35),1.6,z+Math.round(Math.sin(a)*.35));
+const p=new THREE.Mesh(new THREE.BoxGeometry(.30,.10,.22),material);
+p.position.set(x+Math.cos(a)*.19,y,z+Math.sin(a)*.19);
+p.rotation.y=-a;
 scene.add(p);
 }
-const center=new THREE.Mesh(geo,materials.gold);
-center.scale.set(.2,.2,.2);
-center.position.set(x,1.65,z);
+const center=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.14),mat.gold);
+center.position.set(x,y+.06,z);
 scene.add(center);
 }
-for(let i=0;i<100;i++){
-flower(Math.floor(Math.random()*27)-13,Math.floor(Math.random()*27)-13);
+
+// TREES
+const nightPixels=[];
+function tree(x,z,pink=false){
+for(let y=1;y<=5;y++)block(x,y,z,"wood");
+
+for(let y=3;y<=5;y++){
+block(x+1,y,z,"wood");
+block(x-1,y,z,"wood");
+block(x,y,z+1,"wood");
+block(x,y,z-1,"wood");
 }
 
-const player=new THREE.Group();
-const body=new THREE.Mesh(new THREE.BoxGeometry(.65,.9,.35),new THREE.MeshLambertMaterial({color:0x2875c7}));
-body.position.y=1.35;
-player.add(body);
-const head=new THREE.Mesh(new THREE.BoxGeometry(.55,.55,.55),new THREE.MeshLambertMaterial({color:0xe6b58b}));
-head.position.y=2.05;
-player.add(head);
-const legmat=new THREE.MeshLambertMaterial({color:0x343c55});
-for(const x of [-.18,.18]){
-const leg=new THREE.Mesh(new THREE.BoxGeometry(.23,.65,.25),legmat);
-leg.position.set(x,.65,0);
-player.add(leg);
+for(let layer=0;layer<4;layer++){
+const radius=[3,3,2,1][layer];
+for(let dx=-radius;dx<=radius;dx++){
+for(let dz=-radius;dz<=radius;dz++){
+if(dx*dx+dz*dz>radius*radius+1)continue;
+const type=pink?
+(Math.random()>.4?"pink":"pinkLight"):
+(Math.random()>.5?"green":"light");
+block(x+dx,5+layer,z+dz,type);
 }
-for(const x of [-.47,.47]){
-const arm=new THREE.Mesh(new THREE.BoxGeometry(.22,.75,.25),new THREE.MeshLambertMaterial({color:0xe6b58b}));
-arm.position.set(x,1.35,0);
-player.add(arm);
 }
-player.position.set(0,0,0);
-scene.add(player);
+}
 
-let yaw=0,pitch=0,velocityY=0,onGround=true;
-let moveX=0,moveZ=0;
-camera.position.set(0,2.5,0);
-
-function look(dx,dy){
-yaw-=dx*.004;
-pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*.004));
+if(!pink){
+for(let i=0;i<25;i++){
+const dx=Math.floor(Math.random()*7)-3;
+const dz=Math.floor(Math.random()*7)-3;
+const y=5+Math.floor(Math.random()*4);
+if(dx*dx+dz*dz>11)continue;
+const d=block(x+dx,y,z+dz,"dark");
+d.scale.set(.22,.22,.22);
+nightPixels.push(d);
 }
-let looking=false,lastX=0,lastY=0;
+}else{
+for(let i=0;i<22;i++){
+const dx=Math.floor(Math.random()*7)-3;
+const dz=Math.floor(Math.random()*7)-3;
+if(dx*dx+dz*dz>11)continue;
+flower(x+dx,7,z+dz,true);
+}
+}
+}
+
+const trees=[
+[-10,-8,false],[-6,-11,false],[8,-9,false],
+[12,-4,false],[-12,5,false],[10,9,false],
+[-8,10,true],[7,5,true],[2,-12,true],
+[-13,-2,false],[13,12,false],[-3,12,true]
+];
+trees.forEach(t=>tree(...t));
+
+// GROUND FLOWERS
+const colors=[0xff83b8,0xffd65a,0xffffff,0xa98bff,0xffa45c];
+for(let i=0;i<120;i++){
+const x=Math.floor(Math.random()*27)-13;
+const z=Math.floor(Math.random()*27)-13;
+if(Math.abs(x)<3&&Math.abs(z)<3)continue;
+const stem=block(x,1,z,"green");
+stem.scale.set(.12,.35,.12);
+const material=new THREE.MeshLambertMaterial({color:colors[i%colors.length]});
+for(let p=0;p<5;p++){
+const a=p*Math.PI*2/5;
+const petal=new THREE.Mesh(new THREE.BoxGeometry(.2,.09,.16),material);
+petal.position.set(x+Math.cos(a)*.15,1.25,z+Math.sin(a)*.15);
+petal.rotation.y=-a;
+scene.add(petal);
+}
+const c=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.12),mat.gold);
+c.position.set(x,1.3,z);
+scene.add(c);
+}
+
+// FIRST PERSON HAND
+const hand=new THREE.Group();
+const skin=new THREE.MeshLambertMaterial({color:0xd9a77c});
+const sleeve=new THREE.MeshLambertMaterial({color:0x2876c7});
+const arm=new THREE.Mesh(new THREE.BoxGeometry(.2,.52,.22),skin);
+arm.position.y=-.25;
+hand.add(arm);
+const cuff=new THREE.Mesh(new THREE.BoxGeometry(.24,.2,.25),sleeve);
+cuff.position.y=0;
+hand.add(cuff);
+hand.position.set(.48,-.48,-.8);
+camera.add(hand);
+scene.add(camera);
+
+// PLAYER
+const player=new THREE.Vector3(0,0,0);
+let yaw=0,pitch=0,vy=0,onGround=true;
+let mx=0,my=0;
+const clock=new THREE.Clock();
+
+// JOYSTICK
+const pad=document.getElementById("pad");
+const stick=document.getElementById("stick");
+let touching=false;
+
+pad.addEventListener("pointerdown",e=>{
+touching=true;
+pad.setPointerCapture(e.pointerId);
+});
+pad.addEventListener("pointermove",e=>{
+if(!touching)return;
+const r=pad.getBoundingClientRect();
+let x=e.clientX-r.left-62.5;
+let y=e.clientY-r.top-62.5;
+const len=Math.hypot(x,y);
+if(len>38){x=x/len*38;y=y/len*38;}
+stick.style.left=36+x+"px";
+stick.style.top=36+y+"px";
+mx=x/38;
+my=y/38;
+});
+function stop(){
+touching=false;
+mx=0;my=0;
+stick.style.left="36px";
+stick.style.top="36px";
+}
+pad.addEventListener("pointerup",stop);
+pad.addEventListener("pointercancel",stop);
+
+// CAMERA LOOK
+let looking=false,lx=0,ly=0;
 renderer.domElement.addEventListener("pointerdown",e=>{
 if(e.clientX<innerWidth*.4&&e.clientY>innerHeight*.55)return;
-looking=true;lastX=e.clientX;lastY=e.clientY;
+looking=true;lx=e.clientX;ly=e.clientY;
 });
 window.addEventListener("pointerup",()=>looking=false);
 window.addEventListener("pointermove",e=>{
 if(!looking)return;
-look(e.clientX-lastX,e.clientY-lastY);
-lastX=e.clientX;lastY=e.clientY;
+yaw-=(e.clientX-lx)*.004;
+pitch-=(e.clientY-ly)*.004;
+pitch=THREE.MathUtils.clamp(pitch,-1.25,1.25);
+lx=e.clientX;ly=e.clientY;
 });
-
-const pad=document.getElementById("left");
-const stick=document.getElementById("stick");
-let joystick=false;
-pad.addEventListener("pointerdown",e=>{joystick=true;pad.setPointerCapture(e.pointerId);});
-pad.addEventListener("pointermove",e=>{
-if(!joystick)return;
-const r=pad.getBoundingClientRect();
-let x=e.clientX-r.left-62.5,y=e.clientY-r.top-62.5;
-const len=Math.hypot(x,y),max=38;
-if(len>max){x=x/len*max;y=y/len*max;}
-stick.style.left=(36+x)+"px";
-stick.style.top=(36+y)+"px";
-moveX=x/max;moveZ=y/max;
-});
-function resetPad(){
-joystick=false;stick.style.left="36px";stick.style.top="36px";
-moveX=0;moveZ=0;
-}
-pad.addEventListener("pointerup",resetPad);
-pad.addEventListener("pointercancel",resetPad);
 
 document.getElementById("jump").addEventListener("pointerdown",()=>{
-if(onGround){velocityY=8;onGround=false;}
+if(onGround){vy=7;onGround=false;}
 });
 
-let selected="grass";
-const slots=document.querySelectorAll(".slot");
+// HOTBAR
 const types=["grass","dirt","stone","wood","pink"];
-slots.forEach((slot,i)=>slot.addEventListener("pointerdown",()=>{
-slots.forEach(s=>s.classList.remove("active"));
-slot.classList.add("active");
+let selected="grass";
+document.querySelectorAll(".slot").forEach((s,i)=>{
+s.addEventListener("pointerdown",()=>{
+document.querySelectorAll(".slot").forEach(a=>a.classList.remove("active"));
+s.classList.add("active");
 selected=types[i];
-}));
-
-const raycaster=new THREE.Raycaster();
-function targetBlock(){
-raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
-return raycaster.intersectObjects(blocks,false).find(h=>h.distance<7);
-}
-document.getElementById("break").addEventListener("pointerdown",()=>{
-const hit=targetBlock();
-if(hit){
-scene.remove(hit.object);
-const i=blocks.indexOf(hit.object);
-if(i>=0)blocks.splice(i,1);
-blockMap.delete(key(hit.object.position.x,hit.object.position.y,hit.object.position.z));
-}
 });
+});
+
+// BREAK AND PLACE
+const ray=new THREE.Raycaster();
+function target(){
+ray.setFromCamera(new THREE.Vector2(0,0),camera);
+return ray.intersectObjects(blocks,false).find(h=>h.distance<7);
+}
+
+document.getElementById("break").addEventListener("pointerdown",()=>{
+const hit=target();
+if(!hit)return;
+const obj=hit.object;
+scene.remove(obj);
+const i=blocks.indexOf(obj);
+if(i>=0)blocks.splice(i,1);
+map.delete(key(obj.position.x,obj.position.y,obj.position.z));
+});
+
 document.getElementById("place").addEventListener("pointerdown",()=>{
-const hit=targetBlock();
+const hit=target();
 if(!hit)return;
 const p=hit.object.position.clone().add(hit.face.normal);
-const bx=Math.round(p.x),by=Math.round(p.y),bz=Math.round(p.z);
-if(by<0)return;
-if(Math.abs(bx-player.position.x)<1&&Math.abs(bz-player.position.z)<1&&by<3)return;
-if(!blockMap.has(key(bx,by,bz)))addBlock(bx,by,bz,selected);
+const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);
+if(y<0||y>12)return;
+if(Math.abs(x-player.x)<1&&Math.abs(z-player.z)<1&&y<3)return;
+if(!map.has(key(x,y,z)))block(x,y,z,selected);
 });
 
+// DAY NIGHT
+let time=0;
 function animate(){
 requestAnimationFrame(animate);
+const dt=Math.min(clock.getDelta(),.04);
+time+=dt*.025;
+
+const daylight=(Math.sin(time)+1)/2;
+sun.intensity=.12+daylight*2.7;
+hemi.intensity=.25+daylight*1.8;
+sun.position.set(Math.cos(time)*30,Math.max(2,Math.sin(time)*35),15);
+
+scene.background.copy(nightSky).lerp(daySky,daylight);
+scene.fog.color.copy(scene.background);
+
+const day=daylight>.48;
+document.getElementById("stats").innerHTML=
+day?"❤️ 100 ☀️ DAY":"❤️ 100 🌙 NIGHT";
+
+nightPixels.forEach(p=>p.visible=!day);
+
+// MOVEMENT
 const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
 const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
-const move=forward.clone().multiplyScalar(-moveZ).add(right.multiplyScalar(moveX));
+const move=forward.multiplyScalar(-my).add(right.multiplyScalar(mx));
 if(move.length()>1)move.normalize();
-player.position.addScaledVector(move,.105);
-player.position.x=THREE.MathUtils.clamp(player.position.x,-13,13);
-player.position.z=THREE.MathUtils.clamp(player.position.z,-13,13);
 
-velocityY-=.025;
-player.position.y+=velocityY*.1;
-if(player.position.y<0){player.position.y=0;velocityY=0;onGround=true;}
+player.addScaledVector(move,dt*5);
+player.x=THREE.MathUtils.clamp(player.x,-14,14);
+player.z=THREE.MathUtils.clamp(player.z,-14,14);
 
-camera.position.set(player.position.x,player.position.y+2.5,player.position.z);
+vy-=18*dt;
+player.y+=vy*dt;
+if(player.y<0){player.y=0;vy=0;onGround=true;}
+
+camera.position.set(player.x,player.y+1.65,player.z);
 camera.rotation.order="YXZ";
 camera.rotation.y=yaw;
 camera.rotation.x=pitch;
-player.rotation.y=yaw;
+
+// HAND MOVEMENT
+hand.position.y=-.48+(move.length()>.05?Math.sin(time*40)*.025:0);
 
 renderer.render(scene,camera);
 }

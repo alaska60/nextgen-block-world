@@ -52,7 +52,6 @@ canvas{display:block}
 import * as THREE from "three";
 
 /* SCENE */
-
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87ceeb);
 scene.fog=new THREE.Fog(0x87ceeb,38,100);
@@ -61,7 +60,8 @@ const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,150);
 camera.rotation.order="YXZ";
 
 const renderer=new THREE.WebGLRenderer({
- antialias:false,powerPreference:"high-performance"
+ antialias:false,
+ powerPreference:"high-performance"
 });
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
@@ -84,8 +84,7 @@ sun.shadow.camera.bottom=-35;
 scene.add(sun);
 
 /* MATERIALS */
-
-const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1});
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:1});
 
 const materials={
  grass:mat(0x68ad45),
@@ -102,6 +101,64 @@ const materials={
  flower:mat(0xff91c5)
 };
 
+/* MINECRAFT PIXEL LEAF TEXTURES */
+function makeLeafTexture(seed){
+ const canvas=document.createElement("canvas");
+ canvas.width=16;
+ canvas.height=16;
+ const ctx=canvas.getContext("2d");
+
+ let value=seed;
+ function random(){
+  value=(value*1664525+1013904223)>>>0;
+  return value/4294967296;
+ }
+
+ const colors=[
+  "#111111",
+  "#202020",
+  "#398b2d",
+  "#398b2d",
+  "#4b9635",
+  "#65b83b"
+ ];
+
+ for(let y=0;y<16;y++){
+  for(let x=0;x<16;x++){
+   const r=random();
+   let color;
+
+   if(r<0.12)color=colors[0];
+   else if(r<0.20)color=colors[1];
+   else if(r<0.58)color=colors[2];
+   else if(r<0.76)color=colors[3];
+   else if(r<0.91)color=colors[4];
+   else color=colors[5];
+
+   ctx.fillStyle=color;
+   ctx.fillRect(x,y,1,1);
+  }
+ }
+
+ const texture=new THREE.CanvasTexture(canvas);
+ texture.magFilter=THREE.NearestFilter;
+ texture.minFilter=THREE.NearestFilter;
+ texture.generateMipmaps=false;
+ texture.colorSpace=THREE.SRGBColorSpace;
+ return texture;
+}
+
+const leafMaterials=[];
+for(let i=0;i<20;i++){
+ leafMaterials.push(
+  new THREE.MeshStandardMaterial({
+   map:makeLeafTexture(i+100),
+   roughness:1
+  })
+ );
+}
+
+/* BLOCK SYSTEM */
 const cubeGeo=new THREE.BoxGeometry(1,1,1);
 const blocks=new Map();
 const objects=[];
@@ -110,17 +167,28 @@ const removedBlocks=new Set();
 
 let selected="grass";
 
-function key(x,y,z){return `${x},${y},${z}`}
+function key(x,y,z){
+ return `${x},${y},${z}`;
+}
 
 function addBlock(x,y,z,type,save=false){
  const k=key(x,y,z);
  if(blocks.has(k))return;
 
- const mesh=new THREE.Mesh(cubeGeo,materials[type]||materials.grass);
+ let blockMaterial=materials[type]||materials.grass;
+
+ if(type==="green1"||type==="green2"||type==="green3"){
+  blockMaterial=leafMaterials[
+   Math.floor(Math.random()*leafMaterials.length)
+  ];
+ }
+
+ const mesh=new THREE.Mesh(cubeGeo,blockMaterial);
  mesh.position.set(x+.5,y+.5,z+.5);
  mesh.userData={x,y,z,type};
  mesh.castShadow=(type==="wood"||type==="stone");
  mesh.receiveShadow=true;
+
  scene.add(mesh);
  blocks.set(k,mesh);
  objects.push(mesh);
@@ -134,6 +202,7 @@ function addBlock(x,y,z,type,save=false){
 
 function removeBlock(mesh,save=true){
  if(!mesh||!mesh.userData)return;
+
  const {x,y,z}=mesh.userData;
  const k=key(x,y,z);
 
@@ -150,7 +219,6 @@ function removeBlock(mesh,save=true){
 }
 
 /* TERRAIN */
-
 const ground=new THREE.Mesh(
  new THREE.PlaneGeometry(200,200),
  mat(0x5e9d43)
@@ -168,7 +236,6 @@ for(let x=-12;x<=12;x++){
 }
 
 /* GREEN TREES */
-
 function addTree(x,z){
  const h=4+Math.floor(Math.random()*2);
 
@@ -186,6 +253,7 @@ function addTree(x,z){
    for(let dy=-1;dy<=2;dy++){
     const d=Math.abs(dx)+Math.abs(dz)+Math.abs(dy)*.7;
     if(d>4.3||Math.random()<.18)continue;
+
     const type=palette[Math.floor(Math.random()*3)];
     addBlock(x+dx,h+dy,z+dz,type);
    }
@@ -201,7 +269,6 @@ for(let i=0;i<15;i++){
 }
 
 /* VOXEL FLOWERS */
-
 function addVoxelFlower(x,y,z,size=1){
  const group=new THREE.Group();
  group.position.set(x,y,z);
@@ -235,13 +302,12 @@ function addVoxelFlower(x,y,z,size=1){
 }
 
 /* CHERRY BLOSSOM TREES - FLOWERS ONLY */
-
 function addCherryTree(x,z){
  const h=5;
 
  for(let y=1;y<=h;y++)addBlock(x,y,z,"wood");
 
- // spreading cubic roots
+ // Spreading cubic roots
  addBlock(x+1,1,z,"darkWood");
  addBlock(x-1,1,z,"darkWood");
  addBlock(x,1,z+1,"darkWood");
@@ -249,13 +315,13 @@ function addCherryTree(x,z){
  addBlock(x+1,1,z+1,"darkWood");
  addBlock(x-1,1,z-1,"darkWood");
 
- // branches
+ // Branches
  addBlock(x+1,h-1,z,"wood");
  addBlock(x-1,h-1,z,"wood");
  addBlock(x,h-1,z+1,"wood");
  addBlock(x,h-1,z-1,"wood");
 
- // dense pink flower canopy, absolutely no leaf blocks
+ // Dense pink flower canopy, no leaf blocks
  for(let dx=-3;dx<=3;dx++){
   for(let dz=-3;dz<=3;dz++){
    for(let dy=-1;dy<=2;dy++){
@@ -278,7 +344,6 @@ addCherryTree(7,-8);
 addCherryTree(8,7);
 
 /* GROUND FLOWERS */
-
 for(let i=0;i<75;i++){
  const x=Math.random()*22-11;
  const z=Math.random()*22-11;
@@ -287,7 +352,6 @@ for(let i=0;i<75;i++){
 }
 
 /* PLAYER */
-
 const PLAYER_HEIGHT=1.7;
 const PLAYER_RADIUS=.28;
 
@@ -322,7 +386,6 @@ camera.add(hand);
 scene.add(camera);
 
 /* CONTROLS */
-
 let joyX=0,joyY=0;
 let running=false,breaking=false;
 let lookPointer=null,lastX=0,lastY=0;
@@ -348,7 +411,8 @@ function moveJoy(e){
 }
 
 function stopJoy(){
- joyX=0;joyY=0;
+ joyX=0;
+ joyY=0;
  stick.style.transform="translate(0,0)";
 }
 
@@ -356,13 +420,16 @@ joystick.addEventListener("pointerdown",e=>{
  joystick.setPointerCapture(e.pointerId);
  moveJoy(e);
 });
+
 joystick.addEventListener("pointermove",e=>{
  if(e.buttons)moveJoy(e);
 });
+
 joystick.addEventListener("pointerup",stopJoy);
 joystick.addEventListener("pointercancel",stopJoy);
 
 const runBtn=document.getElementById("run");
+
 runBtn.addEventListener("pointerdown",()=>running=true);
 runBtn.addEventListener("pointerup",()=>running=false);
 runBtn.addEventListener("pointercancel",()=>running=false);
@@ -376,7 +443,6 @@ document.getElementById("jump").addEventListener("pointerdown",()=>{
 });
 
 /* LOOK */
-
 renderer.domElement.addEventListener("pointerdown",e=>{
  if(e.clientX>innerWidth*.35){
   lookPointer=e.pointerId;
@@ -403,12 +469,12 @@ renderer.domElement.addEventListener("pointermove",e=>{
 renderer.domElement.addEventListener("pointerup",e=>{
  if(e.pointerId===lookPointer)lookPointer=null;
 });
+
 renderer.domElement.addEventListener("pointercancel",()=>{
  lookPointer=null;
 });
 
 /* COLLISION */
-
 function isSolid(x,y,z){
  return blocks.has(key(x,y,z));
 }
@@ -440,10 +506,10 @@ function movePlayer(dx,dz){
 }
 
 /* BLOCK PLATFORM LANDING */
-
 function updateVertical(dt){
  const oldFeet=player.y-PLAYER_HEIGHT;
  player.vy-=18*dt;
+
  const nextY=player.y+player.vy*dt;
  const nextFeet=nextY-PLAYER_HEIGHT;
 
@@ -490,7 +556,6 @@ function updateVertical(dt){
 }
 
 /* TARGETING */
-
 const raycaster=new THREE.Raycaster();
 raycaster.far=6;
 
@@ -500,14 +565,15 @@ function getTarget(){
  return hits.length?hits[0]:null;
 }
 
+let messageTimer=0;
+
 function showMessage(t){
  const el=document.getElementById("message");
  el.textContent=t;
  messageTimer=2;
 }
 
-let messageTimer=0;
-
+/* BREAK BLOCK */
 function breakBlock(){
  const hit=getTarget();
  if(!hit)return;
@@ -520,6 +586,7 @@ function breakBlock(){
  setTimeout(()=>hand.rotation.x=0,120);
 }
 
+/* PLACE BLOCK */
 function placeBlock(){
  const hit=getTarget();
  if(!hit)return;
@@ -533,7 +600,6 @@ function placeBlock(){
 
  if(blocks.has(key(x,y,z)))return;
 
- // Avoid placing inside player
  const minY=Math.floor(player.y-PLAYER_HEIGHT);
  const maxY=Math.floor(player.y);
 
@@ -545,13 +611,14 @@ function placeBlock(){
 }
 
 let breakTimer=0;
-
 const breakBtn=document.getElementById("break");
+
 breakBtn.addEventListener("pointerdown",()=>{
  breaking=true;
  breakBlock();
  breakTimer=0;
 });
+
 breakBtn.addEventListener("pointerup",()=>breaking=false);
 breakBtn.addEventListener("pointercancel",()=>breaking=false);
 breakBtn.addEventListener("pointerleave",()=>breaking=false);
@@ -559,7 +626,6 @@ breakBtn.addEventListener("pointerleave",()=>breaking=false);
 document.getElementById("place").addEventListener("pointerdown",placeBlock);
 
 /* HOTBAR */
-
 document.querySelectorAll(".slot").forEach(slot=>{
  slot.addEventListener("click",()=>{
   document.querySelectorAll(".slot").forEach(s=>s.classList.remove("active"));
@@ -569,7 +635,6 @@ document.querySelectorAll(".slot").forEach(slot=>{
 });
 
 /* SAVE AND LOAD */
-
 function saveGame(){
  const data={
   x:player.x,y:player.y,z:player.z,
@@ -621,7 +686,6 @@ document.getElementById("save").addEventListener("click",saveGame);
 loadGame();
 
 /* DAY AND NIGHT */
-
 let dayTime=0;
 
 function updateDayNight(dt){
@@ -643,7 +707,6 @@ function updateDayNight(dt){
 }
 
 /* MAIN LOOP */
-
 const clock=new THREE.Clock();
 let walkTime=0;
 
@@ -698,7 +761,6 @@ function animate(){
 animate();
 
 /* RESIZE */
-
 addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();

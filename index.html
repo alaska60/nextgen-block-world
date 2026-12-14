@@ -4,932 +4,284 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>BLOCK WORLD SURVIVAL 3D</title>
-
 <style>
 *{box-sizing:border-box}
-html,body{
- margin:0;width:100%;height:100%;overflow:hidden;
- background:#8bd5ff;font-family:Arial;touch-action:none
-}
-canvas{display:block;touch-action:none}
-#hud{
- position:fixed;inset:0;color:white;
- pointer-events:none;text-shadow:1px 2px 3px #222
-}
-#title{
- position:absolute;top:9px;width:100%;
- text-align:center;font-size:21px;font-weight:bold
-}
-#stats{position:absolute;top:40px;left:10px;font-size:14px}
-#message{
- position:absolute;top:115px;width:100%;
- text-align:center;font-weight:bold;font-size:14px
-}
-#joystick{
- position:absolute;bottom:25px;left:20px;
- width:120px;height:120px;border:3px solid #fff9;
- border-radius:50%;background:#ffffff33;
- pointer-events:auto;touch-action:none
-}
-#stick{
- position:absolute;width:48px;height:48px;
- left:33px;top:33px;border-radius:50%;
- background:#ffffffcc
-}
-#buttons{
- position:absolute;right:12px;bottom:20px;
- display:grid;grid-template-columns:67px 67px;
- gap:7px;pointer-events:auto
-}
-button{
- border:2px solid white;border-radius:10px;
- background:#263b31dd;color:white;font-weight:bold;
- font-size:12px;min-height:48px;touch-action:manipulation
-}
-button:active{background:#729b55}
-#jump{
- position:absolute;right:24px;bottom:155px;
- width:68px;pointer-events:auto
-}
-#menuButtons{
- position:absolute;top:75px;right:10px;
- display:flex;gap:5px;pointer-events:auto
-}
-#menuButtons button{min-height:36px;padding:5px 9px}
-#hotbar{
- position:absolute;bottom:155px;left:50%;
- transform:translateX(-50%);
- display:flex;gap:3px;pointer-events:auto
-}
-.slot{
- width:47px;height:48px;border:2px solid #ddd;
- background:#222b;display:flex;flex-direction:column;
- align-items:center;justify-content:center;
- font-size:10px;border-radius:5px
-}
-.slot.selected{border:3px solid #ffeb54;background:#555c}
-.slot small{font-size:9px}
-#panel{
- display:none;position:absolute;left:50%;top:50%;
- transform:translate(-50%,-50%);
- width:min(340px,92vw);max-height:75vh;overflow:auto;
- background:#463c30f5;border:3px solid #d2b48c;
- border-radius:12px;padding:12px;
- pointer-events:auto;text-shadow:none
-}
-#panel h3{text-align:center;margin:4px;color:white}
-#panel button{width:100%;margin:4px 0;padding:8px}
-#items{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
-.item{
- background:#ffffff20;border:1px solid #aaa;
- padding:8px;color:white;font-size:12px;border-radius:5px
-}
-#craftGrid{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:5px;margin:10px auto;width:180px
-}
-.craftSlot{
- height:48px;background:#ffffff22;
- border:2px solid #aaa;display:grid;place-items:center;color:white
-}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:none}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;color:white}
+#title{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-weight:bold;font-size:18px;text-shadow:2px 2px 4px #000}
+#stats{position:absolute;top:42px;left:12px;background:#0008;padding:9px;border-radius:8px;font-size:13px}
+#hotbar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
+.slot{width:43px;height:43px;background:#333b;border:2px solid #aaa;border-radius:5px;display:grid;place-items:center;font-size:20px}
+.slot.active{border:3px solid gold}
+#left{position:absolute;bottom:22px;left:20px;width:125px;height:125px;border-radius:50%;background:#ffffff30;border:2px solid #ffffff80;pointer-events:auto;touch-action:none}
+#stick{position:absolute;width:48px;height:48px;border-radius:50%;background:#ffffffa0;left:36px;top:36px}
+#buttons{position:absolute;right:18px;bottom:25px;display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+button{width:65px;height:52px;border:2px solid #fff9;border-radius:12px;background:#263b29cc;color:white;font-weight:bold;touch-action:none}
+#hint{position:absolute;bottom:165px;right:18px;font-size:11px;text-shadow:1px 1px 3px black}
 </style>
 </head>
-
 <body>
-
 <div id="hud">
- <div id="title">BLOCK WORLD SURVIVAL 3D</div>
- <div id="stats">❤️ 100　🍗 100</div>
- <div id="message"></div>
-
- <div id="menuButtons">
-  <button id="inventoryBtn">🎒 BAG</button>
-  <button id="craftBtn">🔨 CRAFT</button>
- </div>
-
- <div id="hotbar"></div>
- <div id="joystick"><div id="stick"></div></div>
-
- <div id="buttons">
-  <button id="attack">ATTACK</button>
-  <button id="place">PLACE</button>
-  <button id="break">BREAK</button>
-  <button id="interact">INTERACT</button>
- </div>
-
- <button id="jump">JUMP</button>
-
- <div id="panel">
-  <h3 id="panelTitle">INVENTORY</h3>
-  <div id="panelContent"></div>
-  <button id="closePanel">CLOSE</button>
- </div>
+<div id="title">BLOCK WORLD SURVIVAL 3D</div>
+<div id="stats">❤️ 100 &nbsp; 🌳 SURVIVAL WORLD</div>
+<div id="left"><div id="stick"></div></div>
+<div id="hint">Drag right side to look</div>
+<div id="buttons">
+<button id="jump">JUMP</button>
+<button id="break">BREAK</button>
+<button id="place">PLACE</button>
+</div>
+<div id="hotbar">
+<div class="slot active">🟩</div>
+<div class="slot">🟫</div>
+<div class="slot">🪨</div>
+<div class="slot">🪵</div>
+<div class="slot">🌸</div>
+</div>
 </div>
 
 <script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
- }
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
 </script>
-
 <script type="module">
 import * as THREE from "three";
 
-/* SCENE */
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8bd5ff);
-scene.fog=new THREE.Fog(0x8bd5ff,35,100);
+scene.fog=new THREE.Fog(0x8bd5ff,25,75);
 
-const camera=new THREE.PerspectiveCamera(
- 75,innerWidth/innerHeight,.1,150
-);
-
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,150);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.2;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x63834a,2.2));
-
-const sun=new THREE.DirectionalLight(0xfff4dc,2.5);
-sun.position.set(-15,30,15);
+scene.add(new THREE.HemisphereLight(0xffffff,0x64734a,2));
+const sun=new THREE.DirectionalLight(0xfff2cf,2.2);
+sun.position.set(20,35,15);
+sun.castShadow=true;
 scene.add(sun);
 
-/* MATERIALS */
 const materials={
- Grass:new THREE.MeshLambertMaterial({color:0x48b52e}),
- Dirt:new THREE.MeshLambertMaterial({color:0x87502c}),
- Stone:new THREE.MeshLambertMaterial({color:0x929da5}),
- Wood:new THREE.MeshLambertMaterial({color:0x81502b}),
-
- Leaves:new THREE.MeshLambertMaterial({color:0x159c35}),
- LightLeaves:new THREE.MeshLambertMaterial({color:0x55c94b}),
- DarkLeaves:new THREE.MeshLambertMaterial({color:0x08752c}),
-
- Flower:new THREE.MeshLambertMaterial({color:0xff69bd}),
- FlowerLight:new THREE.MeshLambertMaterial({color:0xffa1d2}),
- FlowerDark:new THREE.MeshLambertMaterial({color:0xe83f98}),
- FlowerGold:new THREE.MeshLambertMaterial({color:0xffd52a}),
-
- Planks:new THREE.MeshLambertMaterial({color:0xc58a4d}),
- Stick:new THREE.MeshLambertMaterial({color:0x98622f}),
- Glass:new THREE.MeshLambertMaterial({
-  color:0x9deaff,transparent:true,opacity:.45
- }),
- CraftingTable:new THREE.MeshLambertMaterial({color:0xa66a36}),
- Chest:new THREE.MeshLambertMaterial({color:0xc28a36}),
- Furnace:new THREE.MeshLambertMaterial({color:0x555b60}),
- WoodenDoor:new THREE.MeshLambertMaterial({color:0x98602e}),
- IronDoor:new THREE.MeshLambertMaterial({color:0xb8c0c8}),
- IronIngot:new THREE.MeshLambertMaterial({color:0xc4cbd0}),
- Diamond:new THREE.MeshLambertMaterial({color:0x36e4df}),
- Torch:new THREE.MeshLambertMaterial({color:0xffbb30})
+grass:new THREE.MeshLambertMaterial({color:0x55a83b}),
+dirt:new THREE.MeshLambertMaterial({color:0x79502e}),
+stone:new THREE.MeshLambertMaterial({color:0x888888}),
+wood:new THREE.MeshLambertMaterial({color:0x75431f}),
+leaves:new THREE.MeshLambertMaterial({color:0x248b35}),
+pink:new THREE.MeshLambertMaterial({color:0xff8fc7}),
+gold:new THREE.MeshLambertMaterial({color:0xffd52a})
 };
 
-const cube=new THREE.BoxGeometry(1,1,1);
+const geo=new THREE.BoxGeometry(1,1,1);
 const blocks=[];
-const doors=[];
-const special=[];
-const raycaster=new THREE.Raycaster();
-const center=new THREE.Vector2(0,0);
+const key=(x,y,z)=>`${x},${y},${z}`;
+const blockMap=new Map();
 
-function addBlock(x,y,z,type="Grass"){
- const mesh=new THREE.Mesh(cube,materials[type]||materials.Grass);
- mesh.position.set(Math.round(x),Math.round(y),Math.round(z));
- mesh.userData.type=type;
- scene.add(mesh);
- blocks.push(mesh);
- return mesh;
+function addBlock(x,y,z,type){
+const mesh=new THREE.Mesh(geo,materials[type]);
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+mesh.receiveShadow=true;
+scene.add(mesh);
+blocks.push(mesh);
+blockMap.set(key(x,y,z),mesh);
+return mesh;
 }
 
-/* WORLD */
 for(let x=-14;x<=14;x++){
- for(let z=-14;z<=14;z++){
-  addBlock(x,-1,z,"Dirt");
-  addBlock(x,0,z,"Grass");
- }
+for(let z=-14;z<=14;z++){
+addBlock(x,-.5,z,"dirt");
+addBlock(x,.5,z,"grass");
+}
 }
 
-/* CUSTOM VOXEL TREES */
-function tree(x,z,type){
- const pink=type==="pink";
+function tree(x,z,pink=false){
+const trunkHeight=5;
+for(let y=1;y<=trunkHeight;y++)addBlock(x,y,z,"wood");
 
- // Main trunk
- for(let y=1;y<=6;y++){
-  addBlock(x,y,z,"Wood");
- }
-
- // Strong spreading branches
- const branches=[
-  [-1,3,0],[1,3,0],[0,3,-1],[0,3,1],
-  [-2,4,0],[2,4,0],[0,4,-2],[0,4,2],
-  [-2,5,-1],[2,5,1],[-1,5,2],[1,5,-2],
-  [-3,5,0],[3,5,0],[0,5,-3],[0,5,3],
-  [-2,6,0],[2,6,0],[0,6,-2],[0,6,2]
- ];
-
- branches.forEach(([dx,y,dz])=>{
-  addBlock(x+dx,y,z+dz,"Wood");
- });
-
- // Cubic roots spreading across the ground
- const roots=[
-  [-1,1,0],[-2,1,0],[-3,1,0],
-  [1,1,0],[2,1,0],[3,1,0],
-  [0,1,-1],[0,1,-2],[0,1,-3],
-  [0,1,1],[0,1,2],[0,1,3],
-  [-2,1,-1],[2,1,1],
-  [-1,1,2],[1,1,-2]
- ];
-
- roots.forEach(([dx,y,dz])=>{
-  addBlock(x+dx,y,z+dz,"Wood");
- });
-
- if(pink){
-
-  /* CHERRY BLOSSOM CANOPY
-     PINK FLOWERS ONLY - NO GREEN LEAVES
-  */
-
-  const layers=[
-   {y:5,r:2},
-   {y:6,r:3},
-   {y:7,r:3},
-   {y:8,r:2},
-   {y:9,r:1}
-  ];
-
-  layers.forEach((layer,index)=>{
-   for(let dx=-layer.r;dx<=layer.r;dx++){
-    for(let dz=-layer.r;dz<=layer.r;dz++){
-
-     const distance=dx*dx+dz*dz;
-
-     if(distance<=layer.r*layer.r+1){
-
-      let color="Flower";
-
-      if((dx+dz+index)%4===0)
-       color="FlowerLight";
-
-      if((dx-dz+index)%5===0)
-       color="FlowerDark";
-
-      addBlock(x+dx,layer.y,z+dz,color);
-     }
-    }
-   }
-  });
-
-  // Extra blossom clusters around the canopy
-  const clusters=[
-   [-3,6,0],[-3,7,1],[-3,7,-1],
-   [3,6,0],[3,7,1],[3,7,-1],
-   [0,6,3],[1,7,3],[-1,7,3],
-   [0,6,-3],[1,7,-3],[-1,7,-3],
-   [-2,8,1],[2,8,-1],
-   [-2,8,-1],[2,8,1],
-   [0,9,0],[-1,8,0],[1,8,0],
-   [-3,5,1],[3,5,-1],
-   [1,6,3],[-1,6,-3]
-  ];
-
-  clusters.forEach(([dx,y,dz],i)=>{
-   const color=i%3===0?"FlowerLight":
-               i%3===1?"FlowerDark":"Flower";
-   addBlock(x+dx,y,z+dz,color);
-  });
-
-  // Golden flower centers
-  const centers=[
-   [-2,7,0],[2,7,0],
-   [0,7,2],[0,7,-2],
-   [-1,8,1],[1,8,-1],
-   [-1,6,-1],[1,6,1],
-   [0,9,0],[-2,6,1],[2,6,-1]
-  ];
-
-  centers.forEach(([dx,y,dz])=>{
-   addBlock(x+dx,y,z+dz,"FlowerGold");
-  });
-
- }else{
-
-  /* NORMAL GREEN TREES */
-
-  for(let y=5;y<=8;y++){
-   const radius=y===5||y===6?3:y===7?2:1;
-
-   for(let dx=-radius;dx<=radius;dx++){
-    for(let dz=-radius;dz<=radius;dz++){
-
-     if(dx*dx+dz*dz<=radius*radius+1){
-
-      let leaf="Leaves";
-
-      if((dx+dz+y)%4===0)
-       leaf="LightLeaves";
-
-      if((dx-dz+y)%5===0)
-       leaf="DarkLeaves";
-
-      addBlock(x+dx,y,z+dz,leaf);
-     }
-    }
-   }
-  }
- }
+for(let y=2;y<=4;y++){
+addBlock(x+1,y,z,"wood");
+addBlock(x-1,y,z,"wood");
 }
 
-/* TREE LOCATIONS */
-tree(-7,-5,"green");
-tree(6,-7,"pink");
-tree(9,7,"green");
-tree(-9,8,"pink");
-tree(12,-11,"pink");
-tree(-12,-10,"green");
-tree(2,11,"green");
-tree(-3,-12,"pink");
-
-/* FLOWERS */
-const flowerPink=new THREE.MeshLambertMaterial({color:0xff55b5});
-const flowerRed=new THREE.MeshLambertMaterial({color:0xff4545});
-const flowerYellow=new THREE.MeshLambertMaterial({color:0xffdf35});
-const flowerPurple=new THREE.MeshLambertMaterial({color:0xa85bff});
-const flowerWhite=new THREE.MeshLambertMaterial({color:0xffffff});
-const flowerOrange=new THREE.MeshLambertMaterial({color:0xff922e});
-const flowerStem=new THREE.MeshLambertMaterial({color:0x258b36});
-
-const flowerColors=[
- flowerPink,flowerRed,flowerYellow,
- flowerPurple,flowerWhite,flowerOrange
-];
-
-function createFlower(x,z,index){
- const group=new THREE.Group();
- group.position.set(x,0.5,z);
-
- const stem=new THREE.Mesh(
-  new THREE.BoxGeometry(.12,.55,.12),flowerStem
- );
- stem.position.y=.25;
- group.add(stem);
-
- const color=flowerColors[index%flowerColors.length];
-
- const positions=[
-  [.22,.55,0],[-.22,.55,0],
-  [0,.55,.22],[0,.55,-.22],
-  [.16,.55,.16],[-.16,.55,-.16]
- ];
-
- positions.forEach(pos=>{
-  const petal=new THREE.Mesh(
-   new THREE.BoxGeometry(.25,.14,.25),color
-  );
-  petal.position.set(...pos);
-  group.add(petal);
- });
-
- const middle=new THREE.Mesh(
-  new THREE.BoxGeometry(.19,.19,.19),flowerYellow
- );
- middle.position.y=.62;
- group.add(middle);
-
- scene.add(group);
+const foliage=pink?"pink":"leaves";
+for(let y=4;y<=7;y++){
+const radius=y===7?1:y===4?3:2;
+for(let dx=-radius;dx<=radius;dx++){
+for(let dz=-radius;dz<=radius;dz++){
+if(Math.abs(dx)+Math.abs(dz)<=radius*2)
+addBlock(x+dx,y,z+dz,foliage);
+}
+}
+}
+if(pink){
+for(let i=0;i<9;i++){
+const dx=Math.floor(Math.random()*5)-2;
+const dz=Math.floor(Math.random()*5)-2;
+addBlock(x+dx,6+Math.floor(Math.random()*2),z+dz,"gold");
+}
+}
 }
 
-let flowerCount=0;
-while(flowerCount<100){
- const x=Math.floor(Math.random()*23)-11;
- const z=Math.floor(Math.random()*23)-11;
-
- if(Math.abs(x)<2&&z>2&&z<8)continue;
-
- createFlower(x,z,flowerCount);
- flowerCount++;
+for(let i=0;i<16;i++){
+const x=Math.floor(Math.random()*25)-12;
+const z=Math.floor(Math.random()*25)-12;
+if(Math.abs(x)<3&&Math.abs(z)<3)continue;
+tree(x,z,i%4===0);
 }
 
-/* PLAYER */
-const player=new THREE.Object3D();
-player.position.set(0,1,5);
+function flower(x,z){
+const stem=addBlock(x,1,z,"leaves");
+const colors=[0xff68a9,0xffd52a,0xffffff,0x9a79ff];
+const color=colors[Math.floor(Math.random()*colors.length)];
+const petal=new THREE.MeshLambertMaterial({color});
+for(let i=0;i<5;i++){
+const a=i*Math.PI*2/5;
+const p=new THREE.Mesh(geo,petal);
+p.scale.set(.28,.2,.28);
+p.position.set(x+Math.round(Math.cos(a)*.35),1.6,z+Math.round(Math.sin(a)*.35));
+scene.add(p);
+}
+const center=new THREE.Mesh(geo,materials.gold);
+center.scale.set(.2,.2,.2);
+center.position.set(x,1.65,z);
+scene.add(center);
+}
+for(let i=0;i<100;i++){
+flower(Math.floor(Math.random()*27)-13,Math.floor(Math.random()*27)-13);
+}
+
+const player=new THREE.Group();
+const body=new THREE.Mesh(new THREE.BoxGeometry(.65,.9,.35),new THREE.MeshLambertMaterial({color:0x2875c7}));
+body.position.y=1.35;
+player.add(body);
+const head=new THREE.Mesh(new THREE.BoxGeometry(.55,.55,.55),new THREE.MeshLambertMaterial({color:0xe6b58b}));
+head.position.y=2.05;
+player.add(head);
+const legmat=new THREE.MeshLambertMaterial({color:0x343c55});
+for(const x of [-.18,.18]){
+const leg=new THREE.Mesh(new THREE.BoxGeometry(.23,.65,.25),legmat);
+leg.position.set(x,.65,0);
+player.add(leg);
+}
+for(const x of [-.47,.47]){
+const arm=new THREE.Mesh(new THREE.BoxGeometry(.22,.75,.25),new THREE.MeshLambertMaterial({color:0xe6b58b}));
+arm.position.set(x,1.35,0);
+player.add(arm);
+}
+player.position.set(0,0,0);
 scene.add(player);
-player.add(camera);
-camera.position.set(0,1.5,0);
 
-let yaw=0;
-let pitch=0;
-let moveX=0;
-let moveY=0;
-let velocityY=0;
-let grounded=true;
+let yaw=0,pitch=0,velocityY=0,onGround=true;
+let moveX=0,moveZ=0;
+camera.position.set(0,2.5,0);
 
-let health=100;
-let hunger=100;
-
-/* INVENTORY */
-const inventory={
- Grass:20,Dirt:20,Stone:10,Wood:5,Flower:5,
- Planks:0,Stick:0,Glass:0,CraftingTable:0,
- Chest:0,Furnace:0,WoodenDoor:0,IronDoor:0,
- IronIngot:0,Diamond:0,Torch:0,
- WoodenPickaxe:0,StonePickaxe:0,
- IronPickaxe:0,DiamondPickaxe:0
-};
-
-const hotbar=[
- "Grass","Dirt","Stone","Wood",
- "Planks","Glass","WoodenDoor","Torch"
-];
-
-let selected=0;
-
-function say(text){
- const el=document.getElementById("message");
- el.textContent=text;
- setTimeout(()=>{
-  if(el.textContent===text)el.textContent="";
- },2200);
+function look(dx,dy){
+yaw-=dx*.004;
+pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*.004));
 }
-
-function updateStats(){
- document.getElementById("stats").textContent=
- "❤️ "+health+"　🍗 "+hunger;
-}
-
-function updateHotbar(){
- const bar=document.getElementById("hotbar");
- bar.innerHTML="";
-
- hotbar.forEach((name,i)=>{
-  const div=document.createElement("div");
-  div.className="slot"+(selected===i?" selected":"");
-  div.innerHTML=name+"<small>"+(inventory[name]||0)+"</small>";
-
-  div.onclick=()=>{
-   selected=i;
-   updateHotbar();
-  };
-
-  bar.appendChild(div);
- });
-}
-updateHotbar();
-
-/* CAMERA SWIPE */
-let looking=false;
-let lookPointer=null;
-let lastX=0;
-let lastY=0;
-
+let looking=false,lastX=0,lastY=0;
 renderer.domElement.addEventListener("pointerdown",e=>{
- if(e.pointerType==="mouse"&&e.button!==0)return;
- if(lookPointer!==null)return;
-
- lookPointer=e.pointerId;
- looking=true;
- lastX=e.clientX;
- lastY=e.clientY;
+if(e.clientX<innerWidth*.4&&e.clientY>innerHeight*.55)return;
+looking=true;lastX=e.clientX;lastY=e.clientY;
+});
+window.addEventListener("pointerup",()=>looking=false);
+window.addEventListener("pointermove",e=>{
+if(!looking)return;
+look(e.clientX-lastX,e.clientY-lastY);
+lastX=e.clientX;lastY=e.clientY;
 });
 
-renderer.domElement.addEventListener("pointermove",e=>{
- if(!looking||e.pointerId!==lookPointer)return;
-
- const dx=e.clientX-lastX;
- const dy=e.clientY-lastY;
-
- yaw-=dx*.0045;
- pitch=Math.max(-1.35,Math.min(1.35,pitch-dy*.0045));
-
- player.rotation.y=yaw;
- camera.rotation.x=pitch;
-
- lastX=e.clientX;
- lastY=e.clientY;
-});
-
-function stopLook(e){
- if(e.pointerId!==lookPointer)return;
- looking=false;
- lookPointer=null;
-}
-
-renderer.domElement.addEventListener("pointerup",stopLook);
-renderer.domElement.addEventListener("pointercancel",stopLook);
-
-/* JOYSTICK */
-const joystick=document.getElementById("joystick");
+const pad=document.getElementById("left");
 const stick=document.getElementById("stick");
-let joyPointer=null;
+let joystick=false;
+pad.addEventListener("pointerdown",e=>{joystick=true;pad.setPointerCapture(e.pointerId);});
+pad.addEventListener("pointermove",e=>{
+if(!joystick)return;
+const r=pad.getBoundingClientRect();
+let x=e.clientX-r.left-62.5,y=e.clientY-r.top-62.5;
+const len=Math.hypot(x,y),max=38;
+if(len>max){x=x/len*max;y=y/len*max;}
+stick.style.left=(36+x)+"px";
+stick.style.top=(36+y)+"px";
+moveX=x/max;moveZ=y/max;
+});
+function resetPad(){
+joystick=false;stick.style.left="36px";stick.style.top="36px";
+moveX=0;moveZ=0;
+}
+pad.addEventListener("pointerup",resetPad);
+pad.addEventListener("pointercancel",resetPad);
 
-joystick.addEventListener("pointerdown",e=>{
- joyPointer=e.pointerId;
- joystick.setPointerCapture(e.pointerId);
- moveJoystick(e);
+document.getElementById("jump").addEventListener("pointerdown",()=>{
+if(onGround){velocityY=8;onGround=false;}
 });
 
-joystick.addEventListener("pointermove",e=>{
- if(e.pointerId===joyPointer)moveJoystick(e);
-});
+let selected="grass";
+const slots=document.querySelectorAll(".slot");
+const types=["grass","dirt","stone","wood","pink"];
+slots.forEach((slot,i)=>slot.addEventListener("pointerdown",()=>{
+slots.forEach(s=>s.classList.remove("active"));
+slot.classList.add("active");
+selected=types[i];
+}));
 
-function moveJoystick(e){
- const r=joystick.getBoundingClientRect();
-
- let x=e.clientX-(r.left+r.width/2);
- let y=e.clientY-(r.top+r.height/2);
-
- const length=Math.hypot(x,y);
-
- if(length>42){
-  x*=42/length;
-  y*=42/length;
- }
-
- stick.style.transform=`translate(${x}px,${y}px)`;
- moveX=x/42;
- moveY=y/42;
-}
-
-function stopMove(){
- joyPointer=null;
- moveX=0;
- moveY=0;
- stick.style.transform="translate(0,0)";
-}
-
-joystick.addEventListener("pointerup",stopMove);
-joystick.addEventListener("pointercancel",stopMove);
-
-/* JUMP */
-document.getElementById("jump").onclick=()=>{
- if(grounded){
-  velocityY=7;
-  grounded=false;
- }
-};
-
-/* TARGET BLOCK */
+const raycaster=new THREE.Raycaster();
 function targetBlock(){
- raycaster.setFromCamera(center,camera);
- return raycaster.intersectObjects(blocks,false)[0];
+raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+return raycaster.intersectObjects(blocks,false).find(h=>h.distance<7);
 }
-
-/* COLLECT ITEMS */
-function giveItem(name,count=1){
- inventory[name]=(inventory[name]||0)+count;
- updateHotbar();
+document.getElementById("break").addEventListener("pointerdown",()=>{
+const hit=targetBlock();
+if(hit){
+scene.remove(hit.object);
+const i=blocks.indexOf(hit.object);
+if(i>=0)blocks.splice(i,1);
+blockMap.delete(key(hit.object.position.x,hit.object.position.y,hit.object.position.z));
 }
-
-/* BREAK BLOCK */
-let breakTimer=null;
-const breakButton=document.getElementById("break");
-
-breakButton.addEventListener("pointerdown",()=>{
- stopBreak();
-
- breakTimer=setInterval(()=>{
-  const hit=targetBlock();
-
-  if(hit&&hit.distance<6){
-   const obj=hit.object;
-   const type=obj.userData.type||"Grass";
-
-   scene.remove(obj);
-   const index=blocks.indexOf(obj);
-   if(index>=0)blocks.splice(index,1);
-
-   giveItem(type);
-   say("Collected "+type);
-  }
- },450);
+});
+document.getElementById("place").addEventListener("pointerdown",()=>{
+const hit=targetBlock();
+if(!hit)return;
+const p=hit.object.position.clone().add(hit.face.normal);
+const bx=Math.round(p.x),by=Math.round(p.y),bz=Math.round(p.z);
+if(by<0)return;
+if(Math.abs(bx-player.position.x)<1&&Math.abs(bz-player.position.z)<1&&by<3)return;
+if(!blockMap.has(key(bx,by,bz)))addBlock(bx,by,bz,selected);
 });
 
-function stopBreak(){
- clearInterval(breakTimer);
- breakTimer=null;
-}
-
-breakButton.addEventListener("pointerup",stopBreak);
-breakButton.addEventListener("pointerleave",stopBreak);
-breakButton.addEventListener("pointercancel",stopBreak);
-
-/* DOORS */
-function createDoor(x,y,z,type){
- const group=new THREE.Group();
- group.position.set(x,y,z);
-
- const pivot=new THREE.Group();
- group.add(pivot);
-
- const door=new THREE.Mesh(
-  new THREE.BoxGeometry(.12,2,.9),
-  materials[type]
- );
-
- door.position.set(0,1,.45);
- pivot.add(door);
-
- group.userData.pivot=pivot;
- group.userData.open=false;
- group.userData.type=type;
-
- scene.add(group);
- doors.push(group);
-}
-
-/* PLACE BLOCK */
-function placeSelected(){
- const type=hotbar[selected];
-
- if(!inventory[type]||inventory[type]<=0){
-  say("Not enough "+type);
-  return;
- }
-
- const hit=targetBlock();
-
- if(!hit||hit.distance>6)return;
-
- const p=hit.object.position.clone().add(hit.face.normal);
-
- const x=Math.round(p.x);
- const y=Math.round(p.y);
- const z=Math.round(p.z);
-
- if(type==="WoodenDoor"||type==="IronDoor"){
-  createDoor(x,y,z,type);
- }else if(
-  type==="Chest"||
-  type==="Furnace"||
-  type==="CraftingTable"
- ){
-  const obj=addBlock(x,y,z,type);
-  obj.userData.special=true;
-  special.push(obj);
- }else{
-  addBlock(x,y,z,type);
- }
-
- inventory[type]--;
- updateHotbar();
-}
-
-document.getElementById("place").onclick=placeSelected;
-
-/* INTERACT */
-function interact(){
- let nearest=null;
- let best=3;
-
- for(const door of doors){
-  const d=door.position.distanceTo(player.position);
-  if(d<best){
-   best=d;
-   nearest=door;
-  }
- }
-
- if(nearest){
-  nearest.userData.open=!nearest.userData.open;
-  nearest.userData.pivot.rotation.y=
-   nearest.userData.open?Math.PI/2:0;
-
-  say(nearest.userData.open?"Door opened":"Door closed");
-  return;
- }
-
- let obj=null;
-
- for(const item of special){
-  if(item.position.distanceTo(player.position)<3){
-   obj=item;
-   break;
-  }
- }
-
- if(!obj){
-  say("Nothing nearby");
-  return;
- }
-
- if(obj.userData.type==="CraftingTable")openCraft();
- else if(obj.userData.type==="Chest")openChest();
- else if(obj.userData.type==="Furnace")openFurnace();
-}
-
-document.getElementById("interact").onclick=interact;
-document.getElementById("attack").onclick=()=>say("Attack!");
-
-/* PANELS */
-const panel=document.getElementById("panel");
-const panelTitle=document.getElementById("panelTitle");
-const panelContent=document.getElementById("panelContent");
-
-function showPanel(title){
- panelTitle.textContent=title;
- panel.style.display="block";
-}
-
-function closePanel(){
- panel.style.display="none";
-}
-
-document.getElementById("closePanel").onclick=closePanel;
-
-/* INVENTORY */
-function openInventory(){
- showPanel("🎒 INVENTORY");
- panelContent.innerHTML='<div id="items"></div>';
-
- const items=document.getElementById("items");
-
- Object.keys(inventory).forEach(name=>{
-  const div=document.createElement("div");
-  div.className="item";
-  div.textContent=name+" : "+inventory[name];
-  items.appendChild(div);
- });
-}
-
-document.getElementById("inventoryBtn").onclick=openInventory;
-
-/* CRAFTING */
-const recipes=[
- {name:"Wooden Planks",input:{Wood:1},output:{Planks:4}},
- {name:"Sticks",input:{Planks:2},output:{Stick:4}},
- {name:"Crafting Table",input:{Planks:4},output:{CraftingTable:1}},
- {name:"Chest",input:{Planks:8},output:{Chest:1}},
- {name:"Wooden Door",input:{Planks:6},output:{WoodenDoor:1}},
- {name:"Iron Door",input:{IronIngot:6},output:{IronDoor:1}},
- {name:"Furnace",input:{Stone:8},output:{Furnace:1}},
- {name:"Glass",input:{Stone:2},output:{Glass:2}},
- {name:"Torch",input:{Stick:1,Planks:1},output:{Torch:4}},
- {name:"Wooden Pickaxe",input:{Planks:3,Stick:2},output:{WoodenPickaxe:1}},
- {name:"Stone Pickaxe",input:{Stone:3,Stick:2},output:{StonePickaxe:1}},
- {name:"Iron Pickaxe",input:{IronIngot:3,Stick:2},output:{IronPickaxe:1}},
- {name:"Diamond Pickaxe",input:{Diamond:3,Stick:2},output:{DiamondPickaxe:1}}
-];
-
-function canCraft(recipe){
- return Object.entries(recipe.input).every(
-  ([name,n])=>(inventory[name]||0)>=n
- );
-}
-
-function craft(recipe){
- if(!canCraft(recipe)){
-  say("Not enough materials");
-  return;
- }
-
- for(const [name,n] of Object.entries(recipe.input)){
-  inventory[name]-=n;
- }
-
- for(const [name,n] of Object.entries(recipe.output)){
-  giveItem(name,n);
- }
-
- say("Crafted "+recipe.name);
- openCraft();
-}
-
-function openCraft(){
- showPanel("🔨 CRAFTING TABLE");
-
- panelContent.innerHTML=`
- <p style="color:white;text-align:center">3 × 3 CRAFTING GRID</p>
- <div id="craftGrid">
- ${Array(9).fill('<div class="craftSlot">□</div>').join("")}
- </div>
- <p style="color:white;text-align:center">RECIPE BOOK</p>
- <div id="recipes"></div>`;
-
- const list=document.getElementById("recipes");
-
- recipes.forEach(recipe=>{
-  const b=document.createElement("button");
-
-  b.textContent=recipe.name+" → "+
-   Object.entries(recipe.output)
-   .map(([n,c])=>n+" x"+c).join("");
-
-  b.onclick=()=>craft(recipe);
-
-  if(!canCraft(recipe))b.style.opacity=".45";
-
-  list.appendChild(b);
- });
-}
-
-document.getElementById("craftBtn").onclick=openCraft;
-
-/* CHEST */
-function openChest(){
- showPanel("📦 CHEST STORAGE");
-
- panelContent.innerHTML=
- "<p style='color:white'>Chest storage</p><div id='items'></div>";
-
- const items=document.getElementById("items");
-
- Object.keys(inventory).forEach(name=>{
-  const div=document.createElement("div");
-  div.className="item";
-  div.textContent=name+" : "+inventory[name];
-  items.appendChild(div);
- });
-}
-
-/* FURNACE */
-function openFurnace(){
- showPanel("🔥 FURNACE");
-
- panelContent.innerHTML=`
- <p style="color:white;text-align:center">SMELTING DEMO</p>
- <button id="smelt">SMELT STONE</button>
- <p style="color:white;font-size:12px">Demo furnace.</p>`;
-
- document.getElementById("smelt").onclick=()=>{
-  if(inventory.Stone>0){
-   inventory.Stone--;
-   giveItem("IronIngot",1);
-   say("Iron Ingot created!");
-   openFurnace();
-  }else{
-   say("Need Stone first");
-  }
- };
-}
-
-/* GAME LOOP */
-let previous=performance.now();
-
-function animate(now){
- requestAnimationFrame(animate);
-
- const dt=Math.min((now-previous)/1000,.05);
- previous=now;
-
- const forward=new THREE.Vector3(
-  -Math.sin(yaw),0,-Math.cos(yaw)
- );
-
- const right=new THREE.Vector3(
-  Math.cos(yaw),0,-Math.sin(yaw)
- );
-
- player.position.addScaledVector(forward,-moveY*5*dt);
- player.position.addScaledVector(right,moveX*5*dt);
-
- velocityY-=18*dt;
- player.position.y+=velocityY*dt;
-
- if(player.position.y<=1){
-  player.position.y=1;
-  velocityY=0;
-  grounded=true;
- }
-
- player.position.x=THREE.MathUtils.clamp(
-  player.position.x,-14,14
- );
-
- player.position.z=THREE.MathUtils.clamp(
-  player.position.z,-14,14
- );
-
- renderer.render(scene,camera);
-}
-
+function animate(){
 requestAnimationFrame(animate);
+const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+const move=forward.clone().multiplyScalar(-moveZ).add(right.multiplyScalar(moveX));
+if(move.length()>1)move.normalize();
+player.position.addScaledVector(move,.105);
+player.position.x=THREE.MathUtils.clamp(player.position.x,-13,13);
+player.position.z=THREE.MathUtils.clamp(player.position.z,-13,13);
 
-/* SURVIVAL */
-setInterval(()=>{
- if(hunger>0){
-  hunger=Math.max(0,hunger-1);
- }else{
-  health=Math.max(0,health-1);
- }
- updateStats();
-},12000);
+velocityY-=.025;
+player.position.y+=velocityY*.1;
+if(player.position.y<0){player.position.y=0;velocityY=0;onGround=true;}
 
-/* RESIZE */
-window.addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
+camera.position.set(player.position.x,player.position.y+2.5,player.position.z);
+camera.rotation.order="YXZ";
+camera.rotation.y=yaw;
+camera.rotation.x=pitch;
+player.rotation.y=yaw;
+
+renderer.render(scene,camera);
+}
+animate();
+
+addEventListener("resize",()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
 });
-
-updateStats();
-say("Welcome to Block World Survival!");
 </script>
 </body>
 </html>
